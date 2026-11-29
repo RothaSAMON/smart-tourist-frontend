@@ -37,9 +37,6 @@ const currentYear = new Date().getFullYear()
         <NuxtLink to="/business" class="transition-colors hover:text-foreground">
           Business Portal
         </NuxtLink>
-        <NuxtLink to="/admin" class="transition-colors hover:text-foreground">
-          Admin
-        </NuxtLink>
       </div>
     </div>
   </footer>

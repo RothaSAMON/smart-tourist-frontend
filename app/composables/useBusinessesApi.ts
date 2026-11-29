@@ -5,6 +5,47 @@ import type {
   BusinessMutationPayload,
 } from '@/types/business-api'
 
+export const DEFAULT_BUSINESS_IMAGE = '/images/attraction-placeholder.svg'
+
+export function getBusinessImages(biz: ApiBusiness | null | undefined): string[] {
+  if (!biz) return []
+  const urls: string[] = []
+
+  if (Array.isArray(biz.image_urls)) {
+    for (const url of biz.image_urls) {
+      if (typeof url === 'string' && url.trim()) {
+        urls.push(url.trim())
+      }
+    }
+  }
+
+  if (urls.length === 0 && Array.isArray(biz.images)) {
+    for (const img of biz.images) {
+      if (typeof img === 'string' && img.trim()) {
+        urls.push(img.trim())
+      } else if (img && typeof img === 'object') {
+        const candidate = img.image_url || img.url || img.image || img.path
+        if (candidate && candidate.trim()) {
+          urls.push(candidate.trim())
+        }
+      }
+    }
+  }
+
+  if (urls.length === 0) {
+    const single = biz.image_url || biz.image
+    if (single && single.trim()) {
+      urls.push(single.trim())
+    }
+  }
+
+  return urls
+}
+
+export function getBusinessCoverImage(biz: ApiBusiness | null | undefined): string {
+  return getBusinessImages(biz)[0] || DEFAULT_BUSINESS_IMAGE
+}
+
 export function useBusinessesApi() {
   const config = useRuntimeConfig()
   const { getAuthHeaders } = useAuth()
@@ -20,9 +61,45 @@ export function useBusinessesApi() {
     }
   }
 
-  function formatBody(payload: BusinessMutationPayload) {
+  function getMultipartHeaders(): Record<string, string> {
+    const headers = getAuthHeaders()
+    // Let the browser set multipart/form-data boundary automatically
+    const { 'Content-Type': _, ...rest } = headers
+    return rest
+  }
+
+  function buildFormData(payload: BusinessMutationPayload): FormData {
+    const fd = new FormData()
+    if (payload.user_id !== '' && payload.user_id !== undefined && payload.user_id !== null) {
+      fd.append('user_id', String(payload.user_id))
+    }
+    if (payload.province_id !== '' && payload.province_id !== undefined && payload.province_id !== null) {
+      fd.append('province_id', String(payload.province_id))
+    }
+    fd.append('category', payload.category.trim())
+    fd.append('name', payload.name.trim())
+    fd.append('address', payload.address.trim())
+    if (payload.latitude !== '' && payload.latitude !== undefined) {
+      fd.append('latitude', String(payload.latitude))
+    }
+    if (payload.longitude !== '' && payload.longitude !== undefined) {
+      fd.append('longitude', String(payload.longitude))
+    }
+    fd.append('phone', payload.phone.trim())
+    fd.append('website', payload.website.trim())
+
+    if (payload.images && payload.images.length > 0) {
+      for (const file of payload.images) {
+        fd.append('images[]', file)
+      }
+    }
+    return fd
+  }
+
+  function formatJsonBody(payload: BusinessMutationPayload) {
     return {
       user_id: Number(payload.user_id),
+      ...(payload.province_id ? { province_id: Number(payload.province_id) } : {}),
       category: payload.category.trim(),
       name: payload.name.trim(),
       address: payload.address.trim(),
@@ -67,12 +144,13 @@ export function useBusinessesApi() {
   }
 
   async function createBusiness(payload: BusinessMutationPayload) {
+    const formData = buildFormData(payload)
     const response = await $fetch<ApiBusinessDetailResponse>(
       `${getApiBase()}/businesses`,
       {
         method: 'POST',
-        headers: getAuthHeaders(),
-        body: formatBody(payload),
+        headers: getMultipartHeaders(),
+        body: formData,
       },
     )
     return response?.data ?? null
@@ -82,12 +160,26 @@ export function useBusinessesApi() {
     id: string | number,
     payload: BusinessMutationPayload,
   ) {
+    if (payload.images && payload.images.length > 0) {
+      const formData = buildFormData(payload)
+      formData.append('_method', 'PUT')
+      const response = await $fetch<ApiBusinessDetailResponse>(
+        `${getApiBase()}/businesses/${id}`,
+        {
+          method: 'POST',
+          headers: getMultipartHeaders(),
+          body: formData,
+        },
+      )
+      return response?.data ?? null
+    }
+
     const response = await $fetch<ApiBusinessDetailResponse>(
       `${getApiBase()}/businesses/${id}`,
       {
         method: 'PUT',
         headers: getAuthHeaders(),
-        body: formatBody(payload),
+        body: formatJsonBody(payload),
       },
     )
     return response?.data ?? null

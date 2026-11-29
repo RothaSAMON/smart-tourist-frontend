@@ -1126,53 +1126,48 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-DJQXR7m5.mjs')
+		component: () => import('../build/login-DsBD7hML.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-D2UpQVcv.mjs')
+		component: () => import('../build/register-NRBz5OdQ.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-BsCvHnbM.mjs')
+		component: () => import('../build/_id_-DxH2ORTf.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-BqXSMA_p.mjs')
-	},
-	{
-		name: "admin",
-		path: "/admin",
-		component: () => import('../build/admin-CjN3BSb8.mjs')
+		component: () => import('../build/_id_-CTfCZHUY.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-oOJJdA8f.mjs')
+		component: () => import('../build/business-DPVzWRWQ.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-BiSewv9Z.mjs')
+		component: () => import('../build/explore-CBZCva1k.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-DfRIUZwQ.mjs')
+		component: () => import('../build/planner-DqYm0DG8.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-RIUb9iEa.mjs')
+		component: () => import('../build/profile-6YTjrdJN.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-Ct8p_4s3.mjs')
+		component: () => import('../build/pages-B_U3Wf1z.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -1879,5 +1874,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch$1 as $, useRoute$1 as a, useRuntimeConfig as b, useCookie as c, useState as d, useTheme as e, useRouter as f, encodeRoutePath as g, isRootedPath as h, isAbsoluteHref as i, useNuxtApp as j, nuxtLinkDefaults as k, entry as l, navigateTo as n, resolveRouteObject as r, sanitizeAnchorHref as s, tryUseNuxtApp as t, useHead as u, vforBound as v };
+export { $fetch$1 as $, useRoute$1 as a, useRuntimeConfig as b, useState as c, useCookie as d, useTheme as e, useRouter as f, encodeRoutePath as g, isRootedPath as h, isAbsoluteHref as i, useNuxtApp as j, nuxtLinkDefaults as k, entry as l, navigateTo as n, resolveRouteObject as r, sanitizeAnchorHref as s, tryUseNuxtApp as t, useHead as u, vforBound as v };
 //# sourceMappingURL=entry.mjs.map

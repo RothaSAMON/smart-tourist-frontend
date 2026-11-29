@@ -7,7 +7,6 @@ import {
   Home,
   Map as MapIcon,
   Menu,
-  ShieldCheck,
   Sparkles,
   User,
 } from '@lucide/vue'
@@ -28,7 +27,6 @@ const navLinks = [
   { label: 'Explore', to: '/explore', icon: MapIcon },
   { label: 'AI Planner', to: '/planner', icon: Sparkles },
   { label: 'Business', to: '/business', icon: Building2 },
-  { label: 'Admin', to: '/admin', icon: ShieldCheck },
 ]
 
 const sidebarOpen = ref(false)

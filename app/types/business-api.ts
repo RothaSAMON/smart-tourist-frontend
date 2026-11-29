@@ -1,4 +1,4 @@
-import type { ApiPaginationMeta } from '@/types/attraction-api'
+import type { ApiPaginationMeta, ApiProvince } from '@/types/attraction-api'
 
 export interface ApiBusinessOwner {
   id: number
@@ -6,9 +6,21 @@ export interface ApiBusinessOwner {
   email?: string
 }
 
+export interface ApiBusinessImageObject {
+  id?: number
+  url?: string | null
+  image_url?: string | null
+  image?: string | null
+  path?: string | null
+}
+
+export type ApiBusinessImage = string | ApiBusinessImageObject
+
 export interface ApiBusiness {
   id: number
   user_id: number
+  province_id?: number | null
+  province?: ApiProvince | null
   user?: ApiBusinessOwner | null
   category: string
   name: string
@@ -18,12 +30,17 @@ export interface ApiBusiness {
   phone: string | null
   website: string | null
   status?: string | null
+  image?: string | null
+  image_url?: string | null
+  image_urls?: string[] | null
+  images?: ApiBusinessImage[] | null
   created_at?: string
   updated_at?: string
 }
 
 export interface BusinessMutationPayload {
   user_id: number | string
+  province_id?: number | string
   category: string
   name: string
   address: string
@@ -31,6 +48,7 @@ export interface BusinessMutationPayload {
   longitude: number | string
   phone: string
   website: string
+  images?: File[]
 }
 
 export interface ApiBusinessesListResponse {

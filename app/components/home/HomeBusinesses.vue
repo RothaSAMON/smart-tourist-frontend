@@ -10,6 +10,10 @@ import {
   Phone,
   RefreshCw,
 } from '@lucide/vue'
+import {
+  getBusinessCoverImage,
+  getBusinessImages,
+} from '@/composables/useBusinessesApi'
 import type { ApiBusiness } from '@/types/business-api'
 
 const props = defineProps<{
@@ -86,13 +90,33 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
       <UiCard
         v-for="biz in visibleBusinesses"
         :key="biz.id"
-        class="justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+        class="justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
       >
+        <NuxtLink :to="`/businesses/${biz.id}`" class="relative block h-44 w-full overflow-hidden bg-muted">
+          <img
+            :src="getBusinessCoverImage(biz)"
+            :alt="biz.name"
+            loading="lazy"
+            class="size-full object-cover transition-transform duration-300 hover:scale-105"
+          />
+          <span
+            v-if="getBusinessImages(biz).length > 1"
+            class="absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs"
+          >
+            {{ getBusinessImages(biz).length }} photos
+          </span>
+        </NuxtLink>
+
         <UiCardHeader>
-          <div class="flex items-center justify-between gap-2">
-            <UiBadge variant="brand" class="font-semibold">
-              {{ biz.category }}
-            </UiBadge>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <UiBadge variant="brand" class="font-semibold">
+                {{ biz.category }}
+              </UiBadge>
+              <UiBadge v-if="biz.province?.name" variant="secondary">
+                {{ biz.province.name }}
+              </UiBadge>
+            </div>
             <UiBadge v-if="biz.status" variant="outline" class="capitalize">
               {{ biz.status }}
             </UiBadge>

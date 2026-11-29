@@ -1,15 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
   AlertCircle,
-  Building2,
-  CalendarCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  DollarSign,
   ExternalLink,
-  Eye,
   Globe,
   Loader2,
   MapPin,
@@ -17,21 +13,24 @@ import {
   Phone,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
-  Star,
   Trash2,
 } from '@lucide/vue'
+import {
+  getBusinessCoverImage,
+  getBusinessImages,
+} from '@/composables/useBusinessesApi'
 import { BUSINESS_TYPES } from '@/data/home'
 import type { ApiPaginationMeta } from '@/types/attraction-api'
 import type { ApiBusiness, BusinessMutationPayload } from '@/types/business-api'
-import type { BusinessBooking, BusinessType } from '@/types/tourism'
 
 useHead({
-  title: 'Business Owner Portal — RokMerl',
+  title: 'Businesses & Local Services — RokMerl',
 })
 
-const store = useTourismStore()
 const { user: authUser } = useAuth()
+const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
 const {
   fetchBusinesses,
   createBusiness,
@@ -39,16 +38,15 @@ const {
   deleteBusiness,
 } = useBusinessesApi()
 
-const activeTab = ref<'listings' | 'bookings' | 'services'>('listings')
-
 // Live Businesses CRUD state
 const apiBusinesses = ref<ApiBusiness[]>([])
 const paginationMeta = ref<ApiPaginationMeta | null>(null)
 const currentPage = ref(1)
-const isLoadingBusinesses = ref(true)
-const businessesError = ref('')
+const isLoading = ref(true)
+const errorMessage = ref('')
 const searchQuery = ref('')
-const categoryFilter = ref('all')
+const selectedProvince = ref('all')
+const selectedCategory = ref('all')
 
 const formSheetOpen = ref(false)
 const editingBusiness = ref<ApiBusiness | null>(null)
@@ -60,8 +58,7 @@ const deletingTarget = ref<ApiBusiness | null>(null)
 const deleteDialogOpen = ref(false)
 const isDeletingBusiness = ref(false)
 
-const businessTypeOptions = BUSINESS_TYPES.map((t) => ({ label: t, value: t }))
-const filterCategoryOptions = computed(() => {
+const allCategories = computed(() => {
   const unique = Array.from(
     new Set([
       ...BUSINESS_TYPES,
@@ -70,15 +67,53 @@ const filterCategoryOptions = computed(() => {
         : []),
     ]),
   )
+  return unique
+})
+
+const categoryOptions = computed(() => [
+  { label: 'All Categories', value: 'all' },
+  ...allCategories.value.map((c) => ({ label: c, value: c })),
+])
+
+const provinceFilterOptions = computed(() => {
+  if (apiProvinces.value.length > 0) {
+    return [
+      { label: 'All Provinces', value: 'all' },
+      ...apiProvinces.value.map((p) => ({ label: p.name, value: p.name })),
+    ]
+  }
+  const unique = Array.from(
+    new Set(
+      apiBusinesses.value
+        .map((b) => b.province?.name)
+        .filter((n): n is string => Boolean(n)),
+    ),
+  ).sort()
   return [
-    { label: 'All Categories', value: 'all' },
-    ...unique.map((c) => ({ label: c, value: c })),
+    { label: 'All Provinces', value: 'all' },
+    ...unique.map((name) => ({ label: name, value: name })),
   ]
 })
 
+const formProvinceOptions = computed(() => {
+  if (apiProvinces.value.length > 0) {
+    return apiProvinces.value.map((p) => ({
+      value: String(p.id),
+      label: p.name,
+    }))
+  }
+  const map = new Map<string, string>()
+  for (const biz of apiBusinesses.value) {
+    if (biz.province?.id && biz.province?.name) {
+      map.set(String(biz.province.id), biz.province.name)
+    }
+  }
+  return Array.from(map.entries()).map(([value, label]) => ({ value, label }))
+})
+
 async function loadBusinesses(page = currentPage.value) {
-  isLoadingBusinesses.value = true
-  businessesError.value = ''
+  isLoading.value = true
+  errorMessage.value = ''
   try {
     const res = await fetchBusinesses(page)
     apiBusinesses.value = Array.isArray(res?.items) ? res.items : []
@@ -86,33 +121,63 @@ async function loadBusinesses(page = currentPage.value) {
     currentPage.value = res?.meta?.current_page ?? page
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
-    businessesError.value =
+    errorMessage.value =
       fetchErr?.data?.message ||
       fetchErr?.message ||
-      'Unable to fetch businesses from API.'
+      'Unable to fetch businesses from server.'
   } finally {
-    isLoadingBusinesses.value = false
+    isLoading.value = false
   }
 }
 
 onMounted(() => {
-  loadBusinesses(1)
+  Promise.allSettled([fetchProvinces(), loadBusinesses(1)])
 })
 
 const filteredBusinesses = computed(() => {
   const list = Array.isArray(apiBusinesses.value) ? apiBusinesses.value : []
   const q = searchQuery.value.trim().toLowerCase()
   return list.filter((b) => {
+    const matchesProvince =
+      selectedProvince.value === 'all' ||
+      b.province?.name?.toLowerCase() === selectedProvince.value.toLowerCase()
     const matchesCat =
-      categoryFilter.value === 'all' ||
-      b.category?.toLowerCase() === categoryFilter.value.toLowerCase()
+      selectedCategory.value === 'all' ||
+      b.category?.toLowerCase() === selectedCategory.value.toLowerCase()
     const matchesQuery =
       !q ||
       b.name.toLowerCase().includes(q) ||
       (b.address ?? '').toLowerCase().includes(q) ||
+      (b.province?.name ?? '').toLowerCase().includes(q) ||
       (b.category ?? '').toLowerCase().includes(q)
-    return matchesCat && matchesQuery
+    return matchesProvince && matchesCat && matchesQuery
   })
+})
+
+function resetFilters() {
+  searchQuery.value = ''
+  selectedProvince.value = 'all'
+  selectedCategory.value = 'all'
+}
+
+function goToPage(page: number) {
+  if (
+    !paginationMeta.value ||
+    page < 1 ||
+    page > paginationMeta.value.last_page ||
+    page === currentPage.value
+  ) {
+    return
+  }
+  loadBusinesses(page)
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+const pageNumbers = computed(() => {
+  const last = paginationMeta.value?.last_page ?? 1
+  return Array.from({ length: last }, (_, idx) => idx + 1)
 })
 
 function openCreateForm() {
@@ -175,61 +240,13 @@ async function handleConfirmDelete() {
     }, 3500)
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
-    businessesError.value =
+    errorMessage.value =
       fetchErr?.data?.message ||
       fetchErr?.message ||
       'Failed to delete business.'
   } finally {
     isDeletingBusiness.value = false
   }
-}
-
-// Local mock services & bookings (ready for future APIs)
-const newService = reactive({
-  name: '',
-  category: 'Restaurant' as BusinessType,
-  priceUsd: 25,
-  unit: 'per guest',
-})
-
-const totalRevenue = computed(() =>
-  store.businessBookings.value
-    .filter((b) => b.status === 'confirmed' || b.status === 'completed')
-    .reduce((sum, b) => sum + b.totalUsd, 0),
-)
-
-const pendingCount = computed(
-  () =>
-    store.businessBookings.value.filter((b) => b.status === 'pending').length,
-)
-
-function updateBookingStatus(id: string, status: BusinessBooking['status']) {
-  store.businessBookings.value = store.businessBookings.value.map((b) =>
-    b.id === id ? { ...b, status } : b,
-  )
-}
-
-function addService() {
-  if (!newService.name.trim()) return
-  store.businessServices.value = [
-    {
-      id: `srv-${Date.now()}`,
-      name: newService.name.trim(),
-      category: newService.category,
-      priceUsd: Number(newService.priceUsd) || 10,
-      unit: newService.unit.trim() || 'per booking',
-      available: true,
-    },
-    ...store.businessServices.value,
-  ]
-  newService.name = ''
-  newService.priceUsd = 25
-}
-
-function updatePrice(id: string, delta: number) {
-  store.businessServices.value = store.businessServices.value.map((s) =>
-    s.id === id ? { ...s, priceUsd: Math.max(1, s.priceUsd + delta) } : s,
-  )
 }
 </script>
 
@@ -238,476 +255,307 @@ function updatePrice(id: string, delta: number) {
     <LayoutAppNavbar variant="solid" />
 
     <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <!-- Header -->
-      <div class="flex flex-col justify-between gap-4 rounded-3xl bg-surface-sky p-6 sm:flex-row sm:items-center sm:p-8">
-        <div>
-          <UiBadge variant="brand" class="mb-2 font-semibold">
-            Business Owner Portal
-          </UiBadge>
-          <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
-            Cambodia Tourism Businesses
-          </h1>
-          <p class="mt-1 text-sm text-muted-foreground">
-            Manage Restaurants, Hotels, Coffee Shops, Homestays, Tour Guides, and Transportation via /businesses API.
-          </p>
-        </div>
+      <!-- Clean Header Banner -->
+      <div class="rounded-3xl bg-surface-sky p-6 sm:p-8">
+        <UiBadge variant="brand" class="mb-3 font-semibold">
+          Local Partners · Cambodia
+        </UiBadge>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-4xl">
+          Cambodia Tourism Businesses
+        </h1>
+        <p class="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
+          Discover restaurants, hotels, coffee shops, homestays, tour guides, and local transport across Cambodia.
+        </p>
+      </div>
 
-        <UiButton variant="brand" class="shrink-0 font-semibold" @click="openCreateForm">
+      <!-- Success Action Banner -->
+      <div
+        v-if="actionBanner"
+        class="mt-5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
+      >
+        <CheckCircle2 class="size-4 shrink-0" />
+        <span>{{ actionBanner }}</span>
+      </div>
+
+      <!-- Clean Filter Bar -->
+      <UiCard class="mt-6">
+        <UiCardContent class="space-y-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="relative sm:col-span-2">
+              <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
+              <UiInput
+                v-model="searchQuery"
+                placeholder="Search business name, province, or address..."
+                class="pl-10"
+              />
+            </div>
+
+            <CommonSearchableSelect
+              v-model="selectedProvince"
+              :options="provinceFilterOptions"
+              placeholder="All Provinces"
+              search-placeholder="Search province..."
+              aria-label="Filter businesses by province"
+            />
+
+            <CommonSearchableSelect
+              v-model="selectedCategory"
+              :options="categoryOptions"
+              placeholder="All Categories"
+              search-placeholder="Search category..."
+              aria-label="Filter businesses by category"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <UiButton
+                size="sm"
+                :variant="selectedCategory === 'all' ? 'brand' : 'outline'"
+                @click="selectedCategory = 'all'"
+              >
+                All
+              </UiButton>
+              <UiButton
+                v-for="cat in allCategories"
+                :key="cat"
+                size="sm"
+                :variant="selectedCategory === cat ? 'brand' : 'outline'"
+                @click="selectedCategory = cat"
+              >
+                {{ cat }}
+              </UiButton>
+            </div>
+
+            <UiButton variant="ghost" size="sm" @click="resetFilters">
+              <RotateCcw class="size-3.5" />
+              Reset
+            </UiButton>
+          </div>
+        </UiCardContent>
+      </UiCard>
+
+      <!-- Results Toolbar -->
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted-foreground">
+          Showing
+          <span class="font-semibold text-foreground">{{ filteredBusinesses.length }}</span>
+          businesses
+          <span v-if="paginationMeta">
+            (Page {{ paginationMeta.current_page }} of {{ paginationMeta.last_page }} ·
+            {{ paginationMeta.total }} total)
+          </span>
+        </p>
+
+        <UiButton
+          variant="brand"
+          size="sm"
+          class="font-semibold"
+          @click="openCreateForm"
+        >
           <Plus class="size-4" />
-          Register Business
+          Add Business
         </UiButton>
       </div>
 
-      <!-- KPIs -->
-      <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <UiCard>
-          <UiCardContent class="flex items-center justify-between">
-            <div>
-              <p class="text-xs font-medium text-muted-foreground">Total Businesses</p>
-              <p class="mt-1 text-2xl font-bold">
-                {{ paginationMeta?.total ?? apiBusinesses.length }}
-              </p>
-              <p class="mt-0.5 text-xs text-muted-foreground">Live from /businesses</p>
-            </div>
-            <span class="flex size-10 items-center justify-center rounded-xl bg-surface-sky">
-              <Building2 class="size-5 text-foreground" />
-            </span>
-          </UiCardContent>
-        </UiCard>
+      <!-- Error State -->
+      <div
+        v-if="errorMessage"
+        class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
+      >
+        <AlertCircle class="size-8 text-destructive" />
+        <p class="mt-3 text-sm font-semibold text-destructive">
+          {{ errorMessage }}
+        </p>
+        <UiButton
+          variant="brand"
+          size="sm"
+          class="mt-4"
+          @click="loadBusinesses(currentPage)"
+        >
+          <RefreshCw class="size-3.5" />
+          Try Again
+        </UiButton>
+      </div>
 
-        <UiCard>
-          <UiCardContent class="flex items-center justify-between">
-            <div>
-              <p class="text-xs font-medium text-muted-foreground">Confirmed Revenue</p>
-              <p class="mt-1 text-2xl font-bold">${{ totalRevenue }}</p>
-              <p class="mt-0.5 text-xs text-muted-foreground">This cycle</p>
-            </div>
-            <span class="flex size-10 items-center justify-center rounded-xl bg-brand-lime">
-              <DollarSign class="size-5 text-brand-lime-foreground" />
-            </span>
-          </UiCardContent>
-        </UiCard>
+      <!-- Loading Skeleton -->
+      <div
+        v-else-if="isLoading"
+        class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        <div
+          v-for="n in 6"
+          :key="n"
+          class="h-52 animate-pulse rounded-2xl bg-muted"
+        />
+      </div>
 
-        <UiCard>
-          <UiCardContent class="flex items-center justify-between">
-            <div>
-              <p class="text-xs font-medium text-muted-foreground">Pending Bookings</p>
-              <p class="mt-1 text-2xl font-bold">{{ pendingCount }}</p>
-              <p class="mt-0.5 text-xs text-amber-600">Action needed</p>
-            </div>
-            <span class="flex size-10 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/60">
-              <CalendarCheck class="size-5 text-amber-700 dark:text-amber-400" />
+      <!-- Clean 3-Column Business Cards Grid -->
+      <div
+        v-else-if="filteredBusinesses.length > 0"
+        class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        <UiCard
+          v-for="biz in filteredBusinesses"
+          :key="biz.id"
+          class="justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+        >
+          <!-- Business Cover Photo -->
+          <NuxtLink :to="`/businesses/${biz.id}`" class="relative block h-44 w-full overflow-hidden bg-muted">
+            <img
+              :src="getBusinessCoverImage(biz)"
+              :alt="biz.name"
+              loading="lazy"
+              class="size-full object-cover transition-transform duration-300 hover:scale-105"
+            />
+            <span
+              v-if="getBusinessImages(biz).length > 1"
+              class="absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs"
+            >
+              {{ getBusinessImages(biz).length }} photos
             </span>
-          </UiCardContent>
-        </UiCard>
+          </NuxtLink>
 
-        <UiCard>
-          <UiCardContent class="flex items-center justify-between">
-            <div>
-              <p class="text-xs font-medium text-muted-foreground">Monthly Views</p>
-              <p class="mt-1 text-2xl font-bold">4,820</p>
-              <p class="mt-0.5 text-xs text-emerald-600">+18% vs last month</p>
+          <UiCardHeader>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <UiBadge variant="brand" class="font-semibold">
+                  {{ biz.category }}
+                </UiBadge>
+                <UiBadge v-if="biz.province?.name" variant="secondary">
+                  {{ biz.province.name }}
+                </UiBadge>
+              </div>
+              <UiBadge v-if="biz.status" variant="outline" class="capitalize">
+                {{ biz.status }}
+              </UiBadge>
             </div>
-            <span class="flex size-10 items-center justify-center rounded-xl bg-muted">
-              <Eye class="size-5 text-foreground" />
-            </span>
+
+            <UiCardTitle class="mt-2 text-lg">
+              {{ biz.name }}
+            </UiCardTitle>
+
+            <UiCardDescription
+              v-if="biz.address"
+              class="flex items-start gap-1.5 text-xs"
+            >
+              <MapPin class="mt-0.5 size-3.5 shrink-0" />
+              <span>{{ biz.address }}</span>
+            </UiCardDescription>
+          </UiCardHeader>
+
+          <UiCardContent class="space-y-2 text-xs text-muted-foreground">
+            <p v-if="biz.phone" class="flex items-center gap-1.5">
+              <Phone class="size-3.5 shrink-0" />
+              <span>{{ biz.phone }}</span>
+            </p>
+            <a
+              v-if="biz.website"
+              :href="biz.website"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
+            >
+              <Globe class="size-3.5 shrink-0" />
+              <span class="truncate">Visit Website</span>
+              <ExternalLink class="size-3 shrink-0" />
+            </a>
           </UiCardContent>
+
+          <UiCardFooter class="justify-between gap-2 border-t border-border/60 pt-3">
+            <NuxtLink :to="`/businesses/${biz.id}`">
+              <UiButton variant="outline" size="sm" class="h-8 px-3 text-xs font-semibold">
+                View Details
+              </UiButton>
+            </NuxtLink>
+
+            <div class="flex items-center gap-1.5">
+              <UiButton
+                variant="ghost"
+                size="sm"
+                class="h-8 px-2.5 text-xs"
+                @click="openEditForm(biz)"
+              >
+                <Pencil class="size-3.5" />
+                Edit
+              </UiButton>
+              <UiButton
+                variant="ghost"
+                size="sm"
+                class="h-8 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                @click="openDeleteDialog(biz)"
+              >
+                <Trash2 class="size-3.5" />
+                Delete
+              </UiButton>
+            </div>
+          </UiCardFooter>
         </UiCard>
       </div>
 
-      <!-- shadcn-vue Tabs -->
-      <UiTabs v-model="activeTab" class="mt-8">
-        <UiTabsList>
-          <UiTabsTrigger value="listings">
-            Businesses Directory ({{ paginationMeta?.total ?? apiBusinesses.length }})
-          </UiTabsTrigger>
-          <UiTabsTrigger value="bookings">
-            Manage Bookings ({{ store.businessBookings.value.length }})
-          </UiTabsTrigger>
-          <UiTabsTrigger value="services">
-            Services &amp; Pricing ({{ store.businessServices.value.length }})
-          </UiTabsTrigger>
-        </UiTabsList>
+      <!-- Empty State -->
+      <div
+        v-else
+        class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center"
+      >
+        <p class="text-base font-semibold">No businesses found</p>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Try clearing your search filters or add a new business.
+        </p>
+        <div class="mt-4 flex items-center gap-2">
+          <UiButton variant="outline" size="sm" @click="resetFilters">
+            Reset Filters
+          </UiButton>
+          <UiButton variant="brand" size="sm" @click="openCreateForm">
+            <Plus class="size-4" />
+            Add Business
+          </UiButton>
+        </div>
+      </div>
 
-        <!-- Tab 1: Live Businesses API CRUD -->
-        <UiTabsContent value="listings">
-          <UiCard>
-            <UiCardHeader>
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <UiCardTitle>Registered Businesses</UiCardTitle>
-                  <UiCardDescription>
-                    Browse, create, update, or delete local Cambodian tourism businesses
-                  </UiCardDescription>
-                </div>
-                <div class="flex items-center gap-2">
-                  <UiButton
-                    variant="outline"
-                    size="sm"
-                    :disabled="isLoadingBusinesses"
-                    @click="loadBusinesses(currentPage)"
-                  >
-                    <RefreshCw
-                      class="size-3.5"
-                      :class="isLoadingBusinesses ? 'animate-spin' : ''"
-                    />
-                    Refresh
-                  </UiButton>
-                  <UiButton
-                    variant="brand"
-                    size="sm"
-                    class="font-semibold"
-                    @click="openCreateForm"
-                  >
-                    <Plus class="size-4" />
-                    Add Business
-                  </UiButton>
-                </div>
-              </div>
-            </UiCardHeader>
+      <!-- Pagination -->
+      <nav
+        v-if="!isLoading && !errorMessage && paginationMeta && paginationMeta.last_page > 1"
+        aria-label="Businesses pagination"
+        class="mt-10 flex items-center justify-center gap-2"
+      >
+        <UiButton
+          variant="outline"
+          size="sm"
+          :disabled="currentPage <= 1"
+          @click="goToPage(currentPage - 1)"
+        >
+          <ChevronLeft class="size-4" />
+          Previous
+        </UiButton>
 
-            <UiCardContent class="space-y-4">
-              <!-- Filters -->
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div class="relative sm:col-span-2">
-                  <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
-                  <UiInput
-                    v-model="searchQuery"
-                    placeholder="Search business name or address..."
-                    class="pl-10"
-                  />
-                </div>
-                <CommonSearchableSelect
-                  v-model="categoryFilter"
-                  :options="filterCategoryOptions"
-                  placeholder="All Categories"
-                  search-placeholder="Search category..."
-                  aria-label="Filter businesses by category"
-                />
-              </div>
+        <UiButton
+          v-for="page in pageNumbers"
+          :key="page"
+          size="sm"
+          :variant="page === currentPage ? 'brand' : 'outline'"
+          class="min-w-9 px-3 font-semibold"
+          @click="goToPage(page)"
+        >
+          {{ page }}
+        </UiButton>
 
-              <div
-                v-if="actionBanner"
-                class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800"
-              >
-                <CheckCircle2 class="size-4 shrink-0" />
-                <span>{{ actionBanner }}</span>
-              </div>
-
-              <div
-                v-if="businessesError"
-                class="flex items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-medium text-destructive"
-              >
-                <span class="inline-flex items-center gap-2">
-                  <AlertCircle class="size-4 shrink-0" />
-                  {{ businessesError }}
-                </span>
-                <UiButton
-                  variant="outline"
-                  size="sm"
-                  @click="loadBusinesses(currentPage)"
-                >
-                  Retry
-                </UiButton>
-              </div>
-
-              <div v-else-if="isLoadingBusinesses" class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div
-                  v-for="n in 4"
-                  :key="n"
-                  class="h-44 animate-pulse rounded-2xl bg-muted"
-                />
-              </div>
-
-              <div
-                v-else-if="filteredBusinesses.length > 0"
-                class="grid grid-cols-1 gap-4 md:grid-cols-2"
-              >
-                <div
-                  v-for="biz in filteredBusinesses"
-                  :key="biz.id"
-                  class="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-5 transition-shadow hover:shadow-sm"
-                >
-                  <div class="space-y-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <UiBadge variant="brand" class="font-semibold">
-                        {{ biz.category }}
-                      </UiBadge>
-                      <UiBadge
-                        v-if="biz.status"
-                        variant="outline"
-                        class="capitalize"
-                      >
-                        {{ biz.status }}
-                      </UiBadge>
-                    </div>
-
-                    <h3 class="text-base font-bold tracking-tight text-foreground">
-                      {{ biz.name }}
-                    </h3>
-
-                    <p
-                      v-if="biz.address"
-                      class="flex items-start gap-1.5 text-xs text-muted-foreground"
-                    >
-                      <MapPin class="mt-0.5 size-3.5 shrink-0" />
-                      <span>{{ biz.address }}</span>
-                    </p>
-
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground">
-                      <span v-if="biz.phone" class="inline-flex items-center gap-1">
-                        <Phone class="size-3.5" />
-                        {{ biz.phone }}
-                      </span>
-                      <a
-                        v-if="biz.website"
-                        :href="biz.website"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1 text-foreground underline underline-offset-4 hover:text-muted-foreground"
-                      >
-                        <Globe class="size-3.5" />
-                        Website
-                        <ExternalLink class="size-3" />
-                      </a>
-                    </div>
-                  </div>
-
-                  <div class="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3">
-                    <NuxtLink :to="`/businesses/${biz.id}`">
-                      <UiButton variant="outline" size="sm">View</UiButton>
-                    </NuxtLink>
-                    <UiButton
-                      variant="outline"
-                      size="sm"
-                      @click="openEditForm(biz)"
-                    >
-                      <Pencil class="size-3.5" />
-                      Edit
-                    </UiButton>
-                    <UiButton
-                      variant="outline"
-                      size="sm"
-                      class="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                      @click="openDeleteDialog(biz)"
-                    >
-                      <Trash2 class="size-3.5" />
-                      Delete
-                    </UiButton>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                v-else
-                class="rounded-2xl border border-dashed border-border py-12 text-center"
-              >
-                <p class="text-sm font-semibold">No businesses found</p>
-                <p class="mt-1 text-xs text-muted-foreground">
-                  Register your first business or adjust your search filters.
-                </p>
-                <UiButton
-                  variant="brand"
-                  size="sm"
-                  class="mt-4"
-                  @click="openCreateForm"
-                >
-                  <Plus class="size-4" />
-                  Register Business
-                </UiButton>
-              </div>
-
-              <!-- Pagination -->
-              <div
-                v-if="paginationMeta && paginationMeta.last_page > 1"
-                class="flex items-center justify-between border-t border-border/60 pt-4"
-              >
-                <p class="text-xs text-muted-foreground">
-                  Page {{ paginationMeta.current_page }} of {{ paginationMeta.last_page }}
-                  ({{ paginationMeta.total }} total)
-                </p>
-                <div class="flex items-center gap-2">
-                  <UiButton
-                    variant="outline"
-                    size="sm"
-                    :disabled="currentPage <= 1"
-                    @click="loadBusinesses(currentPage - 1)"
-                  >
-                    <ChevronLeft class="size-4" />
-                    Previous
-                  </UiButton>
-                  <UiButton
-                    variant="outline"
-                    size="sm"
-                    :disabled="currentPage >= paginationMeta.last_page"
-                    @click="loadBusinesses(currentPage + 1)"
-                  >
-                    Next
-                    <ChevronRight class="size-4" />
-                  </UiButton>
-                </div>
-              </div>
-            </UiCardContent>
-          </UiCard>
-        </UiTabsContent>
-
-        <!-- Tab 2: Bookings -->
-        <UiTabsContent value="bookings">
-          <UiCard>
-            <UiCardHeader>
-              <UiCardTitle>Incoming Tourist Bookings</UiCardTitle>
-              <UiCardDescription>
-                Confirm or decline reservations in real time
-              </UiCardDescription>
-            </UiCardHeader>
-            <UiCardContent class="space-y-3">
-              <div
-                v-for="bk in store.businessBookings.value"
-                :key="bk.id"
-                class="flex flex-col justify-between gap-3 rounded-2xl border border-border/80 p-4 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <div class="flex items-center gap-2">
-                    <p class="text-sm font-semibold">{{ bk.guestName }}</p>
-                    <UiBadge
-                      :variant="
-                        bk.status === 'confirmed'
-                          ? 'brand'
-                          : bk.status === 'pending'
-                            ? 'secondary'
-                            : 'outline'
-                      "
-                    >
-                      {{ bk.status }}
-                    </UiBadge>
-                  </div>
-                  <p class="mt-0.5 text-xs text-muted-foreground">
-                    {{ bk.serviceName }} · {{ bk.date }} · {{ bk.guests }} guests
-                  </p>
-                </div>
-
-                <div class="flex items-center gap-2">
-                  <span class="mr-2 text-sm font-bold">${{ bk.totalUsd }}</span>
-                  <UiButton
-                    v-if="bk.status === 'pending'"
-                    variant="brand"
-                    size="sm"
-                    @click="updateBookingStatus(bk.id, 'confirmed')"
-                  >
-                    Confirm
-                  </UiButton>
-                  <UiButton
-                    v-if="bk.status === 'pending'"
-                    variant="outline"
-                    size="sm"
-                    @click="updateBookingStatus(bk.id, 'cancelled')"
-                  >
-                    Decline
-                  </UiButton>
-                </div>
-              </div>
-            </UiCardContent>
-          </UiCard>
-        </UiTabsContent>
-
-        <!-- Tab 3: Services & Pricing -->
-        <UiTabsContent value="services">
-          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <UiCard class="lg:col-span-5">
-              <UiCardHeader>
-                <UiCardTitle>Add New Service</UiCardTitle>
-                <UiCardDescription>
-                  List a room, menu package, tour, or transport option
-                </UiCardDescription>
-              </UiCardHeader>
-              <UiCardContent>
-                <form class="space-y-4" @submit.prevent="addService">
-                  <div class="space-y-1.5">
-                    <UiLabel for="srv-name">Service Name</UiLabel>
-                    <UiInput
-                      id="srv-name"
-                      v-model="newService.name"
-                      required
-                      placeholder="e.g. Kampot Sunset Boat Tour"
-                    />
-                  </div>
-
-                  <div class="space-y-1.5">
-                    <UiLabel>Business Category</UiLabel>
-                    <CommonSearchableSelect
-                      v-model="newService.category"
-                      :options="businessTypeOptions"
-                      placeholder="Select category"
-                      search-placeholder="Search category..."
-                      aria-label="Select business category"
-                    />
-                  </div>
-
-                  <div class="grid grid-cols-2 gap-3">
-                    <div class="space-y-1.5">
-                      <UiLabel for="srv-price">Price ($ USD)</UiLabel>
-                      <UiInput
-                        id="srv-price"
-                        v-model.number="newService.priceUsd"
-                        type="number"
-                        min="1"
-                      />
-                    </div>
-                    <div class="space-y-1.5">
-                      <UiLabel for="srv-unit">Unit</UiLabel>
-                      <UiInput
-                        id="srv-unit"
-                        v-model="newService.unit"
-                        placeholder="per guest / night"
-                      />
-                    </div>
-                  </div>
-
-                  <UiButton type="submit" variant="brand" class="w-full font-semibold">
-                    <Plus class="size-4" />
-                    Add Service
-                  </UiButton>
-                </form>
-              </UiCardContent>
-            </UiCard>
-
-            <UiCard class="lg:col-span-7">
-              <UiCardHeader>
-                <UiCardTitle>Active Services &amp; Quick Price Update</UiCardTitle>
-              </UiCardHeader>
-              <UiCardContent class="space-y-3">
-                <div
-                  v-for="srv in store.businessServices.value"
-                  :key="srv.id"
-                  class="flex flex-col justify-between gap-3 rounded-2xl border border-border/80 p-4 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <UiBadge variant="secondary" class="mb-1">{{ srv.category }}</UiBadge>
-                    <p class="text-sm font-semibold">{{ srv.name }}</p>
-                    <p class="text-xs text-muted-foreground">{{ srv.unit }}</p>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <UiButton variant="outline" size="icon" @click="updatePrice(srv.id, -5)">
-                      -
-                    </UiButton>
-                    <span class="min-w-16 text-center text-sm font-bold">
-                      ${{ srv.priceUsd }}
-                    </span>
-                    <UiButton variant="outline" size="icon" @click="updatePrice(srv.id, 5)">
-                      +
-                    </UiButton>
-                  </div>
-                </div>
-              </UiCardContent>
-            </UiCard>
-          </div>
-        </UiTabsContent>
-      </UiTabs>
+        <UiButton
+          variant="outline"
+          size="sm"
+          :disabled="currentPage >= paginationMeta.last_page"
+          @click="goToPage(currentPage + 1)"
+        >
+          Next
+          <ChevronRight class="size-4" />
+        </UiButton>
+      </nav>
 
       <!-- Create / Edit Business Sheet -->
       <BusinessFormSheet
         v-model:open="formSheetOpen"
         :editing-business="editingBusiness"
+        :province-options="formProvinceOptions"
         :default-user-id="authUser?.id ?? 1"
         :is-submitting="isSavingBusiness"
         :error-message="formError"

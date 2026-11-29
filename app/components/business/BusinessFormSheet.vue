@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
-import { AlertCircle, Loader2 } from '@lucide/vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { AlertCircle, ImagePlus, Loader2, X } from '@lucide/vue'
+import { getBusinessImages } from '@/composables/useBusinessesApi'
 import { BUSINESS_TYPES } from '@/data/home'
 import type { ApiBusiness, BusinessMutationPayload } from '@/types/business-api'
+
+interface PendingImage {
+  file: File
+  previewUrl: string
+}
 
 const open = defineModel<boolean>('open', { required: true })
 
 const props = defineProps<{
   editingBusiness: ApiBusiness | null
+  provinceOptions: { label: string; value: string }[]
   defaultUserId?: number | string
   isSubmitting: boolean
   errorMessage: string
@@ -26,6 +33,7 @@ const categoryOptions = BUSINESS_TYPES.map((type) => ({
 
 const form = reactive({
   user_id: '1',
+  province_id: '1',
   category: 'Hotel',
   name: '',
   address: '',
@@ -35,13 +43,30 @@ const form = reactive({
   website: '',
 })
 
+const existingImageUrls = ref<string[]>([])
+const selectedImages = ref<PendingImage[]>([])
+
+function clearSelectedImages() {
+  for (const item of selectedImages.value) {
+    URL.revokeObjectURL(item.previewUrl)
+  }
+  selectedImages.value = []
+}
+
 watch(
   () => [open.value, props.editingBusiness] as const,
   ([isOpen, item]) => {
-    if (!isOpen) return
+    if (!isOpen) {
+      clearSelectedImages()
+      return
+    }
+    clearSelectedImages()
 
     if (item) {
       form.user_id = String(item.user_id ?? props.defaultUserId ?? 1)
+      form.province_id = String(
+        item.province_id ?? item.province?.id ?? props.provinceOptions[0]?.value ?? 1,
+      )
       form.category = item.category || 'Hotel'
       form.name = item.name || ''
       form.address = item.address || ''
@@ -49,8 +74,10 @@ watch(
       form.longitude = String(item.longitude ?? '')
       form.phone = item.phone || ''
       form.website = item.website || ''
+      existingImageUrls.value = getBusinessImages(item)
     } else {
       form.user_id = String(props.defaultUserId ?? 1)
+      form.province_id = props.provinceOptions[0]?.value || '1'
       form.category = 'Hotel'
       form.name = ''
       form.address = ''
@@ -58,14 +85,37 @@ watch(
       form.longitude = '103.856403'
       form.phone = ''
       form.website = ''
+      existingImageUrls.value = []
     }
   },
   { immediate: true },
 )
 
+function handleFilesChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? [])
+  for (const file of files) {
+    selectedImages.value.push({
+      file,
+      previewUrl: URL.createObjectURL(file),
+    })
+  }
+  // Reset input so selecting the same file again still fires change
+  input.value = ''
+}
+
+function removeSelectedImage(index: number) {
+  const removed = selectedImages.value[index]
+  if (removed) {
+    URL.revokeObjectURL(removed.previewUrl)
+  }
+  selectedImages.value.splice(index, 1)
+}
+
 function handleSubmit() {
   emit('submit', {
     user_id: form.user_id,
+    province_id: form.province_id,
     category: form.category,
     name: form.name,
     address: form.address,
@@ -73,6 +123,7 @@ function handleSubmit() {
     longitude: form.longitude,
     phone: form.phone,
     website: form.website,
+    images: selectedImages.value.map((item) => item.file),
   })
 }
 </script>
@@ -82,13 +133,13 @@ function handleSubmit() {
     <UiSheetContent side="right" class="w-full max-w-lg sm:max-w-lg">
       <UiSheetHeader class="border-b border-border/70 pb-4">
         <UiSheetTitle>
-          {{ isEditMode ? 'Update Business' : 'Register New Business' }}
+          {{ isEditMode ? 'Update Business' : 'Add New Business' }}
         </UiSheetTitle>
         <UiSheetDescription>
           {{
             isEditMode
-              ? `Editing business #${editingBusiness?.id} via PUT /businesses/${editingBusiness?.id}`
-              : 'Create a new Cambodia tourism business via POST /businesses'
+              ? `Editing business #${editingBusiness?.id} (supports multi-image upload)`
+              : 'Register a new Cambodia tourism business with multiple photos'
           }}
         </UiSheetDescription>
       </UiSheetHeader>
@@ -109,6 +160,17 @@ function handleSubmit() {
 
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="space-y-1.5">
+              <UiLabel>Province</UiLabel>
+              <CommonSearchableSelect
+                v-model="form.province_id"
+                :options="provinceOptions"
+                placeholder="Select province"
+                search-placeholder="Search province..."
+                aria-label="Select business province"
+              />
+            </div>
+
+            <div class="space-y-1.5">
               <UiLabel>Category</UiLabel>
               <CommonSearchableSelect
                 v-model="form.category"
@@ -118,17 +180,17 @@ function handleSubmit() {
                 aria-label="Select business category"
               />
             </div>
+          </div>
 
-            <div class="space-y-1.5">
-              <UiLabel for="biz-user-id">Owner User ID</UiLabel>
-              <UiInput
-                id="biz-user-id"
-                v-model="form.user_id"
-                type="number"
-                min="1"
-                required
-              />
-            </div>
+          <div class="space-y-1.5">
+            <UiLabel for="biz-user-id">Owner User ID</UiLabel>
+            <UiInput
+              id="biz-user-id"
+              v-model="form.user_id"
+              type="number"
+              min="1"
+              required
+            />
           </div>
 
           <div class="space-y-1.5">
@@ -147,7 +209,7 @@ function handleSubmit() {
               id="biz-form-address"
               v-model="form.address"
               required
-              placeholder="Charles de Gaulle Blvd, Krong Siem Reap, Cambodia"
+              placeholder="Charles de Gaulle Blvd, Siem Reap"
             />
           </div>
 
@@ -193,6 +255,80 @@ function handleSubmit() {
               type="url"
               placeholder="https://angkorriverside.example.kh"
             />
+          </div>
+
+          <!-- Multi-Image Upload (images[]) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <UiLabel for="biz-images">Business Photos (Multiple)</UiLabel>
+              <span
+                v-if="selectedImages.length > 0"
+                class="text-[11px] font-medium text-muted-foreground"
+              >
+                {{ selectedImages.length }} new
+                {{ selectedImages.length === 1 ? 'photo' : 'photos' }} selected
+              </span>
+            </div>
+
+            <label
+              for="biz-images"
+              class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-center transition-colors hover:bg-muted/60"
+            >
+              <ImagePlus class="size-5 text-muted-foreground" />
+              <div class="text-xs font-medium text-muted-foreground">
+                Click to select one or multiple photos (PNG, JPG, WebP)
+              </div>
+              <input
+                id="biz-images"
+                type="file"
+                accept="image/*"
+                multiple
+                class="sr-only"
+                @change="handleFilesChange"
+              />
+            </label>
+
+            <!-- Newly Selected Images Preview Grid -->
+            <div
+              v-if="selectedImages.length > 0"
+              class="grid grid-cols-3 gap-2.5 pt-1"
+            >
+              <div
+                v-for="(img, idx) in selectedImages"
+                :key="img.previewUrl"
+                class="group relative overflow-hidden rounded-xl border border-border"
+              >
+                <img
+                  :src="img.previewUrl"
+                  :alt="img.file.name"
+                  class="h-20 w-full object-cover"
+                />
+                <button
+                  type="button"
+                  class="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-destructive"
+                  :aria-label="`Remove ${img.file.name}`"
+                  @click="removeSelectedImage(idx)"
+                >
+                  <X class="size-3" />
+                </button>
+              </div>
+            </div>
+
+            <!-- Existing Uploaded Photos (when editing) -->
+            <div v-if="existingImageUrls.length > 0" class="space-y-1.5 pt-1">
+              <p class="text-[11px] font-medium text-muted-foreground">
+                Current Photos ({{ existingImageUrls.length }})
+              </p>
+              <div class="grid grid-cols-4 gap-2">
+                <img
+                  v-for="(url, idx) in existingImageUrls"
+                  :key="`existing-${idx}`"
+                  :src="url"
+                  :alt="`Existing business photo ${idx + 1}`"
+                  class="h-16 w-full rounded-lg border border-border object-cover"
+                />
+              </div>
+            </div>
           </div>
         </div>
 

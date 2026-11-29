@@ -10,6 +10,7 @@ import {
   Phone,
   RefreshCw,
 } from '@lucide/vue'
+import { getBusinessImages } from '@/composables/useBusinessesApi'
 import type { ApiBusiness } from '@/types/business-api'
 
 const route = useRoute()
@@ -19,6 +20,8 @@ const businessId = computed(() => String(route.params.id ?? ''))
 const business = ref<ApiBusiness | null>(null)
 const isLoading = ref(true)
 const errorMessage = ref('')
+
+const galleryImages = computed(() => getBusinessImages(business.value))
 
 useHead(() => ({
   title: business.value
@@ -106,6 +109,10 @@ watch(businessId, (nextId) => {
             <Building2 class="size-3.5" />
             {{ business.category }}
           </UiBadge>
+          <UiBadge v-if="business.province?.name" variant="secondary">
+            <MapPin class="size-3" />
+            {{ business.province.name }}
+          </UiBadge>
           <UiBadge v-if="business.status" variant="outline" class="capitalize">
             {{ business.status }}
           </UiBadge>
@@ -158,6 +165,60 @@ watch(businessId, (nextId) => {
             <ExternalLink class="size-4 shrink-0 text-muted-foreground" />
           </a>
         </div>
+      </div>
+
+      <!-- Business Photo Carousel (when photos exist) -->
+      <div v-if="galleryImages.length > 0" class="mt-6">
+        <UiCarousel v-slot="{ currentIndex, scrollTo }" :loop="true">
+          <div class="relative overflow-hidden rounded-3xl bg-neutral-900 shadow-sm">
+            <UiCarouselContent>
+              <UiCarouselItem
+                v-for="(img, idx) in galleryImages"
+                :key="`${img}-${idx}`"
+              >
+                <img
+                  :src="img"
+                  :alt="`${business.name} photo ${idx + 1}`"
+                  class="h-[320px] w-full object-cover sm:h-[420px]"
+                />
+              </UiCarouselItem>
+            </UiCarouselContent>
+
+            <UiCarouselPrevious v-if="galleryImages.length > 1" />
+            <UiCarouselNext v-if="galleryImages.length > 1" />
+
+            <span
+              v-if="galleryImages.length > 1"
+              class="absolute bottom-4 left-4 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md"
+            >
+              {{ currentIndex + 1 }} / {{ galleryImages.length }}
+            </span>
+          </div>
+
+          <div
+            v-if="galleryImages.length > 1"
+            class="mt-3 flex flex-wrap items-center gap-2.5"
+          >
+            <button
+              v-for="(img, idx) in galleryImages"
+              :key="`biz-thumb-${idx}`"
+              type="button"
+              class="overflow-hidden rounded-xl border-2 transition-all"
+              :class="
+                currentIndex === idx
+                  ? 'border-brand-lime ring-2 ring-brand-lime/60'
+                  : 'border-transparent opacity-70 hover:opacity-100'
+              "
+              @click="scrollTo(idx)"
+            >
+              <img
+                :src="img"
+                :alt="`${business.name} thumbnail ${idx + 1}`"
+                class="h-16 w-24 object-cover"
+              />
+            </button>
+          </div>
+        </UiCarousel>
       </div>
 
       <!-- Location Map -->

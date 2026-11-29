@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
   BookmarkCheck,
   Calendar,
@@ -19,6 +19,11 @@ useHead({
 
 const route = useRoute()
 const store = useTourismStore()
+const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
+
+onMounted(() => {
+  fetchProvinces()
+})
 
 const promptInput = ref(
   'I have 3 days in Siem Reap with a budget of $250. I like nature and local food.',
@@ -31,7 +36,12 @@ const budgetUsd = ref(250)
 const season = ref('Dry / Cool (Nov – Feb)')
 const selectedInterests = ref<VibeTag[]>(['Nature', 'Local Food', 'Culture'])
 
-const provinceOptions = CAMBODIA_PROVINCES.map((p) => ({ label: p, value: p }))
+const provinceOptions = computed(() => {
+  if (apiProvinces.value.length > 0) {
+    return apiProvinces.value.map((p) => ({ label: p.name, value: p.name }))
+  }
+  return CAMBODIA_PROVINCES.map((p) => ({ label: p, value: p }))
+})
 const seasonOptions = [
   { label: 'Dry / Cool (Nov – Feb)', value: 'Dry / Cool (Nov – Feb)' },
   { label: 'Hot & Sunny (Mar – May)', value: 'Hot & Sunny (Mar – May)' },

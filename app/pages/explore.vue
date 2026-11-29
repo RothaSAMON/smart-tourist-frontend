@@ -2,18 +2,24 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import {
   AlertCircle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
+  Loader2,
   Map as MapIcon,
+  Pencil,
+  Plus,
   RefreshCw,
-  RotateCcw,
-  Search,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
 } from '@lucide/vue'
-import { VIBE_TAGS } from '@/data/home'
-import type { ApiPaginationMeta } from '@/types/attraction-api'
+import type {
+  ApiAttraction,
+  ApiPaginationMeta,
+  AttractionMutationPayload,
+} from '@/types/attraction-api'
 import type { DestinationAttraction, VibeTag } from '@/types/tourism'
 
 useHead({
@@ -22,13 +28,35 @@ useHead({
 
 const route = useRoute()
 const store = useTourismStore()
-const { fetchAttractions } = useAttractionsApi()
+const {
+  fetchAttractions,
+  createAttraction,
+  updateAttraction,
+  deleteAttraction,
+} = useAttractionsApi()
+const { categories: apiCategories, fetchCategories } = useCategoriesApi()
+const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
 
+const rawAttractions = ref<ApiAttraction[]>([])
 const attractions = ref<DestinationAttraction[]>([])
 const paginationMeta = ref<ApiPaginationMeta | null>(null)
 const currentPage = ref(Number(route.query.page ?? 1) || 1)
 const isLoading = ref(true)
 const errorMessage = ref('')
+
+// Mobile filters sheet
+const mobileFiltersOpen = ref(false)
+
+// Create / Edit / Delete state
+const formSheetOpen = ref(false)
+const editingAttraction = ref<ApiAttraction | null>(null)
+const isSavingAttraction = ref(false)
+const formError = ref('')
+const actionBanner = ref('')
+
+const deletingTarget = ref<ApiAttraction | null>(null)
+const deleteDialogOpen = ref(false)
+const isDeletingAttraction = ref(false)
 
 const searchQuery = ref(String(route.query.q ?? ''))
 const selectedProvince = ref(String(route.query.province || 'all'))
@@ -41,6 +69,12 @@ const viewMode = ref<'grid' | 'map'>('grid')
 const selectedMapId = ref<string>('')
 
 const provinceOptions = computed(() => {
+  if (apiProvinces.value.length > 0) {
+    return [
+      { label: 'All Provinces', value: 'all' },
+      ...apiProvinces.value.map((p) => ({ label: p.name, value: p.name })),
+    ]
+  }
   const unique = Array.from(
     new Set(attractions.value.map((a) => a.province)),
   ).sort()
@@ -51,10 +85,45 @@ const provinceOptions = computed(() => {
 })
 
 const categoryList = computed(() => {
+  if (apiCategories.value.length > 0) {
+    return ['All', ...apiCategories.value.map((c) => c.name)]
+  }
   const unique = Array.from(
     new Set(attractions.value.map((a) => a.category)),
   ).sort()
   return ['All', ...unique]
+})
+
+const formProvinceOptions = computed(() => {
+  if (apiProvinces.value.length > 0) {
+    return apiProvinces.value.map((p) => ({
+      value: String(p.id),
+      label: p.name,
+    }))
+  }
+  const map = new Map<string, string>()
+  for (const item of rawAttractions.value) {
+    if (item.province?.id && item.province?.name) {
+      map.set(String(item.province.id), item.province.name)
+    }
+  }
+  return Array.from(map.entries()).map(([value, label]) => ({ value, label }))
+})
+
+const formCategoryOptions = computed(() => {
+  if (apiCategories.value.length > 0) {
+    return apiCategories.value.map((c) => ({
+      value: String(c.id),
+      label: c.name,
+    }))
+  }
+  const map = new Map<string, string>()
+  for (const item of rawAttractions.value) {
+    if (item.category?.id && item.category?.name) {
+      map.set(String(item.category.id), item.category.name)
+    }
+  }
+  return Array.from(map.entries()).map(([value, label]) => ({ value, label }))
 })
 
 const budgetOptions = [
@@ -69,10 +138,21 @@ const ratingOptions = [
   { label: '4.8+ Stars', value: '4.8' },
 ]
 const sortOptions = [
-  { label: 'Sort: Most Popular', value: 'popularity' },
-  { label: 'Sort: Highest Rated', value: 'rating' },
-  { label: 'Sort: Lowest Ticket Price', value: 'price' },
+  { label: 'Most Popular', value: 'popularity' },
+  { label: 'Highest Rated', value: 'rating' },
+  { label: 'Lowest Ticket Price', value: 'price' },
 ]
+
+const activeFilterCount = computed(() => {
+  let count = 0
+  if (searchQuery.value.trim()) count++
+  if (selectedProvince.value !== 'all') count++
+  if (selectedCategory.value !== 'All') count++
+  if (budgetFilter.value !== 'any') count++
+  if (minRating.value !== '0') count++
+  count += selectedTags.value.length
+  return count
+})
 
 async function loadAttractions(page = currentPage.value) {
   isLoading.value = true
@@ -80,11 +160,12 @@ async function loadAttractions(page = currentPage.value) {
 
   try {
     const result = await fetchAttractions(page)
-    attractions.value = result.items
-    paginationMeta.value = result.meta
-    currentPage.value = result.meta?.current_page ?? page
-    if (result.items.length > 0 && !selectedMapId.value) {
-      selectedMapId.value = result.items[0]!.id
+    rawAttractions.value = Array.isArray(result?.raw) ? result.raw : []
+    attractions.value = Array.isArray(result?.items) ? result.items : []
+    paginationMeta.value = result?.meta ?? null
+    currentPage.value = result?.meta?.current_page ?? page
+    if (attractions.value.length > 0 && !selectedMapId.value) {
+      selectedMapId.value = attractions.value[0]!.id
     }
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
@@ -98,8 +179,89 @@ async function loadAttractions(page = currentPage.value) {
 }
 
 onMounted(() => {
-  loadAttractions(currentPage.value)
+  Promise.allSettled([
+    fetchProvinces(),
+    fetchCategories(),
+    loadAttractions(currentPage.value),
+  ])
 })
+
+function findRawById(id: string): ApiAttraction | null {
+  return rawAttractions.value.find((r) => String(r.id) === id) ?? null
+}
+
+function openCreateForm() {
+  editingAttraction.value = null
+  formError.value = ''
+  formSheetOpen.value = true
+}
+
+function openEditFormById(id: string) {
+  const raw = findRawById(id)
+  if (!raw) return
+  editingAttraction.value = raw
+  formError.value = ''
+  formSheetOpen.value = true
+}
+
+function openDeleteDialogById(id: string) {
+  const raw = findRawById(id)
+  if (!raw) return
+  deletingTarget.value = raw
+  deleteDialogOpen.value = true
+}
+
+async function handleSaveAttraction(payload: AttractionMutationPayload) {
+  if (isSavingAttraction.value) return
+  isSavingAttraction.value = true
+  formError.value = ''
+  try {
+    if (editingAttraction.value) {
+      await updateAttraction(editingAttraction.value.id, payload)
+      actionBanner.value = `Updated "${payload.name}" successfully.`
+    } else {
+      await createAttraction(payload)
+      actionBanner.value = `Created "${payload.name}" successfully.`
+    }
+    formSheetOpen.value = false
+    await loadAttractions(currentPage.value)
+    setTimeout(() => {
+      actionBanner.value = ''
+    }, 3500)
+  } catch (err) {
+    const fetchErr = err as { data?: { message?: string }; message?: string }
+    formError.value =
+      fetchErr?.data?.message ||
+      fetchErr?.message ||
+      'Failed to save attraction. Make sure you are logged in.'
+  } finally {
+    isSavingAttraction.value = false
+  }
+}
+
+async function handleConfirmDelete() {
+  if (!deletingTarget.value || isDeletingAttraction.value) return
+  isDeletingAttraction.value = true
+  try {
+    const targetName = deletingTarget.value.name
+    await deleteAttraction(deletingTarget.value.id)
+    deleteDialogOpen.value = false
+    deletingTarget.value = null
+    actionBanner.value = `Deleted "${targetName}" successfully.`
+    await loadAttractions(currentPage.value)
+    setTimeout(() => {
+      actionBanner.value = ''
+    }, 3500)
+  } catch (err) {
+    const fetchErr = err as { data?: { message?: string }; message?: string }
+    errorMessage.value =
+      fetchErr?.data?.message ||
+      fetchErr?.message ||
+      'Failed to delete attraction.'
+  } finally {
+    isDeletingAttraction.value = false
+  }
+}
 
 function goToPage(page: number) {
   if (
@@ -197,24 +359,24 @@ const pageNumbers = computed(() => {
   <div class="min-h-screen bg-background text-foreground">
     <LayoutAppNavbar variant="solid" />
 
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <!-- Header Banner -->
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Compact Header Banner -->
       <div
-        class="flex flex-col justify-between gap-5 rounded-3xl bg-surface-sky p-6 sm:p-8 lg:flex-row lg:items-center"
+        class="flex flex-col justify-between gap-4 rounded-3xl bg-surface-sky p-5 sm:p-7 lg:flex-row lg:items-center"
       >
         <div>
-          <UiBadge variant="brand" class="mb-3 font-semibold">
+          <UiBadge variant="brand" class="mb-2 font-semibold">
             Destination Discovery · Cambodia
           </UiBadge>
-          <h1 class="text-2xl font-bold tracking-tight sm:text-4xl">
+          <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
             Explore Attractions Across Cambodia
           </h1>
-          <p class="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Filter live attractions by province, category, travel vibe, budget, and rating — or switch to Interactive Map mode.
+          <p class="mt-1 max-w-xl text-sm text-muted-foreground">
+            Filter live attractions by province, category, travel vibe, budget, and rating.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex shrink-0 flex-wrap items-center gap-2.5">
           <NuxtLink to="/planner">
             <UiButton variant="brand" class="font-semibold">
               <Sparkles class="size-4" />
@@ -252,242 +414,329 @@ const pageNumbers = computed(() => {
         </div>
       </div>
 
-      <!-- Filter Controls -->
-      <UiCard class="mt-6">
-        <UiCardContent class="space-y-4">
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <!-- Search -->
-            <div class="relative lg:col-span-2">
-              <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
-              <UiInput
-                v-model="searchQuery"
-                placeholder="Search attraction (e.g. Angkor Wat)..."
-                class="pl-10"
+      <!-- Success Action Banner -->
+      <div
+        v-if="actionBanner"
+        class="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
+      >
+        <CheckCircle2 class="size-4 shrink-0" />
+        <span>{{ actionBanner }}</span>
+      </div>
+
+      <!-- Main 2-Column Layout: Left Sidebar Filters + Right Results -->
+      <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <!-- Left Sticky Filter Sidebar (Desktop) -->
+        <aside class="hidden lg:sticky lg:top-24 lg:block">
+          <UiCard class="max-h-[calc(100vh-7.5rem)] overflow-hidden py-0">
+            <UiCardContent class="min-h-0 flex-1 overflow-y-auto overscroll-contain py-5">
+              <ExploreFiltersPanel
+                v-model:search-query="searchQuery"
+                v-model:selected-province="selectedProvince"
+                v-model:selected-category="selectedCategory"
+                v-model:budget-filter="budgetFilter"
+                v-model:min-rating="minRating"
+                v-model:sort-by="sortBy"
+                :province-options="provinceOptions"
+                :category-list="categoryList"
+                :budget-options="budgetOptions"
+                :rating-options="ratingOptions"
+                :sort-options="sortOptions"
+                :selected-tags="selectedTags"
+                :active-filter-count="activeFilterCount"
+                @toggle-tag="toggleTag"
+                @reset="resetAll"
               />
+            </UiCardContent>
+          </UiCard>
+        </aside>
+
+        <!-- Right Main Content -->
+        <div class="min-w-0">
+          <!-- Results Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <!-- Mobile Filters Trigger -->
+              <UiSheet v-model:open="mobileFiltersOpen">
+                <UiSheetTrigger as-child>
+                  <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="lg:hidden"
+                  >
+                    <SlidersHorizontal class="size-3.5" />
+                    Filters
+                    <UiBadge
+                      v-if="activeFilterCount > 0"
+                      variant="brand"
+                      class="ml-0.5 px-1.5 py-0 text-[10px]"
+                    >
+                      {{ activeFilterCount }}
+                    </UiBadge>
+                  </UiButton>
+                </UiSheetTrigger>
+                <UiSheetContent
+                  side="bottom"
+                  class="max-h-[85vh] gap-0 overflow-hidden rounded-t-3xl"
+                >
+                  <div
+                    class="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-muted-foreground/25"
+                  />
+                  <UiSheetHeader class="border-b border-border/70 pt-3 pb-3">
+                    <UiSheetTitle>Filter Attractions</UiSheetTitle>
+                    <UiSheetDescription>
+                      Narrow down destinations across Cambodia
+                    </UiSheetDescription>
+                  </UiSheetHeader>
+                  <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+                    <ExploreFiltersPanel
+                      v-model:search-query="searchQuery"
+                      v-model:selected-province="selectedProvince"
+                      v-model:selected-category="selectedCategory"
+                      v-model:budget-filter="budgetFilter"
+                      v-model:min-rating="minRating"
+                      v-model:sort-by="sortBy"
+                      :province-options="provinceOptions"
+                      :category-list="categoryList"
+                      :budget-options="budgetOptions"
+                      :rating-options="ratingOptions"
+                      :sort-options="sortOptions"
+                      :selected-tags="selectedTags"
+                      :active-filter-count="activeFilterCount"
+                      @toggle-tag="toggleTag"
+                      @reset="resetAll"
+                    />
+                  </div>
+                  <UiSheetFooter class="border-t border-border/70 bg-background/95 pt-3 pb-5">
+                    <UiButton
+                      variant="brand"
+                      class="w-full font-semibold"
+                      @click="mobileFiltersOpen = false"
+                    >
+                      Show {{ filteredAttractions.length }} Results
+                    </UiButton>
+                  </UiSheetFooter>
+                </UiSheetContent>
+              </UiSheet>
+
+              <p class="text-sm text-muted-foreground">
+                Showing
+                <span class="font-semibold text-foreground">{{ filteredAttractions.length }}</span>
+                attractions
+                <span v-if="paginationMeta" class="hidden sm:inline">
+                  (Page {{ paginationMeta.current_page }} of {{ paginationMeta.last_page }} ·
+                  {{ paginationMeta.total }} total)
+                </span>
+              </p>
             </div>
 
-            <!-- Province -->
-            <CommonSearchableSelect
-              v-model="selectedProvince"
-              :options="provinceOptions"
-              placeholder="All Provinces"
-              search-placeholder="Search province..."
-              aria-label="Filter by province"
-            />
+            <UiButton
+              variant="brand"
+              size="sm"
+              class="font-semibold"
+              @click="openCreateForm"
+            >
+              <Plus class="size-4" />
+              Add Attraction
+            </UiButton>
+          </div>
 
-            <!-- Budget -->
-            <CommonSearchableSelect
-              v-model="budgetFilter"
-              :options="budgetOptions"
-              placeholder="Any Budget"
-              search-placeholder="Search budget..."
-              aria-label="Filter by budget"
-            />
+          <!-- Error State -->
+          <div
+            v-if="errorMessage"
+            class="mt-5 flex flex-col items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
+          >
+            <AlertCircle class="size-8 text-destructive" />
+            <p class="mt-3 text-sm font-semibold text-destructive">
+              {{ errorMessage }}
+            </p>
+            <div class="mt-4 flex flex-wrap items-center gap-2.5">
+              <UiButton variant="brand" size="sm" @click="loadAttractions(currentPage)">
+                <RefreshCw class="size-3.5" />
+                Try Again
+              </UiButton>
+              <NuxtLink to="/auth/login">
+                <UiButton variant="outline" size="sm">Log in</UiButton>
+              </NuxtLink>
+            </div>
+          </div>
 
-            <!-- Min Rating -->
-            <CommonSearchableSelect
-              v-model="minRating"
-              :options="ratingOptions"
-              placeholder="Any Rating"
-              search-placeholder="Search rating..."
-              aria-label="Filter by minimum rating"
+          <!-- Loading Skeleton -->
+          <div
+            v-else-if="isLoading"
+            class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            <div
+              v-for="n in 6"
+              :key="n"
+              class="h-[340px] animate-pulse rounded-2xl bg-muted"
             />
           </div>
 
-          <!-- Category Pills & Sort -->
-          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-            <div class="flex flex-wrap items-center gap-2">
-              <UiButton
-                v-for="cat in categoryList"
-                :key="cat"
-                size="sm"
-                :variant="selectedCategory === cat ? 'brand' : 'outline'"
-                @click="selectedCategory = cat"
+          <!-- Content Area -->
+          <div
+            v-else-if="filteredAttractions.length > 0"
+            class="mt-4"
+            :class="
+              viewMode === 'map'
+                ? 'grid grid-cols-1 gap-5 xl:grid-cols-12'
+                : ''
+            "
+          >
+            <!-- Cards Grid -->
+            <div
+              :class="
+                viewMode === 'map'
+                  ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:col-span-7'
+                  : 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3'
+              "
+            >
+              <div
+                v-for="attraction in filteredAttractions"
+                :key="attraction.id"
+                class="flex flex-col gap-2"
+                @mouseenter="selectedMapId = attraction.id"
               >
-                {{ cat }}
-              </UiButton>
+                <HomeDestinationCard
+                  :attraction="attraction"
+                  :is-favorite="store.isFavorite(attraction.id)"
+                  @toggle-favorite="store.toggleFavorite"
+                />
+                <!-- Quick Manage Bar -->
+                <div class="flex items-center justify-end gap-1.5 px-1">
+                  <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="h-8 px-3 text-xs"
+                    @click="openEditFormById(attraction.id)"
+                  >
+                    <Pencil class="size-3" />
+                    Edit
+                  </UiButton>
+                  <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="h-8 px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    @click="openDeleteDialogById(attraction.id)"
+                  >
+                    <Trash2 class="size-3" />
+                    Delete
+                  </UiButton>
+                </div>
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <SlidersHorizontal class="size-4 text-muted-foreground" />
-              <div class="w-[190px]">
-                <CommonSearchableSelect
-                  v-model="sortBy"
-                  :options="sortOptions"
-                  placeholder="Sort by"
-                  search-placeholder="Search sort..."
-                  aria-label="Sort attractions"
-                  trigger-class="h-9 rounded-full text-xs font-semibold"
+            <!-- Sticky Map Panel -->
+            <div v-if="viewMode === 'map'" class="xl:col-span-5">
+              <div class="xl:sticky xl:top-24">
+                <ExploreInteractiveMapPanel
+                  :attractions="filteredAttractions"
+                  :selected-id="selectedMapId"
+                  @select="selectedMapId = $event"
                 />
               </div>
+            </div>
+          </div>
 
-              <UiButton variant="ghost" size="sm" @click="resetAll">
-                <RotateCcw class="size-3.5" />
-                Reset
+          <!-- Empty State -->
+          <div
+            v-else
+            class="mt-5 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center"
+          >
+            <p class="text-base font-semibold">No attractions match these filters</p>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Try widening your filters or add a new attraction.
+            </p>
+            <div class="mt-4 flex items-center gap-2">
+              <UiButton variant="outline" size="sm" @click="resetAll">
+                Reset Filters
+              </UiButton>
+              <UiButton variant="brand" size="sm" @click="openCreateForm">
+                <Plus class="size-4" />
+                Add Attraction
               </UiButton>
             </div>
           </div>
 
-          <!-- Travel Vibe Tags -->
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-medium text-muted-foreground">Vibe:</span>
-            <button
-              v-for="tag in VIBE_TAGS"
-              :key="tag"
-              type="button"
-              class="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
-              :class="
-                selectedTags.includes(tag)
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-muted/40 text-foreground hover:bg-muted'
-              "
-              @click="toggleTag(tag)"
-            >
-              {{ tag }}
-            </button>
-          </div>
-        </UiCardContent>
-      </UiCard>
-
-      <!-- Results Count -->
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-2">
-        <p class="text-sm text-muted-foreground">
-          Showing
-          <span class="font-semibold text-foreground">{{ filteredAttractions.length }}</span>
-          attractions
-          <span v-if="paginationMeta">
-            (Page {{ paginationMeta.current_page }} of {{ paginationMeta.last_page }} ·
-            {{ paginationMeta.total }} total)
-          </span>
-        </p>
-      </div>
-
-      <!-- Error State -->
-      <div
-        v-if="errorMessage"
-        class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
-      >
-        <AlertCircle class="size-8 text-destructive" />
-        <p class="mt-3 text-sm font-semibold text-destructive">
-          {{ errorMessage }}
-        </p>
-        <div class="mt-4 flex flex-wrap items-center gap-2.5">
-          <UiButton variant="brand" size="sm" @click="loadAttractions(currentPage)">
-            <RefreshCw class="size-3.5" />
-            Try Again
-          </UiButton>
-          <NuxtLink to="/auth/login">
-            <UiButton variant="outline" size="sm">Log in</UiButton>
-          </NuxtLink>
-        </div>
-      </div>
-
-      <!-- Loading Skeleton -->
-      <div
-        v-else-if="isLoading"
-        class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <div
-          v-for="n in 6"
-          :key="n"
-          class="h-[340px] animate-pulse rounded-2xl bg-muted"
-        />
-      </div>
-
-      <!-- Content Area -->
-      <div
-        v-else-if="filteredAttractions.length > 0"
-        class="mt-5"
-        :class="
-          viewMode === 'map'
-            ? 'grid grid-cols-1 gap-6 lg:grid-cols-12'
-            : ''
-        "
-      >
-        <!-- Cards Grid -->
-        <div
-          :class="
-            viewMode === 'map'
-              ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7'
-              : 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'
-          "
-        >
-          <div
-            v-for="attraction in filteredAttractions"
-            :key="attraction.id"
-            @mouseenter="selectedMapId = attraction.id"
+          <!-- Pagination Controls -->
+          <nav
+            v-if="!isLoading && !errorMessage && paginationMeta && paginationMeta.last_page > 1"
+            aria-label="Attractions pagination"
+            class="mt-10 flex items-center justify-center gap-2"
           >
-            <HomeDestinationCard
-              :attraction="attraction"
-              :is-favorite="store.isFavorite(attraction.id)"
-              @toggle-favorite="store.toggleFavorite"
-            />
-          </div>
-        </div>
+            <UiButton
+              variant="outline"
+              size="sm"
+              :disabled="currentPage <= 1"
+              @click="goToPage(currentPage - 1)"
+            >
+              <ChevronLeft class="size-4" />
+              Previous
+            </UiButton>
 
-        <!-- Sticky Map Panel -->
-        <div v-if="viewMode === 'map'" class="lg:col-span-5">
-          <div class="lg:sticky lg:top-24">
-            <ExploreInteractiveMapPanel
-              :attractions="filteredAttractions"
-              :selected-id="selectedMapId"
-              @select="selectedMapId = $event"
-            />
-          </div>
+            <UiButton
+              v-for="page in pageNumbers"
+              :key="page"
+              size="sm"
+              :variant="page === currentPage ? 'brand' : 'outline'"
+              class="min-w-9 px-3 font-semibold"
+              @click="goToPage(page)"
+            >
+              {{ page }}
+            </UiButton>
+
+            <UiButton
+              variant="outline"
+              size="sm"
+              :disabled="currentPage >= paginationMeta.last_page"
+              @click="goToPage(currentPage + 1)"
+            >
+              Next
+              <ChevronRight class="size-4" />
+            </UiButton>
+          </nav>
         </div>
       </div>
 
-      <!-- Empty State -->
-      <div
-        v-else
-        class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center"
-      >
-        <p class="text-base font-semibold">No attractions match these filters</p>
-        <p class="mt-1 text-sm text-muted-foreground">
-          Try widening your budget, rating, or vibe tags.
-        </p>
-        <UiButton variant="brand" size="sm" class="mt-4" @click="resetAll">
-          Reset All Filters
-        </UiButton>
-      </div>
+      <!-- Create / Edit Attraction Sheet -->
+      <ExploreAttractionFormSheet
+        v-model:open="formSheetOpen"
+        :editing-attraction="editingAttraction"
+        :province-options="formProvinceOptions"
+        :category-options="formCategoryOptions"
+        :is-submitting="isSavingAttraction"
+        :error-message="formError"
+        @submit="handleSaveAttraction"
+      />
 
-      <!-- Pagination Controls -->
-      <nav
-        v-if="!isLoading && !errorMessage && paginationMeta && paginationMeta.last_page > 1"
-        aria-label="Attractions pagination"
-        class="mt-10 flex items-center justify-center gap-2"
-      >
-        <UiButton
-          variant="outline"
-          size="sm"
-          :disabled="currentPage <= 1"
-          @click="goToPage(currentPage - 1)"
-        >
-          <ChevronLeft class="size-4" />
-          Previous
-        </UiButton>
-
-        <UiButton
-          v-for="page in pageNumbers"
-          :key="page"
-          size="sm"
-          :variant="page === currentPage ? 'brand' : 'outline'"
-          class="min-w-9 px-3 font-semibold"
-          @click="goToPage(page)"
-        >
-          {{ page }}
-        </UiButton>
-
-        <UiButton
-          variant="outline"
-          size="sm"
-          :disabled="currentPage >= paginationMeta.last_page"
-          @click="goToPage(currentPage + 1)"
-        >
-          Next
-          <ChevronRight class="size-4" />
-        </UiButton>
-      </nav>
+      <!-- Delete Confirmation Modal -->
+      <UiAlertDialog v-model:open="deleteDialogOpen">
+        <UiAlertDialogContent>
+          <UiAlertDialogHeader>
+            <UiAlertDialogTitle>Delete attraction?</UiAlertDialogTitle>
+            <UiAlertDialogDescription>
+              This will permanently delete
+              <span class="font-semibold text-foreground">
+                {{ deletingTarget?.name }}
+              </span>
+              via DELETE /attractions/{{ deletingTarget?.id }}. This action cannot be undone.
+            </UiAlertDialogDescription>
+          </UiAlertDialogHeader>
+          <UiAlertDialogFooter>
+            <UiAlertDialogCancel :disabled="isDeletingAttraction">
+              Cancel
+            </UiAlertDialogCancel>
+            <UiButton
+              variant="default"
+              class="bg-destructive text-white hover:bg-destructive/90"
+              :disabled="isDeletingAttraction"
+              @click="handleConfirmDelete"
+            >
+              <Loader2 v-if="isDeletingAttraction" class="size-4 animate-spin" />
+              {{ isDeletingAttraction ? 'Deleting...' : 'Delete' }}
+            </UiButton>
+          </UiAlertDialogFooter>
+        </UiAlertDialogContent>
+      </UiAlertDialog>
     </main>
 
     <LayoutAppFooter />

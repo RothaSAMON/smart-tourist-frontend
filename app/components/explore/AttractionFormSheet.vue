@@ -41,7 +41,6 @@ const previewUrl = ref<string>('')
 
 function normalizeHour(hour: string | null | undefined, fallback: string) {
   if (!hour) return fallback
-  // Convert "05:00:00" -> "05:00" for time input & API format
   return hour.slice(0, 5)
 }
 
@@ -114,13 +113,13 @@ function handleSubmit() {
     <UiSheetContent side="right" class="w-full max-w-lg sm:max-w-lg">
       <UiSheetHeader class="border-b border-border/70 pb-4">
         <UiSheetTitle>
-          {{ isEditMode ? 'Update Attraction' : 'Create New Attraction' }}
+          {{ isEditMode ? 'Update Attraction' : 'Add New Attraction' }}
         </UiSheetTitle>
         <UiSheetDescription>
           {{
             isEditMode
-              ? `Editing attraction #${editingAttraction?.id} via PUT /attractions/${editingAttraction?.id}`
-              : 'Submit a new Cambodia attraction via POST /attractions'
+              ? `Editing attraction #${editingAttraction?.id}`
+              : 'Add a new Cambodia destination to RokMerl'
           }}
         </UiSheetDescription>
       </UiSheetHeader>

@@ -162,7 +162,7 @@ export function useAuth() {
       normalizedType === UserType.ADMIN ||
       normalizedRoles.includes('admin')
     ) {
-      return '/admin'
+      return '/explore'
     }
     if (
       normalizedType === UserType.BUSINESS_OWNER ||

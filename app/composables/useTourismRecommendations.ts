@@ -6,6 +6,8 @@ export function useTourismRecommendations() {
   const store = useTourismStore()
   const { fetchAttractions } = useAttractionsApi()
   const { fetchBusinesses } = useBusinessesApi()
+  const { categories: apiCategories, fetchCategories } = useCategoriesApi()
+  const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
 
   const attractions = ref<DestinationAttraction[]>([])
   const businesses = ref<ApiBusiness[]>([])
@@ -56,14 +58,27 @@ export function useTourismRecommendations() {
   }
 
   async function loadHomeData() {
-    await Promise.allSettled([loadAttractions(), loadBusinesses()])
+    await Promise.allSettled([
+      fetchProvinces(),
+      fetchCategories(),
+      loadAttractions(),
+      loadBusinesses(),
+    ])
   }
 
-  const provinces = computed(() =>
-    Array.from(new Set(attractions.value.map((item) => item.province))).sort(),
-  )
+  const provinces = computed(() => {
+    if (apiProvinces.value.length > 0) {
+      return apiProvinces.value.map((p) => p.name)
+    }
+    return Array.from(
+      new Set(attractions.value.map((item) => item.province)),
+    ).sort()
+  })
 
   const categories = computed(() => {
+    if (apiCategories.value.length > 0) {
+      return ['All', ...apiCategories.value.map((c) => c.name)]
+    }
     const unique = Array.from(
       new Set(attractions.value.map((item) => item.category)),
     ).sort()
