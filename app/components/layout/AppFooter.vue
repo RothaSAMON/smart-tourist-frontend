@@ -13,7 +13,7 @@ const footerLinks = [
     permission: Permission.VIEW_PROVINCES,
   },
   {
-    label: 'AI Trip Planner',
+    label: 'Planner',
     to: '/planner',
     permission: Permission.VIEW_ITINERARIES,
   },

@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import {
   Building2,
+  Calendar,
   Compass,
   Heart,
   Home,
@@ -9,7 +10,6 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
-  Sparkles,
   User,
 } from '@lucide/vue'
 import { Permission } from '@/enums/permission'
@@ -41,9 +41,9 @@ const navLinks = [
     permission: Permission.VIEW_PROVINCES,
   },
   {
-    label: 'AI Planner',
+    label: 'Planner',
     to: '/planner',
-    icon: Sparkles,
+    icon: Calendar,
     permission: Permission.VIEW_ITINERARIES,
   },
   {
@@ -131,7 +131,6 @@ function isActive(to: string) {
                   : 'text-white/90 hover:text-brand-lime',
             ]"
           >
-            <Sparkles v-if="link.to === '/planner'" class="size-3.5" />
             {{ link.label }}
           </NuxtLink>
           <button
@@ -144,7 +143,6 @@ function isActive(to: string) {
               props.variant === 'solid' ? 'text-muted-foreground' : 'text-white/70'
             "
           >
-            <Sparkles v-if="link.to === '/planner'" class="size-3.5" />
             {{ link.label }}
             <Lock class="size-3" />
           </button>

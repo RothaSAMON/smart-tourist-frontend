@@ -66,6 +66,21 @@ export function usePermissions() {
     canViewOrPublic(Permission.PREVIEW_EVENTS),
   )
 
+  // Itineraries permissions
+  const canViewItineraries = computed(() =>
+    canViewOrPublic(Permission.VIEW_ITINERARIES),
+  )
+  const canPreviewItineraries = computed(() =>
+    canViewOrPublic(Permission.PREVIEW_ITINERARIES),
+  )
+  const canCreateItineraries = computed(() =>
+    can(Permission.CREATE_ITINERARIES),
+  )
+  const canEditItineraries = computed(() => can(Permission.EDIT_ITINERARIES))
+  const canDeleteItineraries = computed(() =>
+    can(Permission.DELETE_ITINERARIES),
+  )
+
   return {
     permissions,
     permissionsLoaded,
@@ -87,5 +102,10 @@ export function usePermissions() {
     canPreviewProvinces,
     canViewEvents,
     canPreviewEvents,
+    canViewItineraries,
+    canPreviewItineraries,
+    canCreateItineraries,
+    canEditItineraries,
+    canDeleteItineraries,
   }
 }

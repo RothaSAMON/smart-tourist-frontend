@@ -1126,58 +1126,63 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-BspbKNjj.mjs')
+		component: () => import('../build/login-Ltiwxc5g.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-BL_FJtRG.mjs')
+		component: () => import('../build/register-0Zpz9VV8.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-Bw7C7Fs7.mjs')
+		component: () => import('../build/_id_-BjmW4DRL.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-BQLwA4Gc.mjs')
+		component: () => import('../build/_id_-xNQrn4pk.mjs')
+	},
+	{
+		name: "planner-id",
+		path: "/planner/:id()",
+		component: () => import('../build/_id_-5WU-GotD.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-C3ou2-_e.mjs')
+		component: () => import('../build/_id_-C6rqkOMA.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-HC05cKxi.mjs')
+		component: () => import('../build/business-CHJd800f.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-C5pGLb6p.mjs')
+		component: () => import('../build/explore-Crr88j5-.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-CBYji7Z0.mjs')
+		component: () => import('../build/planner-a4kF17V5.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-BBtpNqw2.mjs')
+		component: () => import('../build/profile-CEwB58Lq.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-Dywopz5D.mjs')
+		component: () => import('../build/provinces-BZTm1u3b.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-BQW4_tHS.mjs')
+		component: () => import('../build/pages-CS4LPYht.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -1761,14 +1766,6 @@ var BUSINESS_TYPES = [
 	"Homestay",
 	"Tour Guide",
 	"Transportation"
-];
-var CAMBODIA_PROVINCES = [
-	"Siem Reap",
-	"Phnom Penh",
-	"Preah Sihanouk",
-	"Kampot",
-	"Kep",
-	"Battambang"
 ];
 var HERO_AVATARS = [
 	{
@@ -2930,8 +2927,8 @@ var _sfc_main$1 = {
 		const statusText = _error.statusMessage ?? (is404 ? "Page Not Found" : "Internal Server Error");
 		const description = _error.message || _error.toString();
 		const stack = void 0;
-		const _Error404 = defineAsyncComponent(() => import('../build/error-404-B_o3odhk.mjs'));
-		const _Error = defineAsyncComponent(() => import('../build/error-500-DCuAJJaI.mjs'));
+		const _Error404 = defineAsyncComponent(() => import('../build/error-404-B0_WDCQv.mjs'));
+		const _Error = defineAsyncComponent(() => import('../build/error-500-BQaoMZk8.mjs'));
 		const ErrorTemplate = is404 ? _Error404 : _Error;
 		return (_ctx, _push, _parent, _attrs) => {
 			_push(ssrRenderComponent(unref(ErrorTemplate), mergeProps({
@@ -3030,5 +3027,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch$1 as $, BUSINESS_TYPES as B, CAMBODIA_PROVINCES as C, FEATURE_COLLAGE_IMAGES as F, HERO_BACKGROUND_IMAGE as H, INITIAL_SAVED_PLANS as I, UserType as U, VIBE_TAGS as V, useAuth as a, useRoute$1 as b, useTourismStore as c, useRuntimeConfig as d, HERO_AVATARS as e, UNIQUE_FEATURES as f, CUSTOMER_TESTIMONIALS as g, useState as h, useTheme as i, useRouter as j, isAbsoluteHref as k, encodeRoutePath as l, isRootedPath as m, navigateTo as n, useNuxtApp as o, nuxtLinkDefaults as p, entry as q, resolveRouteObject as r, sanitizeAnchorHref as s, tryUseNuxtApp as t, useHead as u, vforBound as v };
+export { $fetch$1 as $, BUSINESS_TYPES as B, CUSTOMER_TESTIMONIALS as C, FEATURE_COLLAGE_IMAGES as F, HERO_BACKGROUND_IMAGE as H, UserType as U, VIBE_TAGS as V, useAuth as a, useRoute$1 as b, useTourismStore as c, useRouter as d, useRuntimeConfig as e, HERO_AVATARS as f, UNIQUE_FEATURES as g, useState as h, useTheme as i, isAbsoluteHref as j, encodeRoutePath as k, isRootedPath as l, useNuxtApp as m, navigateTo as n, nuxtLinkDefaults as o, entry as p, resolveRouteObject as r, sanitizeAnchorHref as s, tryUseNuxtApp as t, useHead as u, vforBound as v };
 //# sourceMappingURL=entry.mjs.map
