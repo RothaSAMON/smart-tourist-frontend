@@ -7,6 +7,7 @@ import {
   ChevronRight,
   LayoutGrid,
   Loader2,
+  Lock,
   Map as MapIcon,
   Pencil,
   Plus,
@@ -36,6 +37,13 @@ const {
 } = useAttractionsApi()
 const { categories: apiCategories, fetchCategories } = useCategoriesApi()
 const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
+const {
+  canViewAttractions,
+  canPreviewAttractions,
+  canCreateAttractions,
+  canEditAttractions,
+  canDeleteAttractions,
+} = usePermissions()
 
 const rawAttractions = ref<ApiAttraction[]>([])
 const attractions = ref<DestinationAttraction[]>([])
@@ -155,6 +163,14 @@ const activeFilterCount = computed(() => {
 })
 
 async function loadAttractions(page = currentPage.value) {
+  if (!canViewAttractions.value) {
+    rawAttractions.value = []
+    attractions.value = []
+    paginationMeta.value = null
+    isLoading.value = false
+    return
+  }
+
   isLoading.value = true
   errorMessage.value = ''
 
@@ -186,17 +202,29 @@ onMounted(() => {
   ])
 })
 
+watch(canViewAttractions, (allowed) => {
+  if (allowed) {
+    loadAttractions(currentPage.value)
+  } else {
+    rawAttractions.value = []
+    attractions.value = []
+    paginationMeta.value = null
+  }
+})
+
 function findRawById(id: string): ApiAttraction | null {
   return rawAttractions.value.find((r) => String(r.id) === id) ?? null
 }
 
 function openCreateForm() {
+  if (!canCreateAttractions.value) return
   editingAttraction.value = null
   formError.value = ''
   formSheetOpen.value = true
 }
 
 function openEditFormById(id: string) {
+  if (!canEditAttractions.value) return
   const raw = findRawById(id)
   if (!raw) return
   editingAttraction.value = raw
@@ -205,6 +233,7 @@ function openEditFormById(id: string) {
 }
 
 function openDeleteDialogById(id: string) {
+  if (!canDeleteAttractions.value) return
   const raw = findRawById(id)
   if (!raw) return
   deletingTarget.value = raw
@@ -213,6 +242,8 @@ function openDeleteDialogById(id: string) {
 
 async function handleSaveAttraction(payload: AttractionMutationPayload) {
   if (isSavingAttraction.value) return
+  if (editingAttraction.value && !canEditAttractions.value) return
+  if (!editingAttraction.value && !canCreateAttractions.value) return
   isSavingAttraction.value = true
   formError.value = ''
   try {
@@ -240,6 +271,7 @@ async function handleSaveAttraction(payload: AttractionMutationPayload) {
 }
 
 async function handleConfirmDelete() {
+  if (!canDeleteAttractions.value) return
   if (!deletingTarget.value || isDeletingAttraction.value) return
   isDeletingAttraction.value = true
   try {
@@ -530,6 +562,7 @@ const pageNumbers = computed(() => {
             </div>
 
             <UiButton
+              v-if="canCreateAttractions"
               variant="brand"
               size="sm"
               class="font-semibold"
@@ -540,9 +573,23 @@ const pageNumbers = computed(() => {
             </UiButton>
           </div>
 
+          <!-- No View Permission State -->
+          <div
+            v-if="!canViewAttractions"
+            class="mt-5 flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-14 text-center"
+          >
+            <Lock class="size-8 text-muted-foreground" />
+            <p class="mt-3 text-base font-semibold text-foreground">
+              You don't have permission to view attractions
+            </p>
+            <p class="mt-1 max-w-sm text-sm text-muted-foreground">
+              Your account role does not currently have the <code class="rounded bg-muted px-1.5 py-0.5 text-xs">view attractions</code> permission.
+            </p>
+          </div>
+
           <!-- Error State -->
           <div
-            v-if="errorMessage"
+            v-else-if="errorMessage"
             class="mt-5 flex flex-col items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
           >
             <AlertCircle class="size-8 text-destructive" />
@@ -599,11 +646,16 @@ const pageNumbers = computed(() => {
                 <HomeDestinationCard
                   :attraction="attraction"
                   :is-favorite="store.isFavorite(attraction.id)"
+                  :can-preview="canPreviewAttractions"
                   @toggle-favorite="store.toggleFavorite"
                 />
                 <!-- Quick Manage Bar -->
-                <div class="flex items-center justify-end gap-1.5 px-1">
+                <div
+                  v-if="canEditAttractions || canDeleteAttractions"
+                  class="flex items-center justify-end gap-1.5 px-1"
+                >
                   <UiButton
+                    v-if="canEditAttractions"
                     variant="outline"
                     size="sm"
                     class="h-8 px-3 text-xs"
@@ -613,6 +665,7 @@ const pageNumbers = computed(() => {
                     Edit
                   </UiButton>
                   <UiButton
+                    v-if="canDeleteAttractions"
                     variant="outline"
                     size="sm"
                     class="h-8 px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -650,7 +703,12 @@ const pageNumbers = computed(() => {
               <UiButton variant="outline" size="sm" @click="resetAll">
                 Reset Filters
               </UiButton>
-              <UiButton variant="brand" size="sm" @click="openCreateForm">
+              <UiButton
+                v-if="canCreateAttractions"
+                variant="brand"
+                size="sm"
+                @click="openCreateForm"
+              >
                 <Plus class="size-4" />
                 Add Attraction
               </UiButton>
@@ -659,7 +717,7 @@ const pageNumbers = computed(() => {
 
           <!-- Pagination Controls -->
           <nav
-            v-if="!isLoading && !errorMessage && paginationMeta && paginationMeta.last_page > 1"
+            v-if="canViewAttractions && !isLoading && !errorMessage && paginationMeta && paginationMeta.last_page > 1"
             aria-label="Attractions pagination"
             class="mt-10 flex items-center justify-center gap-2"
           >
@@ -699,6 +757,7 @@ const pageNumbers = computed(() => {
 
       <!-- Create / Edit Attraction Sheet -->
       <ExploreAttractionFormSheet
+        v-if="canCreateAttractions || canEditAttractions"
         v-model:open="formSheetOpen"
         :editing-attraction="editingAttraction"
         :province-options="formProvinceOptions"
@@ -709,7 +768,10 @@ const pageNumbers = computed(() => {
       />
 
       <!-- Delete Confirmation Modal -->
-      <UiAlertDialog v-model:open="deleteDialogOpen">
+      <UiAlertDialog
+        v-if="canDeleteAttractions"
+        v-model:open="deleteDialogOpen"
+      >
         <UiAlertDialogContent>
           <UiAlertDialogHeader>
             <UiAlertDialogTitle>Delete attraction?</UiAlertDialogTitle>

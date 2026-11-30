@@ -35,6 +35,14 @@ const {
   toggleFavorite,
 } = useTourismRecommendations()
 
+const {
+  canViewAttractions,
+  canPreviewAttractions,
+  canViewBusinesses,
+  canPreviewBusinesses,
+  canCreateBusinesses,
+} = usePermissions()
+
 onMounted(() => {
   loadHomeData()
 })
@@ -61,6 +69,7 @@ function handleHeroSearch(filters: SearchFilters) {
 
       <!-- 2. Live Recommended Attractions Grid (/attractions) -->
       <HomeRecommendations
+        v-if="canViewAttractions"
         :attractions="filteredAttractions"
         :categories="categories"
         :active-category="activeCategory"
@@ -68,6 +77,7 @@ function handleHeroSearch(filters: SearchFilters) {
         :is-loading="isLoadingAttractions"
         :error-message="attractionsError"
         :is-favorite="isFavorite"
+        :can-preview="canPreviewAttractions"
         @select-category="setCategory"
         @reset-filters="resetFilters"
         @toggle-favorite="toggleFavorite"
@@ -76,9 +86,12 @@ function handleHeroSearch(filters: SearchFilters) {
 
       <!-- 3. Live Local Businesses & Services (/businesses) -->
       <HomeBusinesses
+        v-if="canViewBusinesses"
         :businesses="businesses"
         :is-loading="isLoadingBusinesses"
         :error-message="businessesError"
+        :can-preview="canPreviewBusinesses"
+        :can-create="canCreateBusinesses"
         @retry="loadBusinesses"
       />
 
@@ -87,9 +100,11 @@ function handleHeroSearch(filters: SearchFilters) {
 
       <!-- 5. Top-Rated Live Spotlight Showcase -->
       <HomeAwardShowcase
+        v-if="canViewAttractions"
         :attractions="topRatedAttractions"
         :is-loading="isLoadingAttractions"
         :is-favorite="isFavorite"
+        :can-preview="canPreviewAttractions"
         @toggle-favorite="toggleFavorite"
       />
 

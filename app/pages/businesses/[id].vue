@@ -6,6 +6,7 @@ import {
   Building2,
   ExternalLink,
   Globe,
+  Lock,
   MapPin,
   Phone,
   RefreshCw,
@@ -15,6 +16,7 @@ import type { ApiBusiness } from '@/types/business-api'
 
 const route = useRoute()
 const { fetchBusinessById } = useBusinessesApi()
+const { canPreviewBusinesses } = usePermissions()
 
 const businessId = computed(() => String(route.params.id ?? ''))
 const business = ref<ApiBusiness | null>(null)
@@ -38,6 +40,11 @@ const mapEmbedUrl = computed(() => {
 
 async function loadBusiness(id: string) {
   if (!id) return
+  if (!canPreviewBusinesses.value) {
+    business.value = null
+    isLoading.value = false
+    return
+  }
   isLoading.value = true
   errorMessage.value = ''
   try {
@@ -60,13 +67,39 @@ onMounted(() => {
 watch(businessId, (nextId) => {
   loadBusiness(nextId)
 })
+
+watch(canPreviewBusinesses, (allowed) => {
+  if (allowed) {
+    loadBusiness(businessId.value)
+  } else {
+    business.value = null
+  }
+})
 </script>
 
 <template>
   <div class="min-h-screen bg-background text-foreground">
     <LayoutAppNavbar variant="solid" />
 
-    <main v-if="isLoading" class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <main
+      v-if="!canPreviewBusinesses"
+      class="mx-auto max-w-xl px-4 py-24 text-center"
+    >
+      <Lock class="mx-auto size-10 text-muted-foreground" />
+      <h1 class="mt-3 text-xl font-bold">Access Restricted</h1>
+      <p class="mt-2 text-sm text-muted-foreground">
+        Your account role does not currently have the
+        <code class="rounded bg-muted px-1.5 py-0.5 text-xs">preview businesses</code>
+        permission.
+      </p>
+      <div class="mt-6">
+        <NuxtLink to="/">
+          <UiButton variant="outline" size="sm">Back to Home</UiButton>
+        </NuxtLink>
+      </div>
+    </main>
+
+    <main v-else-if="isLoading" class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <div class="h-8 w-40 animate-pulse rounded-lg bg-muted" />
       <div class="mt-6 h-52 animate-pulse rounded-3xl bg-muted" />
       <div class="mt-6 h-80 animate-pulse rounded-2xl bg-muted" />

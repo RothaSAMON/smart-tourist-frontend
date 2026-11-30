@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { Clock, Heart, Sparkles, Star, Sun } from '@lucide/vue'
+import { NuxtLink } from '#components'
 import type { DestinationAttraction } from '@/types/tourism'
 
-defineProps<{
-  attraction: DestinationAttraction
-  isFavorite: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    attraction: DestinationAttraction
+    isFavorite: boolean
+    canPreview?: boolean
+  }>(),
+  {
+    canPreview: true,
+  },
+)
 
 const emit = defineEmits<{
   toggleFavorite: [id: string]
@@ -16,8 +23,9 @@ const emit = defineEmits<{
   <article
     class="group relative h-[320px] overflow-hidden rounded-2xl bg-neutral-900 shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl sm:h-[340px]"
   >
-    <NuxtLink
-      :to="`/attractions/${attraction.id}`"
+    <component
+      :is="props.canPreview ? NuxtLink : 'div'"
+      :to="props.canPreview ? `/attractions/${attraction.id}` : undefined"
       class="block size-full"
     >
       <!-- Full-Bleed Image -->
@@ -79,7 +87,7 @@ const emit = defineEmits<{
           </span>
         </div>
       </div>
-    </NuxtLink>
+    </component>
 
     <!-- Top-Right Favorite Toggle -->
     <button

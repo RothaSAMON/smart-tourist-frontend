@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   AlertCircle,
   CheckCircle2,
@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Globe,
   Loader2,
+  Lock,
   MapPin,
   Pencil,
   Phone,
@@ -17,6 +18,7 @@ import {
   Search,
   Trash2,
 } from '@lucide/vue'
+import { NuxtLink } from '#components'
 import {
   getBusinessCoverImage,
   getBusinessImages,
@@ -30,6 +32,13 @@ useHead({
 })
 
 const { user: authUser } = useAuth()
+const {
+  canViewBusinesses,
+  canPreviewBusinesses,
+  canCreateBusinesses,
+  canEditBusinesses,
+  canDeleteBusinesses,
+} = usePermissions()
 const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
 const {
   fetchBusinesses,
@@ -112,6 +121,13 @@ const formProvinceOptions = computed(() => {
 })
 
 async function loadBusinesses(page = currentPage.value) {
+  if (!canViewBusinesses.value) {
+    apiBusinesses.value = []
+    paginationMeta.value = null
+    isLoading.value = false
+    return
+  }
+
   isLoading.value = true
   errorMessage.value = ''
   try {
@@ -132,6 +148,15 @@ async function loadBusinesses(page = currentPage.value) {
 
 onMounted(() => {
   Promise.allSettled([fetchProvinces(), loadBusinesses(1)])
+})
+
+watch(canViewBusinesses, (allowed) => {
+  if (allowed) {
+    loadBusinesses(currentPage.value)
+  } else {
+    apiBusinesses.value = []
+    paginationMeta.value = null
+  }
 })
 
 const filteredBusinesses = computed(() => {
@@ -181,24 +206,29 @@ const pageNumbers = computed(() => {
 })
 
 function openCreateForm() {
+  if (!canCreateBusinesses.value) return
   editingBusiness.value = null
   formError.value = ''
   formSheetOpen.value = true
 }
 
 function openEditForm(item: ApiBusiness) {
+  if (!canEditBusinesses.value) return
   editingBusiness.value = item
   formError.value = ''
   formSheetOpen.value = true
 }
 
 function openDeleteDialog(item: ApiBusiness) {
+  if (!canDeleteBusinesses.value) return
   deletingTarget.value = item
   deleteDialogOpen.value = true
 }
 
 async function handleSaveBusiness(payload: BusinessMutationPayload) {
   if (isSavingBusiness.value) return
+  if (editingBusiness.value && !canEditBusinesses.value) return
+  if (!editingBusiness.value && !canCreateBusinesses.value) return
   isSavingBusiness.value = true
   formError.value = ''
   try {
@@ -226,6 +256,7 @@ async function handleSaveBusiness(payload: BusinessMutationPayload) {
 }
 
 async function handleConfirmDelete() {
+  if (!canDeleteBusinesses.value) return
   if (!deletingTarget.value || isDeletingBusiness.value) return
   isDeletingBusiness.value = true
   try {
@@ -348,6 +379,7 @@ async function handleConfirmDelete() {
         </p>
 
         <UiButton
+          v-if="canCreateBusinesses"
           variant="brand"
           size="sm"
           class="font-semibold"
@@ -358,9 +390,23 @@ async function handleConfirmDelete() {
         </UiButton>
       </div>
 
+      <!-- No View Permission State -->
+      <div
+        v-if="!canViewBusinesses"
+        class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-14 text-center"
+      >
+        <Lock class="size-8 text-muted-foreground" />
+        <p class="mt-3 text-base font-semibold text-foreground">
+          You don't have permission to view businesses
+        </p>
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground">
+          Your account role does not currently have the <code class="rounded bg-muted px-1.5 py-0.5 text-xs">view businesses</code> permission.
+        </p>
+      </div>
+
       <!-- Error State -->
       <div
-        v-if="errorMessage"
+        v-else-if="errorMessage"
         class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
       >
         <AlertCircle class="size-8 text-destructive" />
@@ -401,7 +447,11 @@ async function handleConfirmDelete() {
           class="justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
         >
           <!-- Business Cover Photo -->
-          <NuxtLink :to="`/businesses/${biz.id}`" class="relative block h-44 w-full overflow-hidden bg-muted">
+          <component
+            :is="canPreviewBusinesses ? NuxtLink : 'div'"
+            :to="canPreviewBusinesses ? `/businesses/${biz.id}` : undefined"
+            class="relative block h-44 w-full overflow-hidden bg-muted"
+          >
             <img
               :src="getBusinessCoverImage(biz)"
               :alt="biz.name"
@@ -414,7 +464,7 @@ async function handleConfirmDelete() {
             >
               {{ getBusinessImages(biz).length }} photos
             </span>
-          </NuxtLink>
+          </component>
 
           <UiCardHeader>
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -462,15 +512,23 @@ async function handleConfirmDelete() {
             </a>
           </UiCardContent>
 
-          <UiCardFooter class="justify-between gap-2 border-t border-border/60 pt-3">
-            <NuxtLink :to="`/businesses/${biz.id}`">
+          <UiCardFooter
+            v-if="canPreviewBusinesses || canEditBusinesses || canDeleteBusinesses"
+            class="justify-between gap-2 border-t border-border/60 pt-3"
+          >
+            <NuxtLink v-if="canPreviewBusinesses" :to="`/businesses/${biz.id}`">
               <UiButton variant="outline" size="sm" class="h-8 px-3 text-xs font-semibold">
                 View Details
               </UiButton>
             </NuxtLink>
+            <span v-else />
 
-            <div class="flex items-center gap-1.5">
+            <div
+              v-if="canEditBusinesses || canDeleteBusinesses"
+              class="flex items-center gap-1.5"
+            >
               <UiButton
+                v-if="canEditBusinesses"
                 variant="ghost"
                 size="sm"
                 class="h-8 px-2.5 text-xs"
@@ -480,6 +538,7 @@ async function handleConfirmDelete() {
                 Edit
               </UiButton>
               <UiButton
+                v-if="canDeleteBusinesses"
                 variant="ghost"
                 size="sm"
                 class="h-8 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -506,7 +565,12 @@ async function handleConfirmDelete() {
           <UiButton variant="outline" size="sm" @click="resetFilters">
             Reset Filters
           </UiButton>
-          <UiButton variant="brand" size="sm" @click="openCreateForm">
+          <UiButton
+            v-if="canCreateBusinesses"
+            variant="brand"
+            size="sm"
+            @click="openCreateForm"
+          >
             <Plus class="size-4" />
             Add Business
           </UiButton>
@@ -515,7 +579,7 @@ async function handleConfirmDelete() {
 
       <!-- Pagination -->
       <nav
-        v-if="!isLoading && !errorMessage && paginationMeta && paginationMeta.last_page > 1"
+        v-if="canViewBusinesses && !isLoading && !errorMessage && paginationMeta && paginationMeta.last_page > 1"
         aria-label="Businesses pagination"
         class="mt-10 flex items-center justify-center gap-2"
       >
@@ -553,6 +617,7 @@ async function handleConfirmDelete() {
 
       <!-- Create / Edit Business Sheet -->
       <BusinessFormSheet
+        v-if="canCreateBusinesses || canEditBusinesses"
         v-model:open="formSheetOpen"
         :editing-business="editingBusiness"
         :province-options="formProvinceOptions"
@@ -563,7 +628,10 @@ async function handleConfirmDelete() {
       />
 
       <!-- Delete Confirmation Modal -->
-      <UiAlertDialog v-model:open="deleteDialogOpen">
+      <UiAlertDialog
+        v-if="canDeleteBusinesses"
+        v-model:open="deleteDialogOpen"
+      >
         <UiAlertDialogContent>
           <UiAlertDialogHeader>
             <UiAlertDialogTitle>Delete business?</UiAlertDialogTitle>

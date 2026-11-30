@@ -1,5 +1,14 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+
 const { preference } = useTheme()
+const { isAuthenticated, permissionsLoaded, fetchMe } = useAuth()
+
+onMounted(() => {
+  if (isAuthenticated.value && !permissionsLoaded.value) {
+    fetchMe()
+  }
+})
 
 useHead({
   htmlAttrs: {

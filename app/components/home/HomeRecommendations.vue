@@ -3,15 +3,21 @@ import { computed } from 'vue'
 import { AlertCircle, RefreshCw } from '@lucide/vue'
 import type { DestinationAttraction, SearchFilters } from '@/types/tourism'
 
-const props = defineProps<{
-  attractions: DestinationAttraction[]
-  categories: string[]
-  activeCategory: string
-  searchFilters: SearchFilters
-  isLoading: boolean
-  errorMessage: string
-  isFavorite: (id: string) => boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    attractions: DestinationAttraction[]
+    categories: string[]
+    activeCategory: string
+    searchFilters: SearchFilters
+    isLoading: boolean
+    errorMessage: string
+    isFavorite: (id: string) => boolean
+    canPreview?: boolean
+  }>(),
+  {
+    canPreview: true,
+  },
+)
 
 const emit = defineEmits<{
   selectCategory: [category: string]
@@ -132,6 +138,7 @@ const activeSearchLabel = computed(() => {
         :key="attraction.id"
         :attraction="attraction"
         :is-favorite="isFavorite(attraction.id)"
+        :can-preview="canPreview"
         @toggle-favorite="emit('toggleFavorite', $event)"
       />
     </div>

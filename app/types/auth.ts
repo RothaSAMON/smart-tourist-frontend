@@ -1,3 +1,4 @@
+import type { UserPermissions } from '@/enums/permission'
 import type { RegisterUserType } from '@/enums/role'
 
 export interface AuthUser {
@@ -8,6 +9,7 @@ export interface AuthUser {
   status?: string
   user_type?: string
   roles: string[]
+  permissions?: UserPermissions
   avatarUrl?: string
 }
 

@@ -1,7 +1,24 @@
 <script setup lang="ts">
 import { Compass } from '@lucide/vue'
+import { Permission } from '@/enums/permission'
 
 const currentYear = new Date().getFullYear()
+const { canViewOrPublic } = usePermissions()
+
+const footerLinks = [
+  { label: 'Explore', to: '/explore', permission: Permission.VIEW_ATTRACTIONS },
+  {
+    label: 'AI Trip Planner',
+    to: '/planner',
+    permission: Permission.VIEW_ITINERARIES,
+  },
+  { label: 'Tourist Profile', to: '/profile', permission: null },
+  {
+    label: 'Business Portal',
+    to: '/business',
+    permission: Permission.VIEW_BUSINESSES,
+  },
+]
 </script>
 
 <template>
@@ -25,18 +42,24 @@ const currentYear = new Date().getFullYear()
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-muted-foreground">
-        <NuxtLink to="/explore" class="transition-colors hover:text-foreground">
-          Explore
-        </NuxtLink>
-        <NuxtLink to="/planner" class="transition-colors hover:text-foreground">
-          AI Trip Planner
-        </NuxtLink>
-        <NuxtLink to="/profile" class="transition-colors hover:text-foreground">
-          Tourist Profile
-        </NuxtLink>
-        <NuxtLink to="/business" class="transition-colors hover:text-foreground">
-          Business Portal
-        </NuxtLink>
+        <template v-for="link in footerLinks" :key="link.to">
+          <NuxtLink
+            v-if="!link.permission || canViewOrPublic(link.permission)"
+            :to="link.to"
+            class="transition-colors hover:text-foreground"
+          >
+            {{ link.label }}
+          </NuxtLink>
+          <button
+            v-else
+            type="button"
+            disabled
+            title="You don't have permission to access this menu"
+            class="cursor-not-allowed opacity-45"
+          >
+            {{ link.label }}
+          </button>
+        </template>
       </div>
     </div>
   </footer>

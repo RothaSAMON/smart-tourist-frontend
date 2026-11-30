@@ -3,11 +3,17 @@ import { computed, ref, watch } from 'vue'
 import { Check, Clock, Heart, Sparkles, Star, Sun } from '@lucide/vue'
 import type { DestinationAttraction } from '@/types/tourism'
 
-const props = defineProps<{
-  attractions: DestinationAttraction[]
-  isLoading: boolean
-  isFavorite: (id: string) => boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    attractions: DestinationAttraction[]
+    isLoading: boolean
+    isFavorite: (id: string) => boolean
+    canPreview?: boolean
+  }>(),
+  {
+    canPreview: true,
+  },
+)
 
 const emit = defineEmits<{
   toggleFavorite: [id: string]
@@ -176,7 +182,11 @@ const activeItem = computed(() => {
                     </span>
                   </div>
 
-                  <NuxtLink :to="`/attractions/${activeItem.id}`" class="mt-3 block">
+                  <NuxtLink
+                    v-if="canPreview"
+                    :to="`/attractions/${activeItem.id}`"
+                    class="mt-3 block"
+                  >
                     <UiButton
                       variant="brand"
                       size="sm"

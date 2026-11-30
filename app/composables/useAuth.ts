@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import type { UserPermissions } from '@/enums/permission'
 import { UserType } from '@/enums/role'
 import type {
   ApiErrorPayload,
@@ -9,6 +10,11 @@ import type {
   RegisterRequest,
   RegisterResponse,
 } from '@/types/auth'
+
+function stripPermissionsForCookie(user: AuthUser): AuthUser {
+  const { permissions: _, ...cookieSafeUser } = user
+  return cookieSafeUser
+}
 
 export function useAuth() {
   const config = useRuntimeConfig()
@@ -26,6 +32,12 @@ export function useAuth() {
     sameSite: 'lax',
     default: () => null,
   })
+
+  const permissions = useState<UserPermissions>('auth_permissions', () => ({}))
+  const permissionsLoaded = useState<boolean>(
+    'auth_permissions_loaded',
+    () => false,
+  )
 
   // Hydrate store from persisted cookie if present
   if (userCookie.value && !store.currentUser.value) {
@@ -68,8 +80,15 @@ export function useAuth() {
 
     accessToken.value = response.token.accessToken
     tokenType.value = response.token.tokenType || 'Bearer'
-    userCookie.value = response.data
+    userCookie.value = stripPermissionsForCookie(response.data)
     store.setAuthUser(response.data)
+
+    if (response.data.permissions) {
+      permissions.value = response.data.permissions
+      permissionsLoaded.value = true
+    } else {
+      await fetchMe()
+    }
 
     return response
   }
@@ -103,8 +122,14 @@ export function useAuth() {
       tokenType.value = response.token.tokenType || 'Bearer'
     }
     if (response.data) {
-      userCookie.value = response.data
+      userCookie.value = stripPermissionsForCookie(response.data)
       store.setAuthUser(response.data)
+      if (response.data.permissions) {
+        permissions.value = response.data.permissions
+        permissionsLoaded.value = true
+      } else if (response.token?.accessToken) {
+        await fetchMe()
+      }
     }
 
     return response
@@ -120,7 +145,9 @@ export function useAuth() {
       })
 
       if (response?.data) {
-        userCookie.value = response.data
+        userCookie.value = stripPermissionsForCookie(response.data)
+        permissions.value = response.data.permissions ?? {}
+        permissionsLoaded.value = true
         store.setAuthUser(response.data)
         return response.data
       }
@@ -138,6 +165,8 @@ export function useAuth() {
     accessToken.value = null
     tokenType.value = 'Bearer'
     userCookie.value = null
+    permissions.value = {}
+    permissionsLoaded.value = false
     store.logoutMock()
   }
 
@@ -208,6 +237,8 @@ export function useAuth() {
     accessToken,
     tokenType,
     user: userCookie,
+    permissions,
+    permissionsLoaded,
     isAuthenticated,
     getAuthHeaders,
     login,

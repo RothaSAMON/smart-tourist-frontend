@@ -10,17 +10,26 @@ import {
   Phone,
   RefreshCw,
 } from '@lucide/vue'
+import { NuxtLink } from '#components'
 import {
   getBusinessCoverImage,
   getBusinessImages,
 } from '@/composables/useBusinessesApi'
 import type { ApiBusiness } from '@/types/business-api'
 
-const props = defineProps<{
-  businesses: ApiBusiness[]
-  isLoading: boolean
-  errorMessage: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    businesses: ApiBusiness[]
+    isLoading: boolean
+    errorMessage: string
+    canPreview?: boolean
+    canCreate?: boolean
+  }>(),
+  {
+    canPreview: true,
+    canCreate: false,
+  },
+)
 
 const emit = defineEmits<{
   retry: []
@@ -92,7 +101,11 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
         :key="biz.id"
         class="justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
       >
-        <NuxtLink :to="`/businesses/${biz.id}`" class="relative block h-44 w-full overflow-hidden bg-muted">
+        <component
+          :is="canPreview ? NuxtLink : 'div'"
+          :to="canPreview ? `/businesses/${biz.id}` : undefined"
+          class="relative block h-44 w-full overflow-hidden bg-muted"
+        >
           <img
             :src="getBusinessCoverImage(biz)"
             :alt="biz.name"
@@ -105,7 +118,7 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
           >
             {{ getBusinessImages(biz).length }} photos
           </span>
-        </NuxtLink>
+        </component>
 
         <UiCardHeader>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -151,7 +164,10 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
           </a>
         </UiCardContent>
 
-        <UiCardFooter class="justify-end border-t border-border/60 pt-3">
+        <UiCardFooter
+          v-if="canPreview"
+          class="justify-end border-t border-border/60 pt-3"
+        >
           <NuxtLink :to="`/businesses/${biz.id}`" class="w-full">
             <UiButton variant="outline" size="sm" class="w-full font-semibold">
               Explore Business
@@ -169,7 +185,7 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
       <p class="text-sm font-semibold text-foreground">
         No local businesses published yet
       </p>
-      <NuxtLink to="/business" class="mt-3 inline-block">
+      <NuxtLink v-if="canCreate" to="/business" class="mt-3 inline-block">
         <UiButton variant="brand" size="sm">Register a Business</UiButton>
       </NuxtLink>
     </div>

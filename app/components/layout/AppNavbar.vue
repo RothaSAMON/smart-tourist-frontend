@@ -5,11 +5,13 @@ import {
   Compass,
   Heart,
   Home,
+  Lock,
   Map as MapIcon,
   Menu,
   Sparkles,
   User,
 } from '@lucide/vue'
+import { Permission } from '@/enums/permission'
 
 interface Props {
   variant?: 'transparent' | 'solid'
@@ -21,13 +23,34 @@ const props = withDefaults(defineProps<Props>(), {
 
 const route = useRoute()
 const { currentUser, favoriteIds } = useTourismStore()
+const { canViewOrPublic } = usePermissions()
 
 const navLinks = [
-  { label: 'Home', to: '/', icon: Home },
-  { label: 'Explore', to: '/explore', icon: MapIcon },
-  { label: 'AI Planner', to: '/planner', icon: Sparkles },
-  { label: 'Business', to: '/business', icon: Building2 },
+  { label: 'Home', to: '/', icon: Home, permission: null },
+  {
+    label: 'Explore',
+    to: '/explore',
+    icon: MapIcon,
+    permission: Permission.VIEW_ATTRACTIONS,
+  },
+  {
+    label: 'AI Planner',
+    to: '/planner',
+    icon: Sparkles,
+    permission: Permission.VIEW_ITINERARIES,
+  },
+  {
+    label: 'Business',
+    to: '/business',
+    icon: Building2,
+    permission: Permission.VIEW_BUSINESSES,
+  },
 ]
+
+function hasLinkPermission(permission: Permission | null): boolean {
+  if (!permission) return true
+  return canViewOrPublic(permission)
+}
 
 const sidebarOpen = ref(false)
 const isScrolled = ref(false)
@@ -88,6 +111,7 @@ function isActive(to: string) {
       <ul class="hidden items-center gap-7 md:flex">
         <li v-for="link in navLinks" :key="link.to">
           <NuxtLink
+            v-if="hasLinkPermission(link.permission)"
             :to="link.to"
             class="inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
             :class="[
@@ -103,6 +127,20 @@ function isActive(to: string) {
             <Sparkles v-if="link.to === '/planner'" class="size-3.5" />
             {{ link.label }}
           </NuxtLink>
+          <button
+            v-else
+            type="button"
+            disabled
+            title="You don't have permission to access this menu"
+            class="inline-flex cursor-not-allowed items-center gap-1.5 text-sm font-medium opacity-45"
+            :class="
+              props.variant === 'solid' ? 'text-muted-foreground' : 'text-white/70'
+            "
+          >
+            <Sparkles v-if="link.to === '/planner'" class="size-3.5" />
+            {{ link.label }}
+            <Lock class="size-3" />
+          </button>
         </li>
       </ul>
 
@@ -212,6 +250,7 @@ function isActive(to: string) {
               <ul class="flex flex-col gap-1">
                 <li v-for="link in navLinks" :key="link.to">
                   <NuxtLink
+                    v-if="hasLinkPermission(link.permission)"
                     :to="link.to"
                     class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
                     :class="
@@ -224,6 +263,17 @@ function isActive(to: string) {
                     <component :is="link.icon" class="size-4 shrink-0" />
                     <span>{{ link.label }}</span>
                   </NuxtLink>
+                  <button
+                    v-else
+                    type="button"
+                    disabled
+                    title="You don't have permission to access this menu"
+                    class="flex w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground opacity-50"
+                  >
+                    <component :is="link.icon" class="size-4 shrink-0" />
+                    <span>{{ link.label }}</span>
+                    <Lock class="ml-auto size-3.5 shrink-0" />
+                  </button>
                 </li>
               </ul>
 
