@@ -8,6 +8,11 @@ const { canViewOrPublic } = usePermissions()
 const footerLinks = [
   { label: 'Explore', to: '/explore', permission: Permission.VIEW_ATTRACTIONS },
   {
+    label: 'Provinces & Events',
+    to: '/provinces',
+    permission: Permission.VIEW_PROVINCES,
+  },
+  {
     label: 'AI Trip Planner',
     to: '/planner',
     permission: Permission.VIEW_ITINERARIES,

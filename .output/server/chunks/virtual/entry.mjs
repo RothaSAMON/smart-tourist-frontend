@@ -1126,48 +1126,58 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-DoYFZ-Xt.mjs')
+		component: () => import('../build/login-BspbKNjj.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-hG8Hl3dX.mjs')
+		component: () => import('../build/register-BL_FJtRG.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-BfBwC2r4.mjs')
+		component: () => import('../build/_id_-Bw7C7Fs7.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-CXcjg0xR.mjs')
+		component: () => import('../build/_id_-BQLwA4Gc.mjs')
+	},
+	{
+		name: "provinces-id",
+		path: "/provinces/:id()",
+		component: () => import('../build/_id_-C3ou2-_e.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-C1diXUeC.mjs')
+		component: () => import('../build/business-HC05cKxi.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-BwPMSTG7.mjs')
+		component: () => import('../build/explore-C5pGLb6p.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-SBj-QQcb.mjs')
+		component: () => import('../build/planner-CBYji7Z0.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-BGlBlnHq.mjs')
+		component: () => import('../build/profile-BBtpNqw2.mjs')
+	},
+	{
+		name: "provinces",
+		path: "/provinces",
+		component: () => import('../build/provinces-Dywopz5D.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-BxDvNd03.mjs')
+		component: () => import('../build/pages-BQW4_tHS.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -3020,5 +3030,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch$1 as $, BUSINESS_TYPES as B, CAMBODIA_PROVINCES as C, FEATURE_COLLAGE_IMAGES as F, HERO_BACKGROUND_IMAGE as H, INITIAL_SAVED_PLANS as I, UserType as U, VIBE_TAGS as V, useAuth as a, useRoute$1 as b, useTourismStore as c, HERO_AVATARS as d, UNIQUE_FEATURES as e, CUSTOMER_TESTIMONIALS as f, useRuntimeConfig as g, useState as h, useTheme as i, useRouter as j, isAbsoluteHref as k, encodeRoutePath as l, isRootedPath as m, navigateTo as n, useNuxtApp as o, nuxtLinkDefaults as p, entry as q, resolveRouteObject as r, sanitizeAnchorHref as s, tryUseNuxtApp as t, useHead as u, vforBound as v };
+export { $fetch$1 as $, BUSINESS_TYPES as B, CAMBODIA_PROVINCES as C, FEATURE_COLLAGE_IMAGES as F, HERO_BACKGROUND_IMAGE as H, INITIAL_SAVED_PLANS as I, UserType as U, VIBE_TAGS as V, useAuth as a, useRoute$1 as b, useTourismStore as c, useRuntimeConfig as d, HERO_AVATARS as e, UNIQUE_FEATURES as f, CUSTOMER_TESTIMONIALS as g, useState as h, useTheme as i, useRouter as j, isAbsoluteHref as k, encodeRoutePath as l, isRootedPath as m, navigateTo as n, useNuxtApp as o, nuxtLinkDefaults as p, entry as q, resolveRouteObject as r, sanitizeAnchorHref as s, tryUseNuxtApp as t, useHead as u, vforBound as v };
 //# sourceMappingURL=entry.mjs.map

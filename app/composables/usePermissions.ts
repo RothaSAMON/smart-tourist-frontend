@@ -54,6 +54,18 @@ export function usePermissions() {
   const canEditBusinesses = computed(() => can(Permission.EDIT_BUSINESSES))
   const canDeleteBusinesses = computed(() => can(Permission.DELETE_BUSINESSES))
 
+  // Provinces & Events permissions
+  const canViewProvinces = computed(() =>
+    canViewOrPublic(Permission.VIEW_PROVINCES),
+  )
+  const canPreviewProvinces = computed(() =>
+    canViewOrPublic(Permission.PREVIEW_PROVINCES),
+  )
+  const canViewEvents = computed(() => canViewOrPublic(Permission.VIEW_EVENTS))
+  const canPreviewEvents = computed(() =>
+    canViewOrPublic(Permission.PREVIEW_EVENTS),
+  )
+
   return {
     permissions,
     permissionsLoaded,
@@ -71,5 +83,9 @@ export function usePermissions() {
     canCreateBusinesses,
     canEditBusinesses,
     canDeleteBusinesses,
+    canViewProvinces,
+    canPreviewProvinces,
+    canViewEvents,
+    canPreviewEvents,
   }
 }

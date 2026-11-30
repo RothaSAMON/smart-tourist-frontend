@@ -7,6 +7,7 @@ import {
   Home,
   Lock,
   Map as MapIcon,
+  MapPin,
   Menu,
   Sparkles,
   User,
@@ -32,6 +33,12 @@ const navLinks = [
     to: '/explore',
     icon: MapIcon,
     permission: Permission.VIEW_ATTRACTIONS,
+  },
+  {
+    label: 'Provinces',
+    to: '/provinces',
+    icon: MapPin,
+    permission: Permission.VIEW_PROVINCES,
   },
   {
     label: 'AI Planner',
