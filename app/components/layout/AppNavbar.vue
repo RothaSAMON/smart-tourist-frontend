@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   Building2,
-  Calendar,
   Compass,
   Home,
   Lock,
   Map as MapIcon,
   MapPin,
   Menu,
-  User,
+  Pencil,
 } from '@lucide/vue'
 import { Permission } from '@/enums/permission'
 
@@ -40,18 +39,16 @@ const navLinks = [
     permission: Permission.VIEW_PROVINCES,
   },
   {
-    label: 'Planner',
-    to: '/planner',
-    icon: Calendar,
-    permission: Permission.VIEW_ITINERARIES,
-  },
-  {
     label: 'Business',
     to: '/business',
     icon: Building2,
     permission: Permission.VIEW_BUSINESSES,
   },
 ]
+
+const canAccessPlanner = computed(() =>
+  canViewOrPublic(Permission.VIEW_ITINERARIES),
+)
 
 function hasLinkPermission(permission: Permission | null): boolean {
   if (!permission) return true
@@ -150,16 +147,61 @@ function isActive(to: string) {
 
       <!-- Right Actions (Desktop) -->
       <div class="hidden items-center gap-2.5 md:flex">
-        <CommonThemeToggle :variant="props.variant" />
-
-        <NuxtLink v-if="currentUser" to="/profile">
-          <UiButton variant="brand" size="sm" class="gap-1.5 px-4 font-semibold">
-            <User class="size-3.5" />
-            {{ currentUser.name.split(' ')[0] }}
+        <!-- Highlighted Planner CTA Badge -->
+        <NuxtLink v-if="canAccessPlanner" to="/planner">
+          <UiButton
+            variant="brand"
+            size="sm"
+            class="gap-1.5 rounded-full px-4 font-semibold shadow-xs"
+            :class="isActive('/planner') ? 'ring-2 ring-brand-lime/50 ring-offset-2 ring-offset-background' : ''"
+          >
+            <Pencil class="size-3.5" />
+            Planner
           </UiButton>
         </NuxtLink>
+        <UiButton
+          v-else
+          type="button"
+          variant="brand"
+          size="sm"
+          disabled
+          title="You don't have permission to access Planner"
+          class="cursor-not-allowed gap-1.5 rounded-full px-4 font-semibold opacity-45"
+        >
+          <Pencil class="size-3.5" />
+          Planner
+          <Lock class="size-3" />
+        </UiButton>
+
+        <CommonThemeToggle :variant="props.variant" />
+
+        <NuxtLink
+          v-if="currentUser"
+          to="/profile"
+          class="inline-flex items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-sm font-semibold transition-colors"
+          :class="
+            props.variant === 'solid'
+              ? 'border-border bg-background text-foreground hover:bg-muted'
+              : 'border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25'
+          "
+        >
+          <UiAvatar class="size-7 border border-border/60">
+            <UiAvatarImage
+              :src="currentUser.avatarUrl || '/icons/profile.png'"
+              :alt="currentUser.name"
+            />
+            <UiAvatarFallback class="text-[10px]">
+              {{ currentUser.name.slice(0, 2).toUpperCase() }}
+            </UiAvatarFallback>
+          </UiAvatar>
+          <span>{{ currentUser.name.split(' ')[0] }}</span>
+        </NuxtLink>
         <NuxtLink v-else to="/auth/login">
-          <UiButton variant="brand" size="sm" class="px-5 font-semibold">
+          <UiButton
+            :variant="props.variant === 'solid' ? 'outline' : 'secondary'"
+            size="sm"
+            class="rounded-full px-4 font-semibold"
+          >
             Log in
           </UiButton>
         </NuxtLink>
@@ -229,6 +271,36 @@ function isActive(to: string) {
 
             <!-- Sidebar Navigation Links -->
             <div class="flex-1 overflow-y-auto px-4 py-2">
+              <!-- Highlighted Planner CTA -->
+              <div class="mb-4 px-1">
+                <NuxtLink
+                  v-if="canAccessPlanner"
+                  to="/planner"
+                  class="block"
+                  @click="sidebarOpen = false"
+                >
+                  <UiButton
+                    variant="brand"
+                    class="w-full gap-2 rounded-full font-semibold shadow-xs"
+                  >
+                    <Pencil class="size-4" />
+                    Planner
+                  </UiButton>
+                </NuxtLink>
+                <UiButton
+                  v-else
+                  type="button"
+                  variant="brand"
+                  disabled
+                  title="You don't have permission to access Planner"
+                  class="w-full cursor-not-allowed gap-2 rounded-full font-semibold opacity-45"
+                >
+                  <Pencil class="size-4" />
+                  Planner
+                  <Lock class="size-3.5" />
+                </UiButton>
+              </div>
+
               <p class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Navigation
               </p>
