@@ -391,65 +391,17 @@ const pageNumbers = computed(() => {
   <div class="min-h-screen bg-background text-foreground">
     <LayoutAppNavbar variant="solid" />
 
-    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <!-- Compact Header Banner -->
-      <div
-        class="flex flex-col justify-between gap-4 rounded-3xl bg-surface-sky p-5 sm:p-7 lg:flex-row lg:items-center"
-      >
-        <div>
-          <UiBadge variant="brand" class="mb-2 font-semibold">
-            Destination Discovery · Cambodia
-          </UiBadge>
-          <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
-            Explore Attractions Across Cambodia
-          </h1>
-          <p class="mt-1 max-w-xl text-sm text-muted-foreground">
-            Filter live attractions by province, category, travel vibe, budget, and rating.
-          </p>
-        </div>
+    <CommonPageHeroBanner
+      title="Explore Attractions Across"
+      accent-word="Cambodia"
+      subtitle="Filter live destinations by province, category, travel vibe, budget, and rating."
+    />
 
-        <div class="flex shrink-0 flex-wrap items-center gap-2.5">
-          <NuxtLink to="/planner">
-            <UiButton variant="brand" class="font-semibold">
-              <Sparkles class="size-4" />
-              Build AI Itinerary
-            </UiButton>
-          </NuxtLink>
-          <div class="inline-flex rounded-full border border-border bg-card p-1">
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-              :class="
-                viewMode === 'grid'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
-              @click="viewMode = 'grid'"
-            >
-              <LayoutGrid class="size-3.5" />
-              Grid
-            </button>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-              :class="
-                viewMode === 'map'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
-              @click="viewMode = 'map'"
-            >
-              <MapIcon class="size-3.5" />
-              Map View
-            </button>
-          </div>
-        </div>
-      </div>
-
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <!-- Success Action Banner -->
       <div
         v-if="actionBanner"
-        class="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
+        class="mb-5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
       >
         <CheckCircle2 class="size-4 shrink-0" />
         <span>{{ actionBanner }}</span>
@@ -561,16 +513,47 @@ const pageNumbers = computed(() => {
               </p>
             </div>
 
-            <UiButton
-              v-if="canCreateAttractions"
-              variant="brand"
-              size="sm"
-              class="font-semibold"
-              @click="openCreateForm"
-            >
-              <Plus class="size-4" />
-              Add Attraction
-            </UiButton>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-full border border-border bg-card p-0.5">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors"
+                  :class="
+                    viewMode === 'grid'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  "
+                  @click="viewMode = 'grid'"
+                >
+                  <LayoutGrid class="size-3.5" />
+                  Grid
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors"
+                  :class="
+                    viewMode === 'map'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  "
+                  @click="viewMode = 'map'"
+                >
+                  <MapIcon class="size-3.5" />
+                  Map
+                </button>
+              </div>
+
+              <UiButton
+                v-if="canCreateAttractions"
+                variant="brand"
+                size="sm"
+                class="font-semibold"
+                @click="openCreateForm"
+              >
+                <Plus class="size-4" />
+                Add Attraction
+              </UiButton>
+            </div>
           </div>
 
           <!-- No View Permission State -->

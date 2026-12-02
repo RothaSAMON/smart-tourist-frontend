@@ -12,6 +12,7 @@ export interface ApiItineraryAttraction {
   address?: string | null
   image?: string | null
   image_url?: string | null
+  image_urls?: string[] | null
   entrance_fee?: string | number | null
   average_rating?: string | number | null
   province?: {

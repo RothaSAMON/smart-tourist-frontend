@@ -143,10 +143,10 @@ function getStopAttractionAddress(stop: ApiItineraryItem): string {
 function getStopAttractionImage(stop: ApiItineraryItem): string {
   const fallback = attractionById.value.get(stop.attraction_id)
   return (
+    stop.attraction?.image_urls?.[0] ||
     stop.attraction?.image_url ||
-    stop.attraction?.image ||
+    fallback?.image_urls?.[0] ||
     fallback?.image_url ||
-    fallback?.image ||
     DEFAULT_ATTRACTION_IMAGE
   )
 }
@@ -419,131 +419,113 @@ onMounted(() => {
       </div>
     </main>
 
-    <main v-else class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <!-- Back Link -->
-      <NuxtLink
-        to="/planner"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft class="size-4" />
-        Back to All Trips
-      </NuxtLink>
+    <template v-else>
+      <CommonPageHeroBanner
+        :title="itinerary?.title || 'Trip Schedule'"
+        punctuation=""
+        :subtitle="
+          itinerary
+            ? `${itinerary.total_days} ${itinerary.total_days === 1 ? 'Day' : 'Days'} · ${formatBudget(itinerary.budget)} Budget · ${totalStopsCount} ${totalStopsCount === 1 ? 'Stop' : 'Stops'}`
+            : 'Organize your day-by-day travel schedule.'
+        "
+        back-to="/planner"
+        back-label="All Trips"
+      />
 
-      <!-- Success Action Banner -->
-      <div
-        v-if="actionBanner"
-        class="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-      >
-        <CheckCircle2 class="size-4 shrink-0" />
-        <span>{{ actionBanner }}</span>
-      </div>
-
-      <!-- Loading Skeleton -->
-      <div v-if="isLoading" class="mt-5 space-y-4">
-        <div class="h-40 animate-pulse rounded-3xl bg-muted" />
-        <div class="h-52 animate-pulse rounded-2xl bg-muted" />
-      </div>
-
-      <!-- Error State -->
-      <div
-        v-else-if="errorMessage && !itinerary"
-        class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 px-6 py-12 text-center"
-      >
-        <AlertCircle class="size-8 text-destructive" />
-        <p class="mt-3 text-sm font-semibold text-destructive">
-          {{ errorMessage }}
-        </p>
-        <UiButton
-          variant="brand"
-          size="sm"
-          class="mt-4"
-          @click="loadItinerary()"
-        >
-          <RefreshCw class="size-3.5" />
-          Try Again
-        </UiButton>
-      </div>
-
-      <!-- Active Itinerary Schedule -->
-      <template v-else-if="itinerary">
-        <!-- Inline Error -->
+      <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        <!-- Success Action Banner -->
         <div
-          v-if="errorMessage"
-          class="mt-4 flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-medium text-destructive"
+          v-if="actionBanner"
+          class="mb-5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
         >
-          <AlertCircle class="size-4 shrink-0" />
-          <span>{{ errorMessage }}</span>
+          <CheckCircle2 class="size-4 shrink-0" />
+          <span>{{ actionBanner }}</span>
         </div>
 
-        <!-- Trip Header -->
+        <!-- Loading Skeleton -->
+        <div v-if="isLoading" class="space-y-4">
+          <div class="h-16 animate-pulse rounded-2xl bg-muted" />
+          <div class="h-52 animate-pulse rounded-2xl bg-muted" />
+        </div>
+
+        <!-- Error State -->
         <div
-          class="mt-5 flex flex-col justify-between gap-4 rounded-3xl bg-surface-sky p-6 sm:p-8 lg:flex-row lg:items-center"
+          v-else-if="errorMessage && !itinerary"
+          class="flex flex-col items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 px-6 py-12 text-center"
         >
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <UiBadge variant="brand" class="font-semibold">
-                <Calendar class="size-3" />
-                {{ itinerary.total_days }}
-                {{ itinerary.total_days === 1 ? 'Day' : 'Days' }}
-              </UiBadge>
-              <UiBadge variant="secondary">
-                <DollarSign class="size-3" />
-                {{ formatBudget(itinerary.budget) }} Budget
-              </UiBadge>
-              <UiBadge variant="outline">
-                {{ totalStopsCount }}
-                {{ totalStopsCount === 1 ? 'Stop' : 'Stops' }}
-              </UiBadge>
+          <AlertCircle class="size-8 text-destructive" />
+          <p class="mt-3 text-sm font-semibold text-destructive">
+            {{ errorMessage }}
+          </p>
+          <UiButton
+            variant="brand"
+            size="sm"
+            class="mt-4"
+            @click="loadItinerary()"
+          >
+            <RefreshCw class="size-3.5" />
+            Try Again
+          </UiButton>
+        </div>
+
+        <!-- Active Itinerary Schedule -->
+        <template v-else-if="itinerary">
+          <!-- Inline Error -->
+          <div
+            v-if="errorMessage"
+            class="mb-4 flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-medium text-destructive"
+          >
+            <AlertCircle class="size-4 shrink-0" />
+            <span>{{ errorMessage }}</span>
+          </div>
+
+          <!-- Compact Trip Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span
+                v-if="itinerary.traveler?.name || itinerary.user?.name"
+                class="inline-flex items-center gap-1.5"
+              >
+                <User class="size-3.5" />
+                Traveler:
+                <span class="font-semibold text-foreground">
+                  {{ itinerary.traveler?.name || itinerary.user?.name }}
+                </span>
+              </span>
             </div>
 
-            <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              {{ itinerary.title }}
-            </h1>
-
-            <p
-              v-if="itinerary.traveler?.name || itinerary.user?.name"
-              class="mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground"
-            >
-              <User class="size-3.5" />
-              Traveler:
-              <span class="font-medium text-foreground">
-                {{ itinerary.traveler?.name || itinerary.user?.name }}
-              </span>
-            </p>
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <UiButton
+                v-if="canEditItineraries"
+                variant="brand"
+                size="sm"
+                class="font-semibold"
+                @click="openAddStop(1)"
+              >
+                <Plus class="size-4" />
+                Add Stop
+              </UiButton>
+              <UiButton
+                v-if="canEditItineraries"
+                variant="outline"
+                size="sm"
+                @click="openEditItinerary"
+              >
+                <Pencil class="size-3.5" />
+                Edit
+              </UiButton>
+              <UiButton
+                v-if="canDeleteItineraries"
+                variant="outline"
+                size="sm"
+                class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                @click="deleteDialogOpen = true"
+              >
+                <Trash2 class="size-3.5" />
+                Delete
+              </UiButton>
+            </div>
           </div>
-
-          <div class="flex shrink-0 flex-wrap items-center gap-2">
-            <UiButton
-              v-if="canEditItineraries"
-              variant="brand"
-              size="sm"
-              class="font-semibold"
-              @click="openAddStop(1)"
-            >
-              <Plus class="size-4" />
-              Add Stop
-            </UiButton>
-            <UiButton
-              v-if="canEditItineraries"
-              variant="outline"
-              size="sm"
-              @click="openEditItinerary"
-            >
-              <Pencil class="size-3.5" />
-              Edit
-            </UiButton>
-            <UiButton
-              v-if="canDeleteItineraries"
-              variant="outline"
-              size="sm"
-              class="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              @click="deleteDialogOpen = true"
-            >
-              <Trash2 class="size-3.5" />
-              Delete
-            </UiButton>
-          </div>
-        </div>
 
         <!-- Day-by-Day Schedule -->
         <div class="mt-6 space-y-4">
@@ -790,6 +772,7 @@ onMounted(() => {
         </UiAlertDialogContent>
       </UiAlertDialog>
     </main>
+    </template>
 
     <LayoutAppFooter />
   </div>

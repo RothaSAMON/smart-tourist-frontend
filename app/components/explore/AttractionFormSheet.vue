@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import { AlertCircle, ImagePlus, Loader2 } from '@lucide/vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { AlertCircle, ImagePlus, Loader2, X } from '@lucide/vue'
+import { getAttractionImages } from '@/composables/useAttractionsApi'
 import type {
   ApiAttraction,
   AttractionMutationPayload,
@@ -36,8 +37,24 @@ const form = reactive({
   average_rating: '4.8',
 })
 
-const selectedFile = ref<File | null>(null)
-const previewUrl = ref<string>('')
+interface PendingImagePreview {
+  file: File
+  url: string
+}
+
+const pendingImages = ref<PendingImagePreview[]>([])
+const existingImages = ref<string[]>([])
+
+function clearPendingImages() {
+  for (const item of pendingImages.value) {
+    URL.revokeObjectURL(item.url)
+  }
+  pendingImages.value = []
+}
+
+onBeforeUnmount(() => {
+  clearPendingImages()
+})
 
 function normalizeHour(hour: string | null | undefined, fallback: string) {
   if (!hour) return fallback
@@ -48,7 +65,7 @@ watch(
   () => [open.value, props.editingAttraction] as const,
   ([isOpen, item]) => {
     if (!isOpen) return
-    selectedFile.value = null
+    clearPendingImages()
 
     if (item) {
       form.province_id = String(item.province_id)
@@ -62,7 +79,7 @@ watch(
       form.closing_hour = normalizeHour(item.closing_hour, '17:30')
       form.entrance_fee = String(item.entrance_fee ?? 0)
       form.average_rating = String(item.average_rating ?? 4.5)
-      previewUrl.value = item.image_url || item.image || ''
+      existingImages.value = getAttractionImages(item)
     } else {
       form.province_id = props.provinceOptions[0]?.value || '1'
       form.category_id = props.categoryOptions[0]?.value || '1'
@@ -75,7 +92,7 @@ watch(
       form.closing_hour = '17:30'
       form.entrance_fee = '0'
       form.average_rating = '4.8'
-      previewUrl.value = ''
+      existingImages.value = []
     }
   },
   { immediate: true },
@@ -83,10 +100,21 @@ watch(
 
 function handleFileChange(event: Event) {
   const input = event.target as HTMLInputElement
-  const file = input.files?.[0] ?? null
-  selectedFile.value = file
-  if (file) {
-    previewUrl.value = URL.createObjectURL(file)
+  const files = Array.from(input.files ?? [])
+  for (const file of files) {
+    pendingImages.value.push({
+      file,
+      url: URL.createObjectURL(file),
+    })
+  }
+  input.value = ''
+}
+
+function removePendingImage(index: number) {
+  const target = pendingImages.value[index]
+  if (target) {
+    URL.revokeObjectURL(target.url)
+    pendingImages.value.splice(index, 1)
   }
 }
 
@@ -103,7 +131,7 @@ function handleSubmit() {
     closing_hour: form.closing_hour,
     entrance_fee: form.entrance_fee,
     average_rating: form.average_rating,
-    image: selectedFile.value,
+    images: pendingImages.value.map((p) => p.file),
   })
 }
 </script>
@@ -262,33 +290,83 @@ function handleSubmit() {
             </div>
           </div>
 
-          <!-- Image File Upload -->
-          <div class="space-y-1.5">
-            <UiLabel for="attr-image">Attraction Image (File)</UiLabel>
-            <label
-              for="attr-image"
-              class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-center transition-colors hover:bg-muted/60"
-            >
-              <img
-                v-if="previewUrl"
-                :src="previewUrl"
-                alt="Attraction preview"
-                class="h-32 w-full rounded-lg object-cover"
-              />
-              <div class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <ImagePlus class="size-4" />
-                <span>
-                  {{
-                    selectedFile
-                      ? selectedFile.name
-                      : 'Click to upload image file (PNG, JPG, WebP)'
-                  }}
-                </span>
+          <!-- Multi-Image File Upload (images[]) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <UiLabel for="attr-images">Attraction Images (Multiple)</UiLabel>
+              <span
+                v-if="pendingImages.length > 0"
+                class="text-[11px] font-medium text-muted-foreground"
+              >
+                {{ pendingImages.length }} new
+                {{ pendingImages.length === 1 ? 'file' : 'files' }} selected
+              </span>
+            </div>
+
+            <!-- Existing Photos (Edit Mode) -->
+            <div v-if="existingImages.length > 0" class="space-y-1.5">
+              <p class="text-[11px] font-medium text-muted-foreground">
+                Current photos ({{ existingImages.length }})
+              </p>
+              <div class="grid grid-cols-3 gap-2">
+                <div
+                  v-for="(url, idx) in existingImages"
+                  :key="`${url}-${idx}`"
+                  class="relative h-20 overflow-hidden rounded-lg border border-border bg-muted"
+                >
+                  <img
+                    :src="url"
+                    :alt="`Existing attraction photo ${idx + 1}`"
+                    class="size-full object-cover"
+                  />
+                </div>
               </div>
+            </div>
+
+            <!-- Newly Selected Photos Preview -->
+            <div v-if="pendingImages.length > 0" class="space-y-1.5">
+              <p class="text-[11px] font-medium text-muted-foreground">
+                Ready to upload
+              </p>
+              <div class="grid grid-cols-3 gap-2">
+                <div
+                  v-for="(item, idx) in pendingImages"
+                  :key="item.url"
+                  class="group relative h-20 overflow-hidden rounded-lg border border-brand-lime bg-muted"
+                >
+                  <img
+                    :src="item.url"
+                    :alt="item.file.name"
+                    class="size-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    class="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-destructive"
+                    :aria-label="`Remove ${item.file.name}`"
+                    @click="removePendingImage(idx)"
+                  >
+                    <X class="size-3" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <label
+              for="attr-images"
+              class="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-center transition-colors hover:bg-muted/60"
+            >
+              <ImagePlus class="size-5 text-muted-foreground" />
+              <span class="text-xs font-medium text-foreground">
+                Click to select one or more images
+              </span>
+              <span class="text-[11px] text-muted-foreground">
+                PNG, JPG, WebP — uploaded as images[]
+              </span>
               <input
-                id="attr-image"
+                id="attr-images"
                 type="file"
                 accept="image/*"
+                multiple
                 class="sr-only"
                 @change="handleFileChange"
               />

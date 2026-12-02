@@ -8,6 +8,13 @@ export interface ApiCategory {
   name: string
 }
 
+export interface ApiAttractionImageObject {
+  id?: number
+  url?: string | null
+  image_url?: string | null
+  path?: string | null
+}
+
 export interface ApiAttraction {
   id: number
   province_id: number
@@ -25,6 +32,8 @@ export interface ApiAttraction {
   average_rating: number | null
   image: string | null
   image_url: string | null
+  image_urls?: string[] | null
+  images?: (string | ApiAttractionImageObject)[] | null
   created_at?: string
   updated_at?: string
 }
@@ -74,5 +83,5 @@ export interface AttractionMutationPayload {
   closing_hour: string
   entrance_fee: number | string
   average_rating: number | string
-  image?: File | null
+  images?: File[]
 }

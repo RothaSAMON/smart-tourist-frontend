@@ -4,7 +4,6 @@ import {
   Building2,
   Calendar,
   Compass,
-  Heart,
   Home,
   Lock,
   Map as MapIcon,
@@ -23,7 +22,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const route = useRoute()
-const { currentUser, favoriteIds } = useTourismStore()
+const { currentUser } = useTourismStore()
 const { canViewOrPublic } = usePermissions()
 
 const navLinks = [
@@ -153,25 +152,6 @@ function isActive(to: string) {
       <div class="hidden items-center gap-2.5 md:flex">
         <CommonThemeToggle :variant="props.variant" />
 
-        <NuxtLink
-          to="/profile"
-          class="relative flex size-9 items-center justify-center rounded-full border transition-colors"
-          :class="
-            props.variant === 'solid'
-              ? 'border-border bg-background text-foreground hover:bg-muted'
-              : 'border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25'
-          "
-          aria-label="Saved favorites and tourist profile"
-        >
-          <Heart class="size-4" />
-          <span
-            v-if="favoriteIds.length > 0"
-            class="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-brand-lime text-[10px] font-bold text-brand-lime-foreground"
-          >
-            {{ favoriteIds.length }}
-          </span>
-        </NuxtLink>
-
         <NuxtLink v-if="currentUser" to="/profile">
           <UiButton variant="brand" size="sm" class="gap-1.5 px-4 font-semibold">
             <User class="size-3.5" />
@@ -281,22 +261,6 @@ function isActive(to: string) {
                   </button>
                 </li>
               </ul>
-
-              <UiSeparator class="my-4" />
-
-              <NuxtLink
-                to="/profile"
-                class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-muted"
-                @click="sidebarOpen = false"
-              >
-                <span class="inline-flex items-center gap-3">
-                  <Heart class="size-4 shrink-0" />
-                  Saved Favorites
-                </span>
-                <UiBadge variant="secondary" class="px-2 py-0.5 text-[11px]">
-                  {{ favoriteIds.length }}
-                </UiBadge>
-              </NuxtLink>
 
               <UiSeparator class="my-4" />
 

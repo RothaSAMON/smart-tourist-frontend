@@ -285,31 +285,24 @@ async function handleConfirmDelete() {
   <div class="min-h-screen bg-background text-foreground">
     <LayoutAppNavbar variant="solid" />
 
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <!-- Clean Header Banner -->
-      <div class="rounded-3xl bg-surface-sky p-6 sm:p-8">
-        <UiBadge variant="brand" class="mb-3 font-semibold">
-          Local Partners · Cambodia
-        </UiBadge>
-        <h1 class="text-2xl font-bold tracking-tight sm:text-4xl">
-          Cambodia Tourism Businesses
-        </h1>
-        <p class="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Discover restaurants, hotels, coffee shops, homestays, tour guides, and local transport across Cambodia.
-        </p>
-      </div>
+    <CommonPageHeroBanner
+      title="Trusted Local"
+      accent-word="Businesses"
+      subtitle="Discover hotels, Khmer restaurants, coffee shops, homestays, tour guides, and local transport across Cambodia."
+    />
 
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <!-- Success Action Banner -->
       <div
         v-if="actionBanner"
-        class="mt-5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
+        class="mb-5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800"
       >
         <CheckCircle2 class="size-4 shrink-0" />
         <span>{{ actionBanner }}</span>
       </div>
 
       <!-- Clean Filter Bar -->
-      <UiCard class="mt-6">
+      <UiCard>
         <UiCardContent class="space-y-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div class="relative sm:col-span-2">

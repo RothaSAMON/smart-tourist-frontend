@@ -4,6 +4,7 @@ export interface ApiProvinceItem {
   slug?: string | null
   code?: string | null
   description?: string | null
+  image_url?: string | null
   attractions_count?: number | null
 }
 

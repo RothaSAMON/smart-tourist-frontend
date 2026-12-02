@@ -300,71 +300,19 @@ onUnmounted(() => {
       </div>
     </main>
 
-    <main v-else class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <!-- Back Navigation -->
-      <NuxtLink
-        to="/provinces"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+    <template v-else>
+      <CommonPageHeroBanner
+        title="Events In"
+        :accent-word="province?.name || 'Province'"
+        :subtitle="
+          province?.description ||
+          `Browse upcoming and past events scheduled in ${province?.name || 'this province'}, Cambodia.`
+        "
+        :background-image="province?.image_url || events[0]?.province?.image_url || null"
+        back-to="/provinces"
+        back-label="All Provinces"
       >
-        <ArrowLeft class="size-4" />
-        Back to All Provinces
-      </NuxtLink>
-
-      <!-- Province Header Card -->
-      <div v-if="isLoadingProvince" class="mt-5 h-44 animate-pulse rounded-3xl bg-muted" />
-
-      <div
-        v-else-if="provinceError && !province"
-        class="mt-5 flex flex-col items-center justify-center rounded-3xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
-      >
-        <AlertCircle class="size-8 text-destructive" />
-        <p class="mt-3 text-sm font-semibold text-destructive">
-          {{ provinceError }}
-        </p>
-        <UiButton
-          variant="brand"
-          size="sm"
-          class="mt-4"
-          @click="loadProvince(provinceId)"
-        >
-          <RefreshCw class="size-3.5" />
-          Retry
-        </UiButton>
-      </div>
-
-      <div
-        v-else-if="province"
-        class="mt-5 flex flex-col justify-between gap-5 rounded-3xl bg-surface-sky p-6 sm:p-8 lg:flex-row lg:items-center"
-      >
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <UiBadge variant="brand" class="font-semibold">
-              <MapPin class="size-3.5" />
-              Province
-            </UiBadge>
-            <UiBadge v-if="province.code" variant="secondary" class="uppercase">
-              {{ province.code }}
-            </UiBadge>
-            <UiBadge v-if="province.attractions_count != null" variant="outline">
-              {{ province.attractions_count }} attractions
-            </UiBadge>
-          </div>
-
-          <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-4xl">
-            {{ province.name }}
-          </h1>
-          <p
-            v-if="province.description"
-            class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base"
-          >
-            {{ province.description }}
-          </p>
-          <p v-else class="mt-2 text-sm text-muted-foreground">
-            Browse upcoming and past events scheduled in {{ province.name }}, Cambodia.
-          </p>
-        </div>
-
-        <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+        <template v-if="province" #actions>
           <NuxtLink
             :to="`/explore?province=${encodeURIComponent(province.name)}`"
           >
@@ -374,11 +322,32 @@ onUnmounted(() => {
               <ArrowUpRight class="size-4" />
             </UiButton>
           </NuxtLink>
-        </div>
-      </div>
+        </template>
+      </CommonPageHeroBanner>
 
-      <!-- Events Section -->
-      <section class="mt-8 space-y-5">
+      <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <!-- Province Error -->
+        <div
+          v-if="provinceError && !province"
+          class="mb-6 flex flex-col items-center justify-center rounded-3xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
+        >
+          <AlertCircle class="size-8 text-destructive" />
+          <p class="mt-3 text-sm font-semibold text-destructive">
+            {{ provinceError }}
+          </p>
+          <UiButton
+            variant="brand"
+            size="sm"
+            class="mt-4"
+            @click="loadProvince(provinceId)"
+          >
+            <RefreshCw class="size-3.5" />
+            Retry
+          </UiButton>
+        </div>
+
+        <!-- Events Section -->
+        <section class="space-y-5">
         <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <h2 class="text-xl font-bold tracking-tight sm:text-2xl">
@@ -695,6 +664,28 @@ onUnmounted(() => {
             </div>
 
             <template v-if="selectedEventDetail">
+              <!-- Province Reference Image -->
+              <div
+                v-if="selectedEventDetail.province?.image_url || province?.image_url"
+                class="relative h-40 w-full overflow-hidden rounded-2xl border border-border/80 bg-muted"
+              >
+                <img
+                  :src="selectedEventDetail.province?.image_url || province?.image_url || ''"
+                  :alt="selectedEventDetail.province?.name || province?.name || 'Province'"
+                  class="size-full object-cover"
+                />
+                <div
+                  class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"
+                />
+                <span
+                  v-if="selectedEventDetail.province?.name || province?.name"
+                  class="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs"
+                >
+                  <MapPin class="size-3" />
+                  {{ selectedEventDetail.province?.name || province?.name }}
+                </span>
+              </div>
+
               <div class="space-y-3 rounded-2xl border border-border/80 bg-muted/30 p-4 text-sm">
                 <div class="flex items-start gap-2.5">
                   <Calendar class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -770,6 +761,7 @@ onUnmounted(() => {
         </UiSheetContent>
       </UiSheet>
     </main>
+    </template>
 
     <LayoutAppFooter />
   </div>

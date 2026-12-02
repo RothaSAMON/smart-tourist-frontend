@@ -59,38 +59,17 @@ onMounted(() => {
   <div class="min-h-screen bg-background text-foreground">
     <LayoutAppNavbar variant="solid" />
 
+    <CommonPageHeroBanner
+      title="Explore Cambodia By"
+      accent-word="Province"
+      subtitle="Select any province below to discover upcoming festivals, cultural celebrations, and local events happening there."
+    />
+
     <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <!-- Clean Header Banner -->
-      <div
-        class="flex flex-col justify-between gap-4 rounded-3xl bg-surface-sky p-6 sm:p-8 lg:flex-row lg:items-center"
-      >
-        <div>
-          <UiBadge variant="brand" class="mb-2.5 font-semibold">
-            <MapPin class="size-3.5" />
-            25 Provinces · Cambodia
-          </UiBadge>
-          <h1 class="text-2xl font-bold tracking-tight sm:text-4xl">
-            Explore Cambodia by Province
-          </h1>
-          <p class="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Select any province below to discover upcoming festivals, cultural celebrations, and local events happening there.
-          </p>
-        </div>
-
-        <div class="flex shrink-0 items-center gap-2.5">
-          <NuxtLink to="/explore">
-            <UiButton variant="outline" size="sm" class="font-semibold">
-              <Compass class="size-4" />
-              Explore Attractions
-            </UiButton>
-          </NuxtLink>
-        </div>
-      </div>
-
       <!-- No View Provinces Permission -->
       <div
         v-if="!canViewProvinces"
-        class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
+        class="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
       >
         <Lock class="size-8 text-muted-foreground" />
         <p class="mt-3 text-base font-semibold text-foreground">
@@ -105,7 +84,7 @@ onMounted(() => {
 
       <template v-else>
         <!-- Simple Search & Count Bar -->
-        <div class="mt-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div class="relative w-full sm:max-w-sm">
             <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
             <UiInput
@@ -167,30 +146,40 @@ onMounted(() => {
             class="group block"
           >
             <UiCard
-              class="h-full justify-between transition-all duration-200"
+              class="h-full justify-between overflow-hidden pt-0 transition-all duration-200"
               :class="
                 canPreviewProvinces
                   ? 'cursor-pointer hover:-translate-y-0.5 hover:border-brand-lime hover:shadow-md'
                   : 'opacity-85'
               "
             >
-              <UiCardHeader class="pb-2">
-                <div class="flex items-start justify-between gap-2">
-                  <span
-                    class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-sky text-foreground transition-colors group-hover:bg-brand-lime group-hover:text-brand-lime-foreground"
-                  >
-                    <MapPin class="size-5" />
-                  </span>
-                  <UiBadge
-                    v-if="province.code"
-                    variant="secondary"
-                    class="text-[11px] uppercase"
-                  >
-                    {{ province.code }}
-                  </UiBadge>
+              <!-- Province Cover Photo (image_url) -->
+              <div class="relative h-36 w-full overflow-hidden bg-surface-sky">
+                <img
+                  v-if="province.image_url"
+                  :src="province.image_url"
+                  :alt="province.name"
+                  loading="lazy"
+                  class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div
+                  v-else
+                  class="flex size-full items-center justify-center bg-gradient-to-br from-[#0a3a26] via-[#155e25] to-[#2c921c] text-white/90"
+                >
+                  <MapPin class="size-7" />
                 </div>
 
-                <UiCardTitle class="mt-3 text-lg leading-snug">
+                <UiBadge
+                  v-if="province.code"
+                  variant="secondary"
+                  class="absolute top-2.5 right-2.5 bg-black/55 text-[11px] text-white uppercase backdrop-blur-xs"
+                >
+                  {{ province.code }}
+                </UiBadge>
+              </div>
+
+              <UiCardHeader class="pb-2">
+                <UiCardTitle class="text-lg leading-snug">
                   {{ province.name }}
                 </UiCardTitle>
 

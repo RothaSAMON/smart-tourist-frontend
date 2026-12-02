@@ -280,44 +280,17 @@ onUnmounted(() => {
   <div class="min-h-screen bg-background text-foreground">
     <LayoutAppNavbar variant="solid" />
 
+    <CommonPageHeroBanner
+      title="Choose Your Way To"
+      accent-word="Travel"
+      subtitle="Create a trip, set your days and budget, and organize your Cambodia stops day by day."
+    />
+
     <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <!-- Simple Clean Header -->
-      <div
-        class="flex flex-col justify-between gap-4 rounded-3xl bg-surface-sky p-6 sm:p-8 lg:flex-row lg:items-center"
-      >
-        <div>
-          <UiBadge variant="brand" class="mb-2.5 font-semibold">
-            <Calendar class="size-3.5" />
-            Trip Planner
-          </UiBadge>
-          <h1 class="text-2xl font-bold tracking-tight sm:text-4xl">
-            Your Travel Itineraries
-          </h1>
-          <p class="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Create a trip, pick your days and budget, and open any itinerary to organize stops day by day.
-          </p>
-        </div>
-
-        <div
-          v-if="isAuthenticated && canCreateItineraries"
-          class="flex shrink-0 items-center"
-        >
-          <UiButton
-            variant="brand"
-            size="sm"
-            class="px-5 font-semibold"
-            @click="openCreateForm"
-          >
-            <Plus class="size-4" />
-            New Trip
-          </UiButton>
-        </div>
-      </div>
-
       <!-- Success Action Banner -->
       <div
         v-if="actionBanner"
-        class="mt-5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+        class="mb-5 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
       >
         <CheckCircle2 class="size-4 shrink-0" />
         <span>{{ actionBanner }}</span>
@@ -326,7 +299,7 @@ onUnmounted(() => {
       <!-- Unauthenticated State -->
       <div
         v-if="!isAuthenticated"
-        class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
+        class="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
       >
         <LogIn class="size-8 text-muted-foreground" />
         <h2 class="mt-3 text-lg font-bold">Sign in to plan your trip</h2>
@@ -343,7 +316,7 @@ onUnmounted(() => {
       <!-- No View Permission State -->
       <div
         v-else-if="!canViewItineraries"
-        class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
+        class="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
       >
         <Lock class="size-8 text-muted-foreground" />
         <p class="mt-3 text-base font-semibold text-foreground">
@@ -358,7 +331,7 @@ onUnmounted(() => {
 
       <template v-else>
         <!-- Simple Search & Filter Row -->
-        <div class="mt-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div class="relative w-full sm:max-w-sm">
             <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
             <UiInput
@@ -368,7 +341,7 @@ onUnmounted(() => {
             />
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2.5">
             <div
               v-if="authUser?.id"
               class="inline-flex rounded-full border border-border bg-card p-1"
@@ -399,10 +372,16 @@ onUnmounted(() => {
               </button>
             </div>
 
-            <p class="text-xs text-muted-foreground">
-              {{ paginationMeta?.total ?? itineraries.length }}
-              {{ (paginationMeta?.total ?? itineraries.length) === 1 ? 'trip' : 'trips' }}
-            </p>
+            <UiButton
+              v-if="canCreateItineraries"
+              variant="brand"
+              size="sm"
+              class="px-4 font-semibold"
+              @click="openCreateForm"
+            >
+              <Plus class="size-4" />
+              New Trip
+            </UiButton>
           </div>
         </div>
 

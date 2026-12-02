@@ -3,6 +3,7 @@ import type { ApiPaginationMeta } from '@/types/attraction-api'
 export interface ApiEventProvince {
   id: number
   name: string
+  image_url?: string | null
 }
 
 export interface ApiEvent {

@@ -36,12 +36,35 @@ function inferTags(categoryName: string): VibeTag[] {
   return tags.length > 0 ? tags : ['Culture', 'Family Friendly']
 }
 
+export function getAttractionImages(
+  item: ApiAttraction | null | undefined,
+): string[] {
+  if (!item) return []
+
+  if (Array.isArray(item.image_urls) && item.image_urls.length > 0) {
+    const urls = item.image_urls
+      .filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
+      .map((url) => url.trim())
+    if (urls.length > 0) {
+      return Array.from(new Set(urls))
+    }
+  }
+
+  if (item.image_url && item.image_url.trim()) {
+    return [item.image_url.trim()]
+  }
+
+  return []
+}
+
 export function mapApiAttraction(item: ApiAttraction): DestinationAttraction {
   const provinceName = item.province?.name || 'Cambodia'
   const categoryName = item.category?.name || 'Attraction'
   const fee = Number(item.entrance_fee ?? 0)
   const rating = Number(item.average_rating ?? 0)
-  const primaryImage = item.image_url || item.image || DEFAULT_ATTRACTION_IMAGE
+  const images = getAttractionImages(item)
+  const primaryImage = images[0] || DEFAULT_ATTRACTION_IMAGE
+  const gallery = images.length > 0 ? images : [DEFAULT_ATTRACTION_IMAGE]
 
   const openText = formatTime24To12(item.opening_hour)
   const closeText = formatTime24To12(item.closing_hour)
@@ -66,7 +89,7 @@ export function mapApiAttraction(item: ApiAttraction): DestinationAttraction {
     rating: rating || 4.5,
     reviewCount: 0,
     imageUrl: primaryImage,
-    gallery: [primaryImage],
+    gallery,
     videoPreviewUrl: 'https://www.youtube.com/embed/5_9F0z2mX3k',
     description:
       item.description ||
@@ -117,8 +140,10 @@ export function useAttractionsApi() {
     fd.append('closing_hour', payload.closing_hour.trim())
     fd.append('entrance_fee', String(payload.entrance_fee))
     fd.append('average_rating', String(payload.average_rating))
-    if (payload.image) {
-      fd.append('image', payload.image)
+    if (Array.isArray(payload.images) && payload.images.length > 0) {
+      for (const file of payload.images) {
+        fd.append('images[]', file)
+      }
     }
     return fd
   }
@@ -171,7 +196,7 @@ export function useAttractionsApi() {
     id: string | number,
     payload: AttractionMutationPayload,
   ) {
-    if (payload.image) {
+    if (Array.isArray(payload.images) && payload.images.length > 0) {
       const formData = buildFormData(payload)
       formData.append('_method', 'PUT')
       const response = await $fetch<ApiAttractionDetailResponse>(

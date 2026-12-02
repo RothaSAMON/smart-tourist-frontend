@@ -41,12 +41,20 @@ const emit = defineEmits<{
         class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"
       />
 
-      <!-- Top-Left Category Pill -->
-      <span
-        class="absolute top-3.5 left-3.5 rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
-      >
-        {{ attraction.category }}
-      </span>
+      <!-- Top-Left Category & Photo Count Pills -->
+      <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5">
+        <span
+          class="rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
+        >
+          {{ attraction.category }}
+        </span>
+        <span
+          v-if="attraction.gallery.length > 1"
+          class="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
+        >
+          {{ attraction.gallery.length }} photos
+        </span>
+      </div>
 
       <!-- Bottom Content -->
       <div class="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
