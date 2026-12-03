@@ -6,6 +6,7 @@ export interface ApiProvinceItem {
   description?: string | null
   image_url?: string | null
   attractions_count?: number | null
+  events_count?: number | null
 }
 
 interface ApiProvincesListResponse {

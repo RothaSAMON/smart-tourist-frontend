@@ -194,9 +194,9 @@ onMounted(() => {
               <UiCardFooter class="justify-between border-t border-border/60 pt-3 text-xs">
                 <span class="text-muted-foreground">
                   {{
-                    province.attractions_count != null
-                      ? `${province.attractions_count} attractions`
-                      : 'View local events'
+                    province.events_count != null
+                      ? `${province.events_count} ${province.events_count === 1 ? 'event' : 'events'}`
+                      : '0 events'
                   }}
                 </span>
                 <span
