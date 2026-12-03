@@ -1,12 +1,71 @@
 import { computed } from 'vue'
 import { Permission } from '@/enums/permission'
 
+export type OwnedResource = 'attractions' | 'businesses' | 'itineraries'
+
+export interface OwnedRecord {
+  user_id?: number | string | null
+  user?: { id?: number | string | null } | null
+}
+
+const PRIVILEGED_ROLES = new Set(['developer', 'admin'])
+
+export function isForbiddenError(err: unknown): boolean {
+  const fetchErr = err as {
+    statusCode?: number
+    status?: number
+    response?: { status?: number }
+  }
+  return (
+    fetchErr?.statusCode === 403 ||
+    fetchErr?.status === 403 ||
+    fetchErr?.response?.status === 403
+  )
+}
+
 export function usePermissions() {
-  const { isAuthenticated, permissions, permissionsLoaded } = useAuth()
+  const { user, isAuthenticated, permissions, permissionsLoaded } = useAuth()
+
+  const isPrivilegedRole = computed(() => {
+    if (!isAuthenticated.value || !user.value) return false
+    const roles = Array.isArray(user.value.roles) ? user.value.roles : []
+    return roles.some((role) =>
+      PRIVILEGED_ROLES.has(String(role).trim().toLowerCase()),
+    )
+  })
+
+  function isRecordOwner(record?: OwnedRecord | null): boolean {
+    if (!isAuthenticated.value || !user.value?.id || !record) return false
+    const ownerId = record.user_id ?? record.user?.id
+    if (ownerId === null || ownerId === undefined || ownerId === '') {
+      return false
+    }
+    return Number(ownerId) === Number(user.value.id)
+  }
 
   function can(permission: Permission): boolean {
     if (!isAuthenticated.value) return false
     return permissions.value[permission] === true
+  }
+
+  function canEditRecord(
+    resource: OwnedResource,
+    record?: OwnedRecord | null,
+  ): boolean {
+    if (!isAuthenticated.value || !user.value) return false
+    if (isPrivilegedRole.value) return true
+    if (!isRecordOwner(record)) return false
+    return can(`edit ${resource}` as Permission)
+  }
+
+  function canDeleteRecord(
+    resource: OwnedResource,
+    record?: OwnedRecord | null,
+  ): boolean {
+    if (!isAuthenticated.value || !user.value) return false
+    if (isPrivilegedRole.value) return true
+    if (!isRecordOwner(record)) return false
+    return can(`delete ${resource}` as Permission)
   }
 
   function canAny(list: Permission[]): boolean {
@@ -84,10 +143,14 @@ export function usePermissions() {
   return {
     permissions,
     permissionsLoaded,
+    isPrivilegedRole,
+    isRecordOwner,
     can,
     canAny,
     canAll,
     canViewOrPublic,
+    canEditRecord,
+    canDeleteRecord,
     canViewAttractions,
     canPreviewAttractions,
     canCreateAttractions,

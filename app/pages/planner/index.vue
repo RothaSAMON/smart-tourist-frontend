@@ -19,6 +19,7 @@ import {
   Trash2,
   User,
 } from '@lucide/vue'
+import { isForbiddenError } from '@/composables/usePermissions'
 import type { ApiAttraction, ApiPaginationMeta } from '@/types/attraction-api'
 import type {
   ApiItinerary,
@@ -33,6 +34,9 @@ useHead({
 const router = useRouter()
 const { user: authUser, isAuthenticated } = useAuth()
 const {
+  isPrivilegedRole,
+  canEditRecord,
+  canDeleteRecord,
   canViewItineraries,
   canPreviewItineraries,
   canCreateItineraries,
@@ -59,6 +63,14 @@ const onlyMyTrips = ref(false)
 const isLoading = ref(true)
 const errorMessage = ref('')
 const actionBanner = ref('')
+const permissionNotice = ref('')
+
+function showPermissionNotice(msg: string) {
+  permissionNotice.value = msg
+  setTimeout(() => {
+    if (permissionNotice.value === msg) permissionNotice.value = ''
+  }, 4500)
+}
 
 // Create / Edit Itinerary sheet state
 const formSheetOpen = ref(false)
@@ -169,14 +181,20 @@ function openCreateForm() {
 }
 
 function openEditForm(item: ApiItinerary) {
-  if (!canEditItineraries.value) return
+  if (!canEditRecord('itineraries', item)) {
+    showPermissionNotice("You don't have permission to edit this record.")
+    return
+  }
   editingItinerary.value = item
   formError.value = ''
   formSheetOpen.value = true
 }
 
 function openDeleteDialog(item: ApiItinerary) {
-  if (!canDeleteItineraries.value) return
+  if (!canDeleteRecord('itineraries', item)) {
+    showPermissionNotice("You don't have permission to delete this record.")
+    return
+  }
   deletingTarget.value = item
   deleteDialogOpen.value = true
 }
@@ -206,7 +224,11 @@ async function handleCreate(payload: CreateItineraryPayload) {
 }
 
 async function handleUpdate(payload: UpdateItineraryPayload) {
-  if (!canEditItineraries.value || !editingItinerary.value || isSaving.value) {
+  if (!editingItinerary.value || isSaving.value) {
+    return
+  }
+  if (!canEditRecord('itineraries', editingItinerary.value)) {
+    formError.value = "You don't have permission to edit this record."
     return
   }
   isSaving.value = true
@@ -217,18 +239,29 @@ async function handleUpdate(payload: UpdateItineraryPayload) {
     showBanner(`Updated "${payload.title || editingItinerary.value.title}" successfully.`)
     await loadItineraries(currentPage.value)
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    formError.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to update itinerary.'
+    if (isForbiddenError(err)) {
+      const msg = "You don't have permission to edit this itinerary."
+      formError.value = msg
+      showPermissionNotice(msg)
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      formError.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to update itinerary.'
+    }
   } finally {
     isSaving.value = false
   }
 }
 
 async function handleConfirmDelete() {
-  if (!canDeleteItineraries.value || !deletingTarget.value || isDeleting.value) {
+  if (!deletingTarget.value || isDeleting.value) {
+    return
+  }
+  if (!canDeleteRecord('itineraries', deletingTarget.value)) {
+    deleteDialogOpen.value = false
+    showPermissionNotice("You don't have permission to delete this record.")
     return
   }
   isDeleting.value = true
@@ -240,11 +273,16 @@ async function handleConfirmDelete() {
     showBanner(`Deleted "${targetName}" successfully.`)
     await loadItineraries(currentPage.value)
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to delete itinerary.'
+    deleteDialogOpen.value = false
+    if (isForbiddenError(err)) {
+      showPermissionNotice("You don't have permission to delete this itinerary.")
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      errorMessage.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to delete itinerary.'
+    }
   } finally {
     isDeleting.value = false
   }
@@ -294,6 +332,16 @@ onUnmounted(() => {
       >
         <CheckCircle2 class="size-4 shrink-0" />
         <span>{{ actionBanner }}</span>
+      </div>
+
+      <!-- Permission Denied Notice (403) -->
+      <div
+        v-if="permissionNotice"
+        role="alert"
+        class="mb-5 flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive"
+      >
+        <Lock class="size-4 shrink-0" />
+        <span>{{ permissionNotice }}</span>
       </div>
 
       <!-- Unauthenticated State -->
@@ -473,11 +521,11 @@ onUnmounted(() => {
               <span v-else />
 
               <div
-                v-if="canEditItineraries || canDeleteItineraries"
+                v-if="canEditRecord('itineraries', trip) || canDeleteRecord('itineraries', trip)"
                 class="flex items-center gap-1"
               >
                 <UiButton
-                  v-if="canEditItineraries"
+                  v-if="canEditRecord('itineraries', trip)"
                   variant="ghost"
                   size="sm"
                   class="size-8 p-0"
@@ -487,7 +535,7 @@ onUnmounted(() => {
                   <Pencil class="size-3.5" />
                 </UiButton>
                 <UiButton
-                  v-if="canDeleteItineraries"
+                  v-if="canDeleteRecord('itineraries', trip)"
                   variant="ghost"
                   size="sm"
                   class="size-8 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -564,7 +612,7 @@ onUnmounted(() => {
 
       <!-- Create / Edit Itinerary Sheet -->
       <PlannerItineraryFormSheet
-        v-if="canCreateItineraries || canEditItineraries"
+        v-if="canCreateItineraries || canEditItineraries || isPrivilegedRole"
         v-model:open="formSheetOpen"
         :editing-itinerary="editingItinerary"
         :attraction-options="attractionOptions"
@@ -577,7 +625,7 @@ onUnmounted(() => {
 
       <!-- Delete Confirmation Modal -->
       <UiAlertDialog
-        v-if="canDeleteItineraries"
+        v-if="canDeleteItineraries || isPrivilegedRole"
         v-model:open="deleteDialogOpen"
       >
         <UiAlertDialogContent>

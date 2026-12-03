@@ -16,6 +16,7 @@ import {
   Sparkles,
   Trash2,
 } from '@lucide/vue'
+import { isForbiddenError } from '@/composables/usePermissions'
 import type {
   ApiAttraction,
   ApiPaginationMeta,
@@ -38,6 +39,9 @@ const {
 const { categories: apiCategories, fetchCategories } = useCategoriesApi()
 const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
 const {
+  isPrivilegedRole,
+  canEditRecord,
+  canDeleteRecord,
   canViewAttractions,
   canPreviewAttractions,
   canCreateAttractions,
@@ -61,6 +65,14 @@ const editingAttraction = ref<ApiAttraction | null>(null)
 const isSavingAttraction = ref(false)
 const formError = ref('')
 const actionBanner = ref('')
+const permissionNotice = ref('')
+
+function showPermissionNotice(msg: string) {
+  permissionNotice.value = msg
+  setTimeout(() => {
+    if (permissionNotice.value === msg) permissionNotice.value = ''
+  }, 4500)
+}
 
 const deletingTarget = ref<ApiAttraction | null>(null)
 const deleteDialogOpen = ref(false)
@@ -216,6 +228,14 @@ function findRawById(id: string): ApiAttraction | null {
   return rawAttractions.value.find((r) => String(r.id) === id) ?? null
 }
 
+function canEditAttractionById(id: string): boolean {
+  return canEditRecord('attractions', findRawById(id))
+}
+
+function canDeleteAttractionById(id: string): boolean {
+  return canDeleteRecord('attractions', findRawById(id))
+}
+
 function openCreateForm() {
   if (!canCreateAttractions.value) return
   editingAttraction.value = null
@@ -224,25 +244,34 @@ function openCreateForm() {
 }
 
 function openEditFormById(id: string) {
-  if (!canEditAttractions.value) return
   const raw = findRawById(id)
   if (!raw) return
+  if (!canEditRecord('attractions', raw)) {
+    showPermissionNotice("You don't have permission to edit this record.")
+    return
+  }
   editingAttraction.value = raw
   formError.value = ''
   formSheetOpen.value = true
 }
 
 function openDeleteDialogById(id: string) {
-  if (!canDeleteAttractions.value) return
   const raw = findRawById(id)
   if (!raw) return
+  if (!canDeleteRecord('attractions', raw)) {
+    showPermissionNotice("You don't have permission to delete this record.")
+    return
+  }
   deletingTarget.value = raw
   deleteDialogOpen.value = true
 }
 
 async function handleSaveAttraction(payload: AttractionMutationPayload) {
   if (isSavingAttraction.value) return
-  if (editingAttraction.value && !canEditAttractions.value) return
+  if (editingAttraction.value && !canEditRecord('attractions', editingAttraction.value)) {
+    formError.value = "You don't have permission to edit this record."
+    return
+  }
   if (!editingAttraction.value && !canCreateAttractions.value) return
   isSavingAttraction.value = true
   formError.value = ''
@@ -260,19 +289,29 @@ async function handleSaveAttraction(payload: AttractionMutationPayload) {
       actionBanner.value = ''
     }, 3500)
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    formError.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to save attraction. Make sure you are logged in.'
+    if (isForbiddenError(err)) {
+      const msg = "You don't have permission to edit this attraction."
+      formError.value = msg
+      showPermissionNotice(msg)
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      formError.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to save attraction. Make sure you are logged in.'
+    }
   } finally {
     isSavingAttraction.value = false
   }
 }
 
 async function handleConfirmDelete() {
-  if (!canDeleteAttractions.value) return
   if (!deletingTarget.value || isDeletingAttraction.value) return
+  if (!canDeleteRecord('attractions', deletingTarget.value)) {
+    deleteDialogOpen.value = false
+    showPermissionNotice("You don't have permission to delete this record.")
+    return
+  }
   isDeletingAttraction.value = true
   try {
     const targetName = deletingTarget.value.name
@@ -285,11 +324,16 @@ async function handleConfirmDelete() {
       actionBanner.value = ''
     }, 3500)
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to delete attraction.'
+    deleteDialogOpen.value = false
+    if (isForbiddenError(err)) {
+      showPermissionNotice("You don't have permission to delete this attraction.")
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      errorMessage.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to delete attraction.'
+    }
   } finally {
     isDeletingAttraction.value = false
   }
@@ -405,6 +449,16 @@ const pageNumbers = computed(() => {
       >
         <CheckCircle2 class="size-4 shrink-0" />
         <span>{{ actionBanner }}</span>
+      </div>
+
+      <!-- Permission Denied Notice (403) -->
+      <div
+        v-if="permissionNotice"
+        role="alert"
+        class="mb-5 flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive"
+      >
+        <Lock class="size-4 shrink-0" />
+        <span>{{ permissionNotice }}</span>
       </div>
 
       <!-- Main 2-Column Layout: Left Sidebar Filters + Right Results -->
@@ -634,11 +688,11 @@ const pageNumbers = computed(() => {
                 />
                 <!-- Quick Manage Bar -->
                 <div
-                  v-if="canEditAttractions || canDeleteAttractions"
+                  v-if="canEditAttractionById(attraction.id) || canDeleteAttractionById(attraction.id)"
                   class="flex items-center justify-end gap-1.5 px-1"
                 >
                   <UiButton
-                    v-if="canEditAttractions"
+                    v-if="canEditAttractionById(attraction.id)"
                     variant="outline"
                     size="sm"
                     class="h-8 px-3 text-xs"
@@ -648,7 +702,7 @@ const pageNumbers = computed(() => {
                     Edit
                   </UiButton>
                   <UiButton
-                    v-if="canDeleteAttractions"
+                    v-if="canDeleteAttractionById(attraction.id)"
                     variant="outline"
                     size="sm"
                     class="h-8 px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -740,7 +794,7 @@ const pageNumbers = computed(() => {
 
       <!-- Create / Edit Attraction Sheet -->
       <ExploreAttractionFormSheet
-        v-if="canCreateAttractions || canEditAttractions"
+        v-if="canCreateAttractions || canEditAttractions || isPrivilegedRole"
         v-model:open="formSheetOpen"
         :editing-attraction="editingAttraction"
         :province-options="formProvinceOptions"
@@ -752,7 +806,7 @@ const pageNumbers = computed(() => {
 
       <!-- Delete Confirmation Modal -->
       <UiAlertDialog
-        v-if="canDeleteAttractions"
+        v-if="canDeleteAttractions || isPrivilegedRole"
         v-model:open="deleteDialogOpen"
       >
         <UiAlertDialogContent>

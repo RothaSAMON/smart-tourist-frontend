@@ -17,6 +17,7 @@ export interface ApiAttractionImageObject {
 
 export interface ApiAttraction {
   id: number
+  user_id?: number | null
   province_id: number
   category_id: number
   province: ApiProvince | null

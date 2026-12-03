@@ -23,6 +23,7 @@ import {
   getBusinessCoverImage,
   getBusinessImages,
 } from '@/composables/useBusinessesApi'
+import { isForbiddenError } from '@/composables/usePermissions'
 import { BUSINESS_TYPES } from '@/data/home'
 import type { ApiPaginationMeta } from '@/types/attraction-api'
 import type { ApiBusiness, BusinessMutationPayload } from '@/types/business-api'
@@ -33,6 +34,9 @@ useHead({
 
 const { user: authUser } = useAuth()
 const {
+  isPrivilegedRole,
+  canEditRecord,
+  canDeleteRecord,
   canViewBusinesses,
   canPreviewBusinesses,
   canCreateBusinesses,
@@ -62,6 +66,14 @@ const editingBusiness = ref<ApiBusiness | null>(null)
 const isSavingBusiness = ref(false)
 const formError = ref('')
 const actionBanner = ref('')
+const permissionNotice = ref('')
+
+function showPermissionNotice(msg: string) {
+  permissionNotice.value = msg
+  setTimeout(() => {
+    if (permissionNotice.value === msg) permissionNotice.value = ''
+  }, 4500)
+}
 
 const deletingTarget = ref<ApiBusiness | null>(null)
 const deleteDialogOpen = ref(false)
@@ -213,21 +225,30 @@ function openCreateForm() {
 }
 
 function openEditForm(item: ApiBusiness) {
-  if (!canEditBusinesses.value) return
+  if (!canEditRecord('businesses', item)) {
+    showPermissionNotice("You don't have permission to edit this record.")
+    return
+  }
   editingBusiness.value = item
   formError.value = ''
   formSheetOpen.value = true
 }
 
 function openDeleteDialog(item: ApiBusiness) {
-  if (!canDeleteBusinesses.value) return
+  if (!canDeleteRecord('businesses', item)) {
+    showPermissionNotice("You don't have permission to delete this record.")
+    return
+  }
   deletingTarget.value = item
   deleteDialogOpen.value = true
 }
 
 async function handleSaveBusiness(payload: BusinessMutationPayload) {
   if (isSavingBusiness.value) return
-  if (editingBusiness.value && !canEditBusinesses.value) return
+  if (editingBusiness.value && !canEditRecord('businesses', editingBusiness.value)) {
+    formError.value = "You don't have permission to edit this record."
+    return
+  }
   if (!editingBusiness.value && !canCreateBusinesses.value) return
   isSavingBusiness.value = true
   formError.value = ''
@@ -245,19 +266,29 @@ async function handleSaveBusiness(payload: BusinessMutationPayload) {
       actionBanner.value = ''
     }, 3500)
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    formError.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to save business. Make sure you are logged in.'
+    if (isForbiddenError(err)) {
+      const msg = "You don't have permission to edit this business."
+      formError.value = msg
+      showPermissionNotice(msg)
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      formError.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to save business. Make sure you are logged in.'
+    }
   } finally {
     isSavingBusiness.value = false
   }
 }
 
 async function handleConfirmDelete() {
-  if (!canDeleteBusinesses.value) return
   if (!deletingTarget.value || isDeletingBusiness.value) return
+  if (!canDeleteRecord('businesses', deletingTarget.value)) {
+    deleteDialogOpen.value = false
+    showPermissionNotice("You don't have permission to delete this record.")
+    return
+  }
   isDeletingBusiness.value = true
   try {
     const targetName = deletingTarget.value.name
@@ -270,11 +301,16 @@ async function handleConfirmDelete() {
       actionBanner.value = ''
     }, 3500)
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to delete business.'
+    deleteDialogOpen.value = false
+    if (isForbiddenError(err)) {
+      showPermissionNotice("You don't have permission to delete this business.")
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      errorMessage.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to delete business.'
+    }
   } finally {
     isDeletingBusiness.value = false
   }
@@ -299,6 +335,16 @@ async function handleConfirmDelete() {
       >
         <CheckCircle2 class="size-4 shrink-0" />
         <span>{{ actionBanner }}</span>
+      </div>
+
+      <!-- Permission Denied Notice (403) -->
+      <div
+        v-if="permissionNotice"
+        role="alert"
+        class="mb-5 flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive"
+      >
+        <Lock class="size-4 shrink-0" />
+        <span>{{ permissionNotice }}</span>
       </div>
 
       <!-- Clean Filter Bar -->
@@ -506,7 +552,7 @@ async function handleConfirmDelete() {
           </UiCardContent>
 
           <UiCardFooter
-            v-if="canPreviewBusinesses || canEditBusinesses || canDeleteBusinesses"
+            v-if="canPreviewBusinesses || canEditRecord('businesses', biz) || canDeleteRecord('businesses', biz)"
             class="justify-between gap-2 border-t border-border/60 pt-3"
           >
             <NuxtLink v-if="canPreviewBusinesses" :to="`/businesses/${biz.id}`">
@@ -517,11 +563,11 @@ async function handleConfirmDelete() {
             <span v-else />
 
             <div
-              v-if="canEditBusinesses || canDeleteBusinesses"
+              v-if="canEditRecord('businesses', biz) || canDeleteRecord('businesses', biz)"
               class="flex items-center gap-1.5"
             >
               <UiButton
-                v-if="canEditBusinesses"
+                v-if="canEditRecord('businesses', biz)"
                 variant="ghost"
                 size="sm"
                 class="h-8 px-2.5 text-xs"
@@ -531,7 +577,7 @@ async function handleConfirmDelete() {
                 Edit
               </UiButton>
               <UiButton
-                v-if="canDeleteBusinesses"
+                v-if="canDeleteRecord('businesses', biz)"
                 variant="ghost"
                 size="sm"
                 class="h-8 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -610,7 +656,7 @@ async function handleConfirmDelete() {
 
       <!-- Create / Edit Business Sheet -->
       <BusinessFormSheet
-        v-if="canCreateBusinesses || canEditBusinesses"
+        v-if="canCreateBusinesses || canEditBusinesses || isPrivilegedRole"
         v-model:open="formSheetOpen"
         :editing-business="editingBusiness"
         :province-options="formProvinceOptions"
@@ -622,7 +668,7 @@ async function handleConfirmDelete() {
 
       <!-- Delete Confirmation Modal -->
       <UiAlertDialog
-        v-if="canDeleteBusinesses"
+        v-if="canDeleteBusinesses || isPrivilegedRole"
         v-model:open="deleteDialogOpen"
       >
         <UiAlertDialogContent>

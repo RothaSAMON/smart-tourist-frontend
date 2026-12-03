@@ -20,6 +20,7 @@ import {
 } from '@lucide/vue'
 import { DEFAULT_ATTRACTION_IMAGE } from '@/composables/useAttractionsApi'
 import { groupItineraryDays } from '@/composables/useItinerariesApi'
+import { isForbiddenError } from '@/composables/usePermissions'
 import type { ApiAttraction } from '@/types/attraction-api'
 import type {
   AddItineraryStopPayload,
@@ -33,9 +34,9 @@ const route = useRoute()
 const router = useRouter()
 const { user: authUser } = useAuth()
 const {
+  canEditRecord,
+  canDeleteRecord,
   canPreviewItineraries,
-  canEditItineraries,
-  canDeleteItineraries,
 } = usePermissions()
 const { fetchAttractions } = useAttractionsApi()
 const {
@@ -54,6 +55,21 @@ const itinerary = ref<ApiItinerary | null>(null)
 const isLoading = ref(true)
 const errorMessage = ref('')
 const actionBanner = ref('')
+const permissionNotice = ref('')
+
+const canEditThisItinerary = computed(() =>
+  canEditRecord('itineraries', itinerary.value),
+)
+const canDeleteThisItinerary = computed(() =>
+  canDeleteRecord('itineraries', itinerary.value),
+)
+
+function showPermissionNotice(msg: string) {
+  permissionNotice.value = msg
+  setTimeout(() => {
+    if (permissionNotice.value === msg) permissionNotice.value = ''
+  }, 4500)
+}
 
 // Edit Itinerary Sheet
 const editSheetOpen = ref(false)
@@ -194,6 +210,10 @@ async function loadItinerary(id = itineraryId.value) {
   errorMessage.value = ''
   try {
     itinerary.value = await fetchItineraryById(id)
+    if (route.query.edit && itinerary.value && !canEditThisItinerary.value) {
+      showPermissionNotice("You don't have permission to edit this record.")
+      await router.replace(`/planner/${itinerary.value.id}`)
+    }
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
     errorMessage.value =
@@ -206,13 +226,21 @@ async function loadItinerary(id = itineraryId.value) {
 }
 
 function openEditItinerary() {
-  if (!canEditItineraries.value || !itinerary.value) return
+  if (!itinerary.value) return
+  if (!canEditThisItinerary.value) {
+    showPermissionNotice("You don't have permission to edit this record.")
+    return
+  }
   itineraryFormError.value = ''
   editSheetOpen.value = true
 }
 
 async function handleUpdateItinerary(payload: UpdateItineraryPayload) {
-  if (!canEditItineraries.value || !itinerary.value || isSavingItinerary.value) {
+  if (!itinerary.value || isSavingItinerary.value) {
+    return
+  }
+  if (!canEditThisItinerary.value) {
+    itineraryFormError.value = "You don't have permission to edit this record."
     return
   }
   isSavingItinerary.value = true
@@ -223,18 +251,29 @@ async function handleUpdateItinerary(payload: UpdateItineraryPayload) {
     showBanner(`Updated "${payload.title || itinerary.value.title}" successfully.`)
     await loadItinerary()
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    itineraryFormError.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to update itinerary.'
+    if (isForbiddenError(err)) {
+      const msg = "You don't have permission to edit this itinerary."
+      itineraryFormError.value = msg
+      showPermissionNotice(msg)
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      itineraryFormError.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to update itinerary.'
+    }
   } finally {
     isSavingItinerary.value = false
   }
 }
 
 async function handleConfirmDeleteItinerary() {
-  if (!canDeleteItineraries.value || !itinerary.value || isDeletingItinerary.value) {
+  if (!itinerary.value || isDeletingItinerary.value) {
+    return
+  }
+  if (!canDeleteThisItinerary.value) {
+    deleteDialogOpen.value = false
+    showPermissionNotice("You don't have permission to delete this record.")
     return
   }
   isDeletingItinerary.value = true
@@ -243,18 +282,27 @@ async function handleConfirmDeleteItinerary() {
     deleteDialogOpen.value = false
     await router.push('/planner')
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to delete itinerary.'
+    deleteDialogOpen.value = false
+    if (isForbiddenError(err)) {
+      showPermissionNotice("You don't have permission to delete this itinerary.")
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      errorMessage.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to delete itinerary.'
+    }
   } finally {
     isDeletingItinerary.value = false
   }
 }
 
 function openAddStop(dayNumber = 1) {
-  if (!canEditItineraries.value || !itinerary.value) return
+  if (!itinerary.value) return
+  if (!canEditThisItinerary.value) {
+    showPermissionNotice("You don't have permission to edit this record.")
+    return
+  }
   editingStop.value = null
   stopFormError.value = ''
   stopDefaultDay.value = dayNumber
@@ -269,14 +317,22 @@ function openAddStop(dayNumber = 1) {
 }
 
 function openEditStop(stop: ApiItineraryItem) {
-  if (!canEditItineraries.value || !itinerary.value) return
+  if (!itinerary.value) return
+  if (!canEditThisItinerary.value) {
+    showPermissionNotice("You don't have permission to edit this record.")
+    return
+  }
   editingStop.value = stop
   stopFormError.value = ''
   stopSheetOpen.value = true
 }
 
 async function handleAddStop(payload: AddItineraryStopPayload) {
-  if (!canEditItineraries.value || !itinerary.value || isSavingStop.value) {
+  if (!itinerary.value || isSavingStop.value) {
+    return
+  }
+  if (!canEditThisItinerary.value) {
+    stopFormError.value = "You don't have permission to edit this record."
     return
   }
   isSavingStop.value = true
@@ -287,23 +343,28 @@ async function handleAddStop(payload: AddItineraryStopPayload) {
     showBanner(`Added stop to Day ${payload.day_number}.`)
     await loadItinerary()
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    stopFormError.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to add destination stop.'
+    if (isForbiddenError(err)) {
+      const msg = "You don't have permission to edit this itinerary."
+      stopFormError.value = msg
+      showPermissionNotice(msg)
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      stopFormError.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to add destination stop.'
+    }
   } finally {
     isSavingStop.value = false
   }
 }
 
 async function handleUpdateStop(payload: UpdateItineraryStopPayload) {
-  if (
-    !canEditItineraries.value ||
-    !itinerary.value ||
-    !editingStop.value ||
-    isSavingStop.value
-  ) {
+  if (!itinerary.value || !editingStop.value || isSavingStop.value) {
+    return
+  }
+  if (!canEditThisItinerary.value) {
+    stopFormError.value = "You don't have permission to edit this record."
     return
   }
   isSavingStop.value = true
@@ -314,29 +375,43 @@ async function handleUpdateStop(payload: UpdateItineraryStopPayload) {
     showBanner('Updated destination stop.')
     await loadItinerary()
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    stopFormError.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to update destination stop.'
+    if (isForbiddenError(err)) {
+      const msg = "You don't have permission to edit this itinerary."
+      stopFormError.value = msg
+      showPermissionNotice(msg)
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      stopFormError.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to update destination stop.'
+    }
   } finally {
     isSavingStop.value = false
   }
 }
 
 async function handleDeleteStop(stop: ApiItineraryItem) {
-  if (!canEditItineraries.value || !itinerary.value || busyStopId.value) return
+  if (!itinerary.value || busyStopId.value) return
+  if (!canEditThisItinerary.value) {
+    showPermissionNotice("You don't have permission to edit this record.")
+    return
+  }
   busyStopId.value = stop.id
   try {
     await deleteItineraryStop(itinerary.value.id, stop.id)
     showBanner(`Removed "${getStopAttractionName(stop)}" from Day ${stop.day_number}.`)
     await loadItinerary()
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to remove destination stop.'
+    if (isForbiddenError(err)) {
+      showPermissionNotice("You don't have permission to edit this itinerary.")
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      errorMessage.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to remove destination stop.'
+    }
   } finally {
     busyStopId.value = null
   }
@@ -347,7 +422,11 @@ async function handleReorderStop(
   index: number,
   direction: -1 | 1,
 ) {
-  if (!canEditItineraries.value || !itinerary.value || busyStopId.value) return
+  if (!itinerary.value || busyStopId.value) return
+  if (!canEditThisItinerary.value) {
+    showPermissionNotice("You don't have permission to edit this record.")
+    return
+  }
   const targetIndex = index + direction
   if (targetIndex < 0 || targetIndex >= dayItems.length) return
 
@@ -369,11 +448,15 @@ async function handleReorderStop(
     ])
     await loadItinerary()
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Failed to reorder stops.'
+    if (isForbiddenError(err)) {
+      showPermissionNotice("You don't have permission to edit this itinerary.")
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      errorMessage.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Failed to reorder stops.'
+    }
   } finally {
     busyStopId.value = null
   }
@@ -442,6 +525,16 @@ onMounted(() => {
           <span>{{ actionBanner }}</span>
         </div>
 
+        <!-- Permission Denied Notice (403) -->
+        <div
+          v-if="permissionNotice"
+          role="alert"
+          class="mb-5 flex items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive"
+        >
+          <Lock class="size-4 shrink-0" />
+          <span>{{ permissionNotice }}</span>
+        </div>
+
         <!-- Loading Skeleton -->
         <div v-if="isLoading" class="space-y-4">
           <div class="h-16 animate-pulse rounded-2xl bg-muted" />
@@ -496,7 +589,7 @@ onMounted(() => {
 
             <div class="flex shrink-0 flex-wrap items-center gap-2">
               <UiButton
-                v-if="canEditItineraries"
+                v-if="canEditThisItinerary"
                 variant="brand"
                 size="sm"
                 class="font-semibold"
@@ -506,7 +599,7 @@ onMounted(() => {
                 Add Stop
               </UiButton>
               <UiButton
-                v-if="canEditItineraries"
+                v-if="canEditThisItinerary"
                 variant="outline"
                 size="sm"
                 @click="openEditItinerary"
@@ -515,7 +608,7 @@ onMounted(() => {
                 Edit
               </UiButton>
               <UiButton
-                v-if="canDeleteItineraries"
+                v-if="canDeleteThisItinerary"
                 variant="outline"
                 size="sm"
                 class="text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -549,7 +642,7 @@ onMounted(() => {
               </div>
 
               <UiButton
-                v-if="canEditItineraries"
+                v-if="canEditThisItinerary"
                 variant="outline"
                 size="sm"
                 class="h-8 text-xs font-semibold"
@@ -637,7 +730,7 @@ onMounted(() => {
                   </div>
 
                   <div
-                    v-if="canEditItineraries"
+                    v-if="canEditThisItinerary"
                     class="flex shrink-0 items-center justify-end gap-1"
                   >
                     <UiButton
@@ -696,7 +789,7 @@ onMounted(() => {
                   No stops planned for Day {{ day.day_number }} yet.
                 </p>
                 <UiButton
-                  v-if="canEditItineraries"
+                  v-if="canEditThisItinerary"
                   variant="outline"
                   size="sm"
                   class="mt-2.5 h-8 text-xs"
@@ -713,7 +806,7 @@ onMounted(() => {
 
       <!-- Edit Itinerary Sheet -->
       <PlannerItineraryFormSheet
-        v-if="canEditItineraries && itinerary"
+        v-if="canEditThisItinerary && itinerary"
         v-model:open="editSheetOpen"
         :editing-itinerary="itinerary"
         :attraction-options="attractionOptions"
@@ -726,7 +819,7 @@ onMounted(() => {
 
       <!-- Add / Edit Stop Sheet -->
       <PlannerItineraryStopSheet
-        v-if="canEditItineraries && itinerary"
+        v-if="canEditThisItinerary && itinerary"
         v-model:open="stopSheetOpen"
         :editing-stop="editingStop"
         :total-days="itinerary.total_days"
@@ -741,7 +834,7 @@ onMounted(() => {
 
       <!-- Delete Itinerary Confirmation Modal -->
       <UiAlertDialog
-        v-if="canDeleteItineraries && itinerary"
+        v-if="canDeleteThisItinerary && itinerary"
         v-model:open="deleteDialogOpen"
       >
         <UiAlertDialogContent>

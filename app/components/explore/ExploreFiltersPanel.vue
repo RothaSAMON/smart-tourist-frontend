@@ -36,7 +36,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="flex flex-col gap-4">
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
@@ -99,35 +99,34 @@ const emit = defineEmits<{
       />
     </div>
 
-    <!-- Budget & Rating -->
-    <div class="grid grid-cols-1 gap-3">
-      <div class="space-y-1.5">
-        <UiLabel>Budget</UiLabel>
-        <CommonSearchableSelect
-          v-model="budgetFilter"
-          :options="budgetOptions"
-          placeholder="Any Budget"
-          search-placeholder="Search budget..."
-          aria-label="Filter by budget"
-        />
-      </div>
+    <!-- Budget -->
+    <div class="space-y-1.5">
+      <UiLabel>Budget</UiLabel>
+      <CommonSearchableSelect
+        v-model="budgetFilter"
+        :options="budgetOptions"
+        placeholder="Any Budget"
+        search-placeholder="Search budget..."
+        aria-label="Filter by budget"
+      />
+    </div>
 
-      <div class="space-y-1.5">
-        <UiLabel>Minimum Rating</UiLabel>
-        <CommonSearchableSelect
-          v-model="minRating"
-          :options="ratingOptions"
-          placeholder="Any Rating"
-          search-placeholder="Search rating..."
-          aria-label="Filter by minimum rating"
-        />
-      </div>
+    <!-- Minimum Rating -->
+    <div class="space-y-1.5">
+      <UiLabel>Minimum Rating</UiLabel>
+      <CommonSearchableSelect
+        v-model="minRating"
+        :options="ratingOptions"
+        placeholder="Any Rating"
+        search-placeholder="Search rating..."
+        aria-label="Filter by minimum rating"
+      />
     </div>
 
     <UiSeparator />
 
     <!-- Categories -->
-    <div class="space-y-2">
+    <div class="space-y-1.5">
       <UiLabel>Category</UiLabel>
       <div class="flex flex-wrap gap-1.5">
         <button
@@ -150,7 +149,7 @@ const emit = defineEmits<{
     <UiSeparator />
 
     <!-- Vibe Tags -->
-    <div class="space-y-2">
+    <div class="space-y-1.5">
       <UiLabel>Travel Vibe</UiLabel>
       <div class="flex flex-wrap gap-1.5">
         <button
