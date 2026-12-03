@@ -49,6 +49,21 @@ export interface LoginResponse {
 
 export type RegisterResponse = LoginResponse
 
+export interface UpdateMeRequest {
+  name?: string
+  email?: string
+  phone?: string | null
+  auth_password?: string
+  new_password?: string
+  new_password_confirmation?: string
+}
+
+export interface UpdatePasswordRequest {
+  old_password: string
+  new_password: string
+  new_password_confirmation: string
+}
+
 export interface ApiErrorPayload {
   message?: string
   errors?: Record<string, string[]>

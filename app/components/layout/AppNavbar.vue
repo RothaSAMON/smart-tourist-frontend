@@ -188,13 +188,13 @@ function isActive(to: string) {
           <UiAvatar class="size-7 border border-border/60">
             <UiAvatarImage
               :src="currentUser.avatarUrl || '/icons/profile.png'"
-              :alt="currentUser.name"
+              :alt="currentUser.name || 'User'"
             />
             <UiAvatarFallback class="text-[10px]">
-              {{ currentUser.name.slice(0, 2).toUpperCase() }}
+              {{ (currentUser.name || 'U').slice(0, 2).toUpperCase() }}
             </UiAvatarFallback>
           </UiAvatar>
-          <span>{{ currentUser.name.split(' ')[0] }}</span>
+          <span>{{ (currentUser.name || 'Profile').split(' ')[0] }}</span>
         </NuxtLink>
         <NuxtLink v-else to="/auth/login">
           <UiButton
@@ -252,10 +252,10 @@ function isActive(to: string) {
                 <UiAvatar class="size-10 border border-white shadow-xs">
                   <UiAvatarImage
                     :src="currentUser.avatarUrl || '/icons/profile.png'"
-                    :alt="currentUser.name"
+                    :alt="currentUser.name || 'User'"
                   />
                   <UiAvatarFallback>
-                    {{ currentUser.name.slice(0, 2).toUpperCase() }}
+                    {{ (currentUser.name || 'U').slice(0, 2).toUpperCase() }}
                   </UiAvatarFallback>
                 </UiAvatar>
                 <div class="min-w-0 flex-1">

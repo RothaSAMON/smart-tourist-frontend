@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Check, Clock, Heart, Sparkles, Star, Sun } from '@lucide/vue'
+import { Check, Clock, Heart, Sparkles, Sun } from '@lucide/vue'
 import type { DestinationAttraction } from '@/types/tourism'
 
 const props = withDefaults(
@@ -170,22 +170,11 @@ const activeItem = computed(() => {
                   </div>
                 </div>
 
-                <!-- Entry Fee + Rating + CTA -->
-                <div class="mt-4">
-                  <div class="flex items-center justify-between">
-                    <p class="text-base font-bold text-foreground">
-                      {{ activeItem.entryFee }}
-                    </p>
-                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-foreground">
-                      <Star class="size-3.5 fill-amber-400 text-amber-400" />
-                      {{ activeItem.rating.toFixed(1) }}
-                    </span>
-                  </div>
-
+                <!-- CTA -->
+                <div v-if="canPreview" class="mt-4">
                   <NuxtLink
-                    v-if="canPreview"
                     :to="`/attractions/${activeItem.id}`"
-                    class="mt-3 block"
+                    class="block"
                   >
                     <UiButton
                       variant="brand"

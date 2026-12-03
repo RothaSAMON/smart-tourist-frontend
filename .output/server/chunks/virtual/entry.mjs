@@ -1147,7 +1147,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-B4JYsvhO.mjs')
+		component: () => import('../build/_id_-Cu2v1Wow.mjs')
 	},
 	{
 		name: "provinces-id",
@@ -1157,22 +1157,22 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-D_I6Z5ax.mjs')
+		component: () => import('../build/business-DrmIM5S8.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore--rc-MUKN.mjs')
+		component: () => import('../build/explore-Cjop6HUC.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-D2YH0YzA.mjs')
+		component: () => import('../build/planner-BoubnAne.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-e9V6-DLB.mjs')
+		component: () => import('../build/profile-BJV3xtZZ.mjs')
 	},
 	{
 		name: "provinces",
@@ -1182,7 +1182,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-CxPqj-Di.mjs')
+		component: () => import('../build/pages-B66KKi3k.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -2835,6 +2835,30 @@ function useAuth() {
 			return userCookie.value;
 		}
 	}
+	async function updateMe(payload) {
+		const response = await $fetch$1(`${getApiBase()}/update-me`, {
+			method: "PUT",
+			headers: getAuthHeaders(),
+			body: payload
+		});
+		if (response?.data) {
+			userCookie.value = stripPermissionsForCookie(response.data);
+			if (response.data.permissions) {
+				permissions.value = response.data.permissions;
+				permissionsLoaded.value = true;
+			}
+			store.setAuthUser(response.data);
+			return response.data;
+		}
+		return await fetchMe();
+	}
+	async function updatePassword(payload) {
+		await $fetch$1(`${getApiBase()}/update-password`, {
+			method: "PUT",
+			headers: getAuthHeaders(),
+			body: payload
+		});
+	}
 	function clearSession() {
 		accessToken.value = null;
 		tokenType.value = "Bearer";
@@ -2883,6 +2907,8 @@ function useAuth() {
 		login,
 		register,
 		fetchMe,
+		updateMe,
+		updatePassword,
 		logout,
 		resolveRedirectPath,
 		extractError

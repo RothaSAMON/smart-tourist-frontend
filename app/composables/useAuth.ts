@@ -9,6 +9,8 @@ import type {
   MeResponse,
   RegisterRequest,
   RegisterResponse,
+  UpdateMeRequest,
+  UpdatePasswordRequest,
 } from '@/types/auth'
 
 function stripPermissionsForCookie(user: AuthUser): AuthUser {
@@ -161,6 +163,45 @@ export function useAuth() {
     }
   }
 
+  async function updateMe(payload: UpdateMeRequest): Promise<AuthUser | null> {
+    const response = await $fetch<MeResponse>(`${getApiBase()}/update-me`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: payload,
+    })
+
+    const returnedUser = response?.data
+    if (
+      returnedUser &&
+      typeof returnedUser === 'object' &&
+      !Array.isArray(returnedUser) &&
+      typeof returnedUser.name === 'string' &&
+      returnedUser.name.length > 0
+    ) {
+      const merged: AuthUser = {
+        ...(userCookie.value ?? ({} as AuthUser)),
+        ...returnedUser,
+      }
+      userCookie.value = stripPermissionsForCookie(merged)
+      if (returnedUser.permissions) {
+        permissions.value = returnedUser.permissions
+        permissionsLoaded.value = true
+      }
+      store.setAuthUser(merged)
+      return merged
+    }
+
+    return await fetchMe()
+  }
+
+  async function updatePassword(payload: UpdatePasswordRequest): Promise<void> {
+    await $fetch(`${getApiBase()}/update-password`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: payload,
+    })
+  }
+
   function clearSession() {
     accessToken.value = null
     tokenType.value = 'Bearer'
@@ -244,6 +285,8 @@ export function useAuth() {
     login,
     register,
     fetchMe,
+    updateMe,
+    updatePassword,
     logout,
     resolveRedirectPath,
     extractError,
