@@ -159,7 +159,6 @@ function handleSubmit() {
     emit('submitUpdate', payload)
   } else {
     const payload: CreateItineraryPayload = {
-      user_id: props.defaultUserId,
       title,
       total_days: totalDays,
       budget,

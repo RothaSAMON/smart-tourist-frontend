@@ -10,16 +10,21 @@ import {
   MapPin,
   Phone,
   RefreshCw,
+  Sparkles,
 } from '@lucide/vue'
-import { getBusinessImages } from '@/composables/useBusinessesApi'
+import {
+  getBusinessCoverImage,
+  getBusinessImages,
+} from '@/composables/useBusinessesApi'
 import type { ApiBusiness } from '@/types/business-api'
 
 const route = useRoute()
-const { fetchBusinessById } = useBusinessesApi()
+const { fetchBusinessDetail } = useBusinessesApi()
 const { canPreviewBusinesses } = usePermissions()
 
 const businessId = computed(() => String(route.params.id ?? ''))
 const business = ref<ApiBusiness | null>(null)
+const recommendations = ref<ApiBusiness[]>([])
 const isLoading = ref(true)
 const errorMessage = ref('')
 
@@ -42,13 +47,16 @@ async function loadBusiness(id: string) {
   if (!id) return
   if (!canPreviewBusinesses.value) {
     business.value = null
+    recommendations.value = []
     isLoading.value = false
     return
   }
   isLoading.value = true
   errorMessage.value = ''
   try {
-    business.value = await fetchBusinessById(id)
+    const result = await fetchBusinessDetail(id, 4)
+    business.value = result.business
+    recommendations.value = result.recommendations
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
     errorMessage.value =
@@ -280,6 +288,89 @@ watch(canPreviewBusinesses, (allowed) => {
           class="h-[380px] w-full border-0"
         />
       </UiCard>
+
+      <!-- Related Business Recommendations (GET /api/businesses/{id} -> recommendations) -->
+      <section
+        v-if="recommendations.length > 0"
+        class="mt-14 border-t border-border/70 pt-10"
+      >
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <UiBadge variant="brand" class="mb-2 font-semibold">
+              <Sparkles class="size-3.5" />
+              Related Partners
+            </UiBadge>
+            <h2 class="text-2xl font-bold tracking-tight text-foreground">
+              Similar Businesses Nearby
+            </h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Recommended local businesses related to {{ business.name }}.
+            </p>
+          </div>
+
+          <NuxtLink
+            to="/business"
+            class="text-sm font-semibold text-foreground transition-colors hover:text-muted-foreground"
+          >
+            View All →
+          </NuxtLink>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <NuxtLink
+            v-for="item in recommendations"
+            :key="item.id"
+            :to="`/businesses/${item.id}`"
+            class="group block"
+          >
+            <UiCard
+              class="h-full justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-brand-lime hover:shadow-md"
+            >
+              <div class="relative h-36 w-full overflow-hidden bg-muted">
+                <img
+                  :src="getBusinessCoverImage(item)"
+                  :alt="item.name"
+                  loading="lazy"
+                  class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <span
+                  v-if="getBusinessImages(item).length > 1"
+                  class="absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs"
+                >
+                  {{ getBusinessImages(item).length }} photos
+                </span>
+              </div>
+
+              <UiCardHeader class="pb-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <UiBadge variant="brand" class="text-[11px] font-semibold">
+                    {{ item.category }}
+                  </UiBadge>
+                  <UiBadge
+                    v-if="item.province?.name"
+                    variant="secondary"
+                    class="text-[11px]"
+                  >
+                    {{ item.province.name }}
+                  </UiBadge>
+                </div>
+
+                <UiCardTitle class="mt-2 line-clamp-1 text-base">
+                  {{ item.name }}
+                </UiCardTitle>
+
+                <UiCardDescription
+                  v-if="item.address"
+                  class="line-clamp-1 flex items-center gap-1 text-xs"
+                >
+                  <MapPin class="size-3 shrink-0" />
+                  <span class="truncate">{{ item.address }}</span>
+                </UiCardDescription>
+              </UiCardHeader>
+            </UiCard>
+          </NuxtLink>
+        </div>
+      </section>
     </main>
 
     <main v-else class="mx-auto max-w-xl px-4 py-24 text-center">

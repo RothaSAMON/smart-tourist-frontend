@@ -80,7 +80,7 @@ export interface CreateItineraryItemInput {
 }
 
 export interface CreateItineraryPayload {
-  user_id: number
+  user_id?: number
   title: string
   total_days: number
   budget?: number

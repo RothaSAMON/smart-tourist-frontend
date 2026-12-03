@@ -131,16 +131,44 @@ export function useBusinessesApi() {
     }
   }
 
-  async function fetchBusinessById(id: string | number) {
+  async function fetchBusinessDetail(
+    id: string | number,
+    recommendationsLimit?: number,
+  ): Promise<{
+    business: ApiBusiness | null
+    recommendations: ApiBusiness[]
+  }> {
+    const query: Record<string, number> = {}
+    if (
+      recommendationsLimit !== undefined &&
+      Number.isFinite(recommendationsLimit)
+    ) {
+      query.recommendations_limit = Math.min(
+        12,
+        Math.max(1, Math.floor(recommendationsLimit)),
+      )
+    }
+
     const response = await $fetch<ApiBusinessDetailResponse>(
       `${getApiBase()}/businesses/${id}`,
       {
         method: 'GET',
         headers: getJsonHeaders(),
+        query,
       },
     )
 
-    return response?.data ?? null
+    return {
+      business: response?.data ?? null,
+      recommendations: Array.isArray(response?.recommendations)
+        ? response.recommendations
+        : [],
+    }
+  }
+
+  async function fetchBusinessById(id: string | number) {
+    const { business } = await fetchBusinessDetail(id)
+    return business
   }
 
   async function createBusiness(payload: BusinessMutationPayload) {
@@ -194,6 +222,7 @@ export function useBusinessesApi() {
 
   return {
     fetchBusinesses,
+    fetchBusinessDetail,
     fetchBusinessById,
     createBusiness,
     updateBusiness,

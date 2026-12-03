@@ -54,6 +54,7 @@ const apiAttractions = ref<ApiAttraction[]>([])
 const itinerary = ref<ApiItinerary | null>(null)
 const isLoading = ref(true)
 const errorMessage = ref('')
+const isForbiddenAccess = ref(false)
 const actionBanner = ref('')
 const permissionNotice = ref('')
 
@@ -208,6 +209,7 @@ async function loadItinerary(id = itineraryId.value) {
 
   isLoading.value = true
   errorMessage.value = ''
+  isForbiddenAccess.value = false
   try {
     itinerary.value = await fetchItineraryById(id)
     if (route.query.edit && itinerary.value && !canEditThisItinerary.value) {
@@ -215,11 +217,16 @@ async function loadItinerary(id = itineraryId.value) {
       await router.replace(`/planner/${itinerary.value.id}`)
     }
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
-    errorMessage.value =
-      fetchErr?.data?.message ||
-      fetchErr?.message ||
-      'Unable to load itinerary details.'
+    if (isForbiddenError(err)) {
+      itinerary.value = null
+      isForbiddenAccess.value = true
+    } else {
+      const fetchErr = err as { data?: { message?: string }; message?: string }
+      errorMessage.value =
+        fetchErr?.data?.message ||
+        fetchErr?.message ||
+        'Unable to load itinerary details.'
+    }
   } finally {
     isLoading.value = false
   }
@@ -539,6 +546,25 @@ onMounted(() => {
         <div v-if="isLoading" class="space-y-4">
           <div class="h-16 animate-pulse rounded-2xl bg-muted" />
           <div class="h-52 animate-pulse rounded-2xl bg-muted" />
+        </div>
+
+        <!-- 403 Forbidden State (Another User's Itinerary) -->
+        <div
+          v-else-if="isForbiddenAccess"
+          class="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
+        >
+          <Lock class="size-9 text-muted-foreground" />
+          <h2 class="mt-3 text-lg font-bold text-foreground">
+            You don't have access to this itinerary
+          </h2>
+          <p class="mt-1 max-w-sm text-sm text-muted-foreground">
+            Itineraries are private to their creator. You can only view and manage trips you created.
+          </p>
+          <NuxtLink to="/planner" class="mt-5">
+            <UiButton variant="brand" size="sm" class="font-semibold">
+              Back to My Trips
+            </UiButton>
+          </NuxtLink>
         </div>
 
         <!-- Error State -->

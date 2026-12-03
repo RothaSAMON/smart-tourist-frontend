@@ -64,4 +64,5 @@ export interface ApiBusinessesListResponse {
 
 export interface ApiBusinessDetailResponse {
   data: ApiBusiness
+  recommendations?: ApiBusiness[]
 }

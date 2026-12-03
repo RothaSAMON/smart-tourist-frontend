@@ -59,7 +59,6 @@ const itineraries = ref<ApiItinerary[]>([])
 const paginationMeta = ref<ApiPaginationMeta | null>(null)
 const currentPage = ref(1)
 const searchQuery = ref('')
-const onlyMyTrips = ref(false)
 const isLoading = ref(true)
 const errorMessage = ref('')
 const actionBanner = ref('')
@@ -142,7 +141,6 @@ async function loadItineraries(page = currentPage.value) {
     const res = await fetchItineraries({
       page,
       search: searchQuery.value,
-      user_id: onlyMyTrips.value && authUser.value?.id ? authUser.value.id : null,
     })
     itineraries.value = Array.isArray(res?.items) ? res.items : []
     paginationMeta.value = res?.meta ?? null
@@ -296,11 +294,6 @@ watch(searchQuery, () => {
   }, 300)
 })
 
-watch(onlyMyTrips, () => {
-  currentPage.value = 1
-  loadItineraries(1)
-})
-
 watch([isAuthenticated, canViewItineraries], () => {
   loadItineraries(1)
 })
@@ -390,35 +383,10 @@ onUnmounted(() => {
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <div
-              v-if="authUser?.id"
-              class="inline-flex rounded-full border border-border bg-card p-1"
-            >
-              <button
-                type="button"
-                class="rounded-full px-3.5 py-1 text-xs font-semibold transition-colors"
-                :class="
-                  !onlyMyTrips
-                    ? 'bg-brand-lime text-brand-lime-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                "
-                @click="onlyMyTrips = false"
-              >
-                All Trips
-              </button>
-              <button
-                type="button"
-                class="rounded-full px-3.5 py-1 text-xs font-semibold transition-colors"
-                :class="
-                  onlyMyTrips
-                    ? 'bg-brand-lime text-brand-lime-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                "
-                @click="onlyMyTrips = true"
-              >
-                My Trips
-              </button>
-            </div>
+            <p class="text-xs text-muted-foreground">
+              {{ paginationMeta?.total ?? itineraries.length }}
+              {{ (paginationMeta?.total ?? itineraries.length) === 1 ? 'trip' : 'trips' }}
+            </p>
 
             <UiButton
               v-if="canCreateItineraries"
