@@ -58,8 +58,8 @@ const currentPage = ref(1)
 const isLoading = ref(true)
 const errorMessage = ref('')
 const searchQuery = ref('')
-const selectedProvince = ref('all')
-const selectedCategory = ref('all')
+const selectedProvince = ref('')
+const selectedCategory = ref('')
 
 const formSheetOpen = ref(false)
 const editingBusiness = ref<ApiBusiness | null>(null)
@@ -91,17 +91,13 @@ const allCategories = computed(() => {
   return unique
 })
 
-const categoryOptions = computed(() => [
-  { label: 'All Categories', value: 'all' },
-  ...allCategories.value.map((c) => ({ label: c, value: c })),
-])
+const categoryOptions = computed(() =>
+  allCategories.value.map((c) => ({ label: c, value: c })),
+)
 
 const provinceFilterOptions = computed(() => {
   if (apiProvinces.value.length > 0) {
-    return [
-      { label: 'All Provinces', value: 'all' },
-      ...apiProvinces.value.map((p) => ({ label: p.name, value: p.name })),
-    ]
+    return apiProvinces.value.map((p) => ({ label: p.name, value: p.name }))
   }
   const unique = Array.from(
     new Set(
@@ -110,10 +106,7 @@ const provinceFilterOptions = computed(() => {
         .filter((n): n is string => Boolean(n)),
     ),
   ).sort()
-  return [
-    { label: 'All Provinces', value: 'all' },
-    ...unique.map((name) => ({ label: name, value: name })),
-  ]
+  return unique.map((name) => ({ label: name, value: name }))
 })
 
 const formProvinceOptions = computed(() => {
@@ -176,10 +169,10 @@ const filteredBusinesses = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
   return list.filter((b) => {
     const matchesProvince =
-      selectedProvince.value === 'all' ||
+      !selectedProvince.value ||
       b.province?.name?.toLowerCase() === selectedProvince.value.toLowerCase()
     const matchesCat =
-      selectedCategory.value === 'all' ||
+      !selectedCategory.value ||
       b.category?.toLowerCase() === selectedCategory.value.toLowerCase()
     const matchesQuery =
       !q ||
@@ -193,8 +186,8 @@ const filteredBusinesses = computed(() => {
 
 function resetFilters() {
   searchQuery.value = ''
-  selectedProvince.value = 'all'
-  selectedCategory.value = 'all'
+  selectedProvince.value = ''
+  selectedCategory.value = ''
 }
 
 function goToPage(page: number) {
@@ -363,35 +356,30 @@ async function handleConfirmDelete() {
             <CommonSearchableSelect
               v-model="selectedProvince"
               :options="provinceFilterOptions"
-              placeholder="All Provinces"
+              placeholder="Select province..."
               search-placeholder="Search province..."
               aria-label="Filter businesses by province"
+              clearable
             />
 
             <CommonSearchableSelect
               v-model="selectedCategory"
               :options="categoryOptions"
-              placeholder="All Categories"
+              placeholder="Select category..."
               search-placeholder="Search category..."
               aria-label="Filter businesses by category"
+              clearable
             />
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
             <div class="flex flex-wrap items-center gap-2">
               <UiButton
-                size="sm"
-                :variant="selectedCategory === 'all' ? 'brand' : 'outline'"
-                @click="selectedCategory = 'all'"
-              >
-                All
-              </UiButton>
-              <UiButton
                 v-for="cat in allCategories"
                 :key="cat"
                 size="sm"
                 :variant="selectedCategory === cat ? 'brand' : 'outline'"
-                @click="selectedCategory = cat"
+                @click="selectedCategory = selectedCategory === cat ? '' : cat"
               >
                 {{ cat }}
               </UiButton>

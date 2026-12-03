@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { Check, ChevronsUpDown } from '@lucide/vue'
+import { computed, ref, watch } from 'vue'
+import { Check, ChevronsUpDown, X } from '@lucide/vue'
 import { cn } from '@/lib/utils'
 
 export interface ComboboxOption {
@@ -18,6 +18,7 @@ const props = withDefaults(
     emptyText?: string
     ariaLabel?: string
     triggerClass?: string
+    clearable?: boolean
   }>(),
   {
     placeholder: 'Select option...',
@@ -25,11 +26,16 @@ const props = withDefaults(
     emptyText: 'No match found.',
     ariaLabel: 'Select option',
     triggerClass: '',
+    clearable: false,
   },
 )
 
 const open = ref(false)
 const searchTerm = ref('')
+
+watch(open, () => {
+  searchTerm.value = ''
+})
 
 const selectedOption = computed(() =>
   props.options.find((opt) => opt.value === modelValue.value),
@@ -69,11 +75,23 @@ function handleSelect(val: string) {
         >
           <span
             class="truncate"
-            :class="!selectedOption ? 'text-muted-foreground' : ''"
+            :class="!selectedOption ? 'font-normal text-muted-foreground' : ''"
           >
             {{ selectedOption?.label ?? placeholder }}
           </span>
-          <ChevronsUpDown class="size-3.5 shrink-0 opacity-60" />
+          <span class="flex shrink-0 items-center gap-1">
+            <span
+              v-if="clearable && selectedOption"
+              role="button"
+              tabindex="-1"
+              aria-label="Clear selection"
+              class="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              @click.stop.prevent="modelValue = ''"
+            >
+              <X class="size-3" />
+            </span>
+            <ChevronsUpDown class="size-3.5 opacity-60" />
+          </span>
         </button>
       </UiComboboxTrigger>
     </UiComboboxAnchor>
@@ -81,6 +99,7 @@ function handleSelect(val: string) {
     <UiComboboxList>
       <UiComboboxInput
         v-model="searchTerm"
+        :display-value="() => ''"
         :placeholder="searchPlaceholder"
         auto-focus
       />

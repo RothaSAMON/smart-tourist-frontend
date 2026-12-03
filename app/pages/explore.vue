@@ -79,39 +79,30 @@ const deleteDialogOpen = ref(false)
 const isDeletingAttraction = ref(false)
 
 const searchQuery = ref(String(route.query.q ?? ''))
-const selectedProvince = ref(String(route.query.province || 'all'))
-const selectedCategory = ref<string>('All')
+const selectedProvince = ref(String(route.query.province ?? ''))
+const selectedCategory = ref<string>('')
 const selectedTags = ref<VibeTag[]>([])
-const budgetFilter = ref<'any' | 'free' | 'under15' | 'under40'>('any')
-const minRating = ref<string>('0')
-const sortBy = ref<'popularity' | 'rating' | 'price'>('popularity')
+const budgetFilter = ref<'' | 'free' | 'under15' | 'under40'>('')
+const minRating = ref<string>('')
+const sortBy = ref<'' | 'popularity' | 'rating' | 'price'>('')
 const viewMode = ref<'grid' | 'map'>('grid')
 const selectedMapId = ref<string>('')
 
 const provinceOptions = computed(() => {
   if (apiProvinces.value.length > 0) {
-    return [
-      { label: 'All Provinces', value: 'all' },
-      ...apiProvinces.value.map((p) => ({ label: p.name, value: p.name })),
-    ]
+    return apiProvinces.value.map((p) => ({ label: p.name, value: p.name }))
   }
   const unique = Array.from(
     new Set(attractions.value.map((a) => a.province)),
   ).sort()
-  return [
-    { label: 'All Provinces', value: 'all' },
-    ...unique.map((p) => ({ label: p, value: p })),
-  ]
+  return unique.map((p) => ({ label: p, value: p }))
 })
 
 const categoryList = computed(() => {
   if (apiCategories.value.length > 0) {
-    return ['All', ...apiCategories.value.map((c) => c.name)]
+    return apiCategories.value.map((c) => c.name)
   }
-  const unique = Array.from(
-    new Set(attractions.value.map((a) => a.category)),
-  ).sort()
-  return ['All', ...unique]
+  return Array.from(new Set(attractions.value.map((a) => a.category))).sort()
 })
 
 const formProvinceOptions = computed(() => {
@@ -147,13 +138,11 @@ const formCategoryOptions = computed(() => {
 })
 
 const budgetOptions = [
-  { label: 'Any Budget', value: 'any' },
   { label: 'Free Entry', value: 'free' },
   { label: 'Under $15', value: 'under15' },
   { label: 'Under $40', value: 'under40' },
 ]
 const ratingOptions = [
-  { label: 'Any Rating', value: '0' },
   { label: '4.5+ Stars', value: '4.5' },
   { label: '4.8+ Stars', value: '4.8' },
 ]
@@ -166,10 +155,11 @@ const sortOptions = [
 const activeFilterCount = computed(() => {
   let count = 0
   if (searchQuery.value.trim()) count++
-  if (selectedProvince.value !== 'all') count++
-  if (selectedCategory.value !== 'All') count++
-  if (budgetFilter.value !== 'any') count++
-  if (minRating.value !== '0') count++
+  if (selectedProvince.value) count++
+  if (selectedCategory.value) count++
+  if (budgetFilter.value) count++
+  if (minRating.value) count++
+  if (sortBy.value) count++
   count += selectedTags.value.length
   return count
 })
@@ -364,17 +354,17 @@ function toggleTag(tag: VibeTag) {
 
 function resetAll() {
   searchQuery.value = ''
-  selectedProvince.value = 'all'
-  selectedCategory.value = 'All'
+  selectedProvince.value = ''
+  selectedCategory.value = ''
   selectedTags.value = []
-  budgetFilter.value = 'any'
-  minRating.value = '0'
-  sortBy.value = 'popularity'
+  budgetFilter.value = ''
+  minRating.value = ''
+  sortBy.value = ''
 }
 
 const filteredAttractions = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
-  const minRatingNum = Number(minRating.value)
+  const minRatingNum = minRating.value ? Number(minRating.value) : 0
 
   const list = attractions.value.filter((item) => {
     const matchesQuery =
@@ -385,22 +375,22 @@ const filteredAttractions = computed(() => {
       item.description.toLowerCase().includes(q)
 
     const matchesProvince =
-      selectedProvince.value === 'all' || item.province === selectedProvince.value
+      !selectedProvince.value || item.province === selectedProvince.value
 
     const matchesCategory =
-      selectedCategory.value === 'All' || item.category === selectedCategory.value
+      !selectedCategory.value || item.category === selectedCategory.value
 
     const matchesTags =
       selectedTags.value.length === 0 ||
       selectedTags.value.every((tag) => item.tags.includes(tag))
 
     const matchesBudget =
-      budgetFilter.value === 'any' ||
+      !budgetFilter.value ||
       (budgetFilter.value === 'free' && item.ticketPriceUsd === 0) ||
       (budgetFilter.value === 'under15' && item.ticketPriceUsd <= 15) ||
       (budgetFilter.value === 'under40' && item.ticketPriceUsd <= 40)
 
-    const matchesRating = item.rating >= minRatingNum
+    const matchesRating = !minRatingNum || item.rating >= minRatingNum
 
     return (
       matchesQuery &&
@@ -411,6 +401,8 @@ const filteredAttractions = computed(() => {
       matchesRating
     )
   })
+
+  if (!sortBy.value) return list
 
   return [...list].sort((a, b) => {
     if (sortBy.value === 'rating') return b.rating - a.rating

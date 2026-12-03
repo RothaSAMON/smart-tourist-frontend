@@ -10,12 +10,12 @@ const selectedProvince = defineModel<string>('selectedProvince', {
 const selectedCategory = defineModel<string>('selectedCategory', {
   required: true,
 })
-const budgetFilter = defineModel<'any' | 'free' | 'under15' | 'under40'>(
+const budgetFilter = defineModel<'' | 'free' | 'under15' | 'under40'>(
   'budgetFilter',
   { required: true },
 )
 const minRating = defineModel<string>('minRating', { required: true })
-const sortBy = defineModel<'popularity' | 'rating' | 'price'>('sortBy', {
+const sortBy = defineModel<'' | 'popularity' | 'rating' | 'price'>('sortBy', {
   required: true,
 })
 
@@ -81,9 +81,10 @@ const emit = defineEmits<{
       <CommonSearchableSelect
         v-model="selectedProvince"
         :options="provinceOptions"
-        placeholder="All Provinces"
+        placeholder="Select province..."
         search-placeholder="Search province..."
         aria-label="Filter by province"
+        clearable
       />
     </div>
 
@@ -93,9 +94,10 @@ const emit = defineEmits<{
       <CommonSearchableSelect
         v-model="sortBy"
         :options="sortOptions"
-        placeholder="Sort by"
+        placeholder="Select sort..."
         search-placeholder="Search sort..."
         aria-label="Sort attractions"
+        clearable
       />
     </div>
 
@@ -105,9 +107,10 @@ const emit = defineEmits<{
       <CommonSearchableSelect
         v-model="budgetFilter"
         :options="budgetOptions"
-        placeholder="Any Budget"
+        placeholder="Select budget..."
         search-placeholder="Search budget..."
         aria-label="Filter by budget"
+        clearable
       />
     </div>
 
@@ -117,9 +120,10 @@ const emit = defineEmits<{
       <CommonSearchableSelect
         v-model="minRating"
         :options="ratingOptions"
-        placeholder="Any Rating"
+        placeholder="Select rating..."
         search-placeholder="Search rating..."
         aria-label="Filter by minimum rating"
+        clearable
       />
     </div>
 
@@ -139,7 +143,7 @@ const emit = defineEmits<{
               ? 'border-transparent bg-brand-lime font-semibold text-brand-lime-foreground'
               : 'border-border bg-background text-foreground hover:bg-muted'
           "
-          @click="selectedCategory = cat"
+          @click="selectedCategory = selectedCategory === cat ? '' : cat"
         >
           {{ cat }}
         </button>
