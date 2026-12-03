@@ -6,24 +6,23 @@ import {
   Clock,
   CloudSun,
   Droplets,
-  Heart,
-  Hotel,
   MapPin,
   Play,
   RefreshCw,
   Sparkles,
   Star,
   Ticket,
-  Utensils,
 } from '@lucide/vue'
 import type { DestinationAttraction } from '@/types/tourism'
 
 const route = useRoute()
 const store = useTourismStore()
-const { fetchAttractionById } = useAttractionsApi()
+const { fetchAttractionDetail } = useAttractionsApi()
+const { canPreviewAttractions } = usePermissions()
 
 const attractionId = computed(() => String(route.params.id ?? ''))
 const apiAttraction = ref<DestinationAttraction | null>(null)
+const recommendations = ref<DestinationAttraction[]>([])
 const isLoading = ref(false)
 const loadError = ref('')
 
@@ -37,6 +36,7 @@ async function loadAttraction(id: string) {
   const isNumericId = /^\d+$/.test(id)
   if (!isNumericId && store.getAttractionById(id)) {
     apiAttraction.value = null
+    recommendations.value = []
     loadError.value = ''
     return
   }
@@ -44,7 +44,9 @@ async function loadAttraction(id: string) {
   isLoading.value = true
   loadError.value = ''
   try {
-    apiAttraction.value = await fetchAttractionById(id)
+    const result = await fetchAttractionDetail(id, 4)
+    apiAttraction.value = result.attraction
+    recommendations.value = result.recommendations
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
     loadError.value =
@@ -71,17 +73,6 @@ useHead(() => ({
 }))
 
 const showVideo = ref(false)
-const nearbyTab = ref<'restaurants' | 'hotels'>('restaurants')
-
-// Review form state
-const reviewRating = ref(5)
-const reviewComment = ref('')
-const reviewPhotoUrl = ref('')
-const reviewSubmitted = ref(false)
-
-const attractionReviews = computed(() =>
-  attraction.value ? store.getReviewsForAttraction(attraction.value.id) : [],
-)
 
 const galleryImages = computed(() => {
   if (!attraction.value) return []
@@ -89,23 +80,6 @@ const galleryImages = computed(() => {
     ? attraction.value.gallery
     : [attraction.value.imageUrl]
 })
-
-function submitReview() {
-  if (!attraction.value || !reviewComment.value.trim()) return
-  store.addReview({
-    attractionId: attraction.value.id,
-    rating: reviewRating.value,
-    comment: reviewComment.value.trim(),
-    photoUrl: reviewPhotoUrl.value.trim() || undefined,
-  })
-  reviewComment.value = ''
-  reviewPhotoUrl.value = ''
-  reviewRating.value = 5
-  reviewSubmitted.value = true
-  setTimeout(() => {
-    reviewSubmitted.value = false
-  }, 3000)
-}
 </script>
 
 <template>
@@ -153,22 +127,6 @@ function submitReview() {
         </NuxtLink>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <UiButton
-            variant="outline"
-            size="sm"
-            @click="store.toggleFavorite(attraction.id)"
-          >
-            <Heart
-              class="size-4"
-              :class="
-                store.isFavorite(attraction.id)
-                  ? 'fill-rose-500 text-rose-500'
-                  : ''
-              "
-            />
-            {{ store.isFavorite(attraction.id) ? 'Saved' : 'Save Favorite' }}
-          </UiButton>
-
           <NuxtLink :to="`/planner?province=${encodeURIComponent(attraction.province)}`">
             <UiButton variant="brand" size="sm" class="font-semibold">
               <Sparkles class="size-4" />
@@ -203,9 +161,7 @@ function submitReview() {
         <div class="flex items-center gap-2 rounded-2xl bg-muted/60 px-4 py-2.5">
           <Star class="size-5 fill-amber-400 text-amber-400" />
           <span class="text-lg font-bold">{{ attraction.rating.toFixed(1) }}</span>
-          <span class="text-xs text-muted-foreground">
-            ({{ attraction.reviewCount.toLocaleString() }} reviews)
-          </span>
+          <span class="text-xs text-muted-foreground">/ 5.0</span>
         </div>
       </div>
 
@@ -295,11 +251,10 @@ function submitReview() {
         </UiCarousel>
       </div>
 
-      <!-- Main Details & Sidebar -->
-      <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <!-- Left Column: Description, History, Nearby, Reviews -->
-        <div class="space-y-8 lg:col-span-8">
-          <!-- Overview & History -->
+      <!-- Balanced 2-Column Details & Practical Info -->
+      <div class="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <!-- Left Column: Overview, History & Location Map -->
+        <div class="space-y-6 lg:col-span-7">
           <UiCard>
             <UiCardHeader>
               <UiCardTitle class="text-xl">About {{ attraction.name }}</UiCardTitle>
@@ -316,165 +271,15 @@ function submitReview() {
             </UiCardContent>
           </UiCard>
 
-          <!-- Nearby Restaurants & Hotels -->
-          <UiCard>
-            <UiCardHeader>
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <UiCardTitle class="text-xl">Nearby Local Experiences</UiCardTitle>
-                  <UiCardDescription>
-                    Curated Cambodian restaurants and stays close to {{ attraction.name }}
-                  </UiCardDescription>
-                </div>
-                <UiTabs v-model="nearbyTab">
-                  <UiTabsList>
-                    <UiTabsTrigger value="restaurants">
-                      <Utensils class="size-3.5" />
-                      Restaurants ({{ attraction.nearbyRestaurants.length }})
-                    </UiTabsTrigger>
-                    <UiTabsTrigger value="hotels">
-                      <Hotel class="size-3.5" />
-                      Hotels ({{ attraction.nearbyHotels.length }})
-                    </UiTabsTrigger>
-                  </UiTabsList>
-                </UiTabs>
-              </div>
-            </UiCardHeader>
-            <UiCardContent>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div
-                  v-for="place in nearbyTab === 'restaurants'
-                    ? attraction.nearbyRestaurants
-                    : attraction.nearbyHotels"
-                  :key="place.id"
-                  class="flex gap-3.5 rounded-2xl border border-border/80 p-3 transition-colors hover:bg-muted/30"
-                >
-                  <img
-                    :src="place.imageUrl"
-                    :alt="place.name"
-                    class="size-20 shrink-0 rounded-xl object-cover"
-                  />
-                  <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-semibold text-foreground">
-                      {{ place.name }}
-                    </p>
-                    <p class="text-xs text-muted-foreground">
-                      {{ place.cuisineOrStyle }}
-                    </p>
-                    <div class="mt-2 flex items-center justify-between text-xs">
-                      <span class="font-semibold text-foreground">{{ place.priceRange }}</span>
-                      <span class="inline-flex items-center gap-1 text-muted-foreground">
-                        <Star class="size-3 fill-amber-400 text-amber-400" />
-                        {{ place.rating.toFixed(1) }} · {{ place.distanceKm }} km
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </UiCardContent>
-          </UiCard>
-
-          <!-- Tourist Reviews & Photo Upload -->
-          <UiCard>
-            <UiCardHeader>
-              <UiCardTitle class="text-xl">
-                Traveler Reviews &amp; Photos ({{ attractionReviews.length }})
-              </UiCardTitle>
-              <UiCardDescription>
-                Share your experience and upload a travel photo to help fellow visitors
-              </UiCardDescription>
-            </UiCardHeader>
-            <UiCardContent class="space-y-6">
-              <!-- Write a Review Form -->
-              <form
-                class="space-y-3 rounded-2xl bg-surface-sky/70 p-4"
-                @submit.prevent="submitReview"
-              >
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <p class="text-sm font-semibold">Write a Review</p>
-                  <div class="flex items-center gap-1">
-                    <button
-                      v-for="n in 5"
-                      :key="n"
-                      type="button"
-                      :aria-label="`Rate ${n} stars`"
-                      @click="reviewRating = n"
-                    >
-                      <Star
-                        class="size-5 transition-colors"
-                        :class="
-                          n <= reviewRating
-                            ? 'fill-amber-400 text-amber-400'
-                            : 'text-neutral-300'
-                        "
-                      />
-                    </button>
-                  </div>
-                </div>
-
-                <UiTextarea
-                  v-model="reviewComment"
-                  placeholder="Share tips on timing, tickets, food, or what you loved most..."
-                  class="bg-white"
-                />
-
-                <div class="flex flex-col gap-2 sm:flex-row">
-                  <UiInput
-                    v-model="reviewPhotoUrl"
-                    placeholder="Optional travel photo URL (https://...)"
-                    class="bg-white"
-                  />
-                  <UiButton type="submit" variant="brand" class="shrink-0 font-semibold">
-                    Post Review
-                  </UiButton>
-                </div>
-
-                <p v-if="reviewSubmitted" class="text-xs font-semibold text-emerald-700">
-                  Review published! Thank you for contributing to RokMerl.
-                </p>
-              </form>
-
-              <!-- Review List -->
-              <div class="space-y-4">
-                <div
-                  v-for="rev in attractionReviews"
-                  :key="rev.id"
-                  class="rounded-2xl border border-border/70 p-4"
-                >
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                      <UiAvatar class="size-9">
-                        <UiAvatarImage :src="rev.avatarUrl" :alt="rev.author" />
-                        <UiAvatarFallback>{{ rev.author.slice(0, 2) }}</UiAvatarFallback>
-                      </UiAvatar>
-                      <div>
-                        <p class="text-sm font-semibold">{{ rev.author }}</p>
-                        <p class="text-xs text-muted-foreground">{{ rev.date }}</p>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-0.5">
-                      <Star
-                        v-for="n in rev.rating"
-                        :key="n"
-                        class="size-3.5 fill-amber-400 text-amber-400"
-                      />
-                    </div>
-                  </div>
-                  <p class="mt-3 text-sm text-foreground/90">{{ rev.comment }}</p>
-                  <img
-                    v-if="rev.photoUrl"
-                    :src="rev.photoUrl"
-                    alt="Traveler uploaded photo"
-                    class="mt-3 h-40 w-64 rounded-xl object-cover"
-                  />
-                </div>
-              </div>
-            </UiCardContent>
-          </UiCard>
+          <!-- Location Map -->
+          <ExploreInteractiveMapPanel
+            :attractions="[attraction]"
+            :selected-id="attraction.id"
+          />
         </div>
 
-        <!-- Right Sidebar: Practical Info, Weather & Interactive Map -->
-        <div class="space-y-6 lg:col-span-4">
+        <!-- Right Sidebar: Visitor Info & Weather -->
+        <div class="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
           <!-- Essential Info Card -->
           <UiCard>
             <UiCardHeader>
@@ -523,7 +328,7 @@ function submitReview() {
               </div>
               <CloudSun class="size-12 text-amber-500" />
             </div>
-            <div class="mt-4 flex items-center justify-between border-t border-slate-200/80 pt-3 text-xs text-muted-foreground">
+            <div class="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs text-muted-foreground">
               <span class="inline-flex items-center gap-1">
                 <Droplets class="size-3.5" />
                 Humidity: {{ attraction.weather.humidity }}%
@@ -531,14 +336,47 @@ function submitReview() {
               <span>Best: {{ attraction.weather.bestSeason }}</span>
             </div>
           </div>
-
-          <!-- Location Map -->
-          <ExploreInteractiveMapPanel
-            :attractions="[attraction]"
-            :selected-id="attraction.id"
-          />
         </div>
       </div>
+
+      <!-- Related Recommendations (GET /api/attractions/{id} -> recommendations) -->
+      <section
+        v-if="recommendations.length > 0"
+        class="mt-14 border-t border-border/70 pt-10"
+      >
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <UiBadge variant="brand" class="mb-2 font-semibold">
+              <Sparkles class="size-3.5" />
+              Related Destinations
+            </UiBadge>
+            <h2 class="text-2xl font-bold tracking-tight text-foreground">
+              You Might Also Like
+            </h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Recommended attractions ranked by relevance to {{ attraction.name }}.
+            </p>
+          </div>
+
+          <NuxtLink
+            to="/explore"
+            class="text-sm font-semibold text-foreground transition-colors hover:text-muted-foreground"
+          >
+            Explore All →
+          </NuxtLink>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <HomeDestinationCard
+            v-for="item in recommendations"
+            :key="item.id"
+            :attraction="item"
+            :is-favorite="store.isFavorite(item.id)"
+            :can-preview="canPreviewAttractions"
+            @toggle-favorite="store.toggleFavorite"
+          />
+        </div>
+      </section>
     </main>
 
     <!-- Not Found -->

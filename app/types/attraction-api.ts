@@ -70,6 +70,7 @@ export interface ApiAttractionsListResponse {
 
 export interface ApiAttractionDetailResponse {
   data: ApiAttraction
+  recommendations?: ApiAttraction[]
 }
 
 export interface AttractionMutationPayload {

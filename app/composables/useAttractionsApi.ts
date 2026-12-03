@@ -167,16 +167,47 @@ export function useAttractionsApi() {
     }
   }
 
-  async function fetchAttractionById(id: string | number) {
+  async function fetchAttractionDetail(
+    id: string | number,
+    recommendationsLimit?: number,
+  ): Promise<{
+    attraction: DestinationAttraction | null
+    recommendations: DestinationAttraction[]
+  }> {
+    const query: Record<string, number> = {}
+    if (
+      recommendationsLimit !== undefined &&
+      Number.isFinite(recommendationsLimit)
+    ) {
+      query.recommendations_limit = Math.min(
+        12,
+        Math.max(1, Math.floor(recommendationsLimit)),
+      )
+    }
+
     const response = await $fetch<ApiAttractionDetailResponse>(
       `${getApiBase()}/attractions/${id}`,
       {
         method: 'GET',
         headers: getAuthHeaders(),
+        query,
       },
     )
 
-    return response?.data ? mapApiAttraction(response.data) : null
+    const attraction = response?.data ? mapApiAttraction(response.data) : null
+    const recommendations = Array.isArray(response?.recommendations)
+      ? response.recommendations.map(mapApiAttraction)
+      : []
+
+    return {
+      attraction,
+      recommendations,
+    }
+  }
+
+  async function fetchAttractionById(id: string | number) {
+    const { attraction } = await fetchAttractionDetail(id)
+    return attraction
   }
 
   async function createAttraction(payload: AttractionMutationPayload) {
@@ -242,6 +273,7 @@ export function useAttractionsApi() {
 
   return {
     fetchAttractions,
+    fetchAttractionDetail,
     fetchAttractionById,
     createAttraction,
     updateAttraction,

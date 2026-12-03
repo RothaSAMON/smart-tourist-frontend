@@ -1,27 +1,34 @@
 <script setup lang="ts">
-import { Clock, Heart, Sparkles, Star, Sun } from '@lucide/vue'
+import { Pencil, Trash2 } from '@lucide/vue'
 import { NuxtLink } from '#components'
 import type { DestinationAttraction } from '@/types/tourism'
 
 const props = withDefaults(
   defineProps<{
     attraction: DestinationAttraction
-    isFavorite: boolean
+    isFavorite?: boolean
     canPreview?: boolean
+    canEdit?: boolean
+    canDelete?: boolean
   }>(),
   {
+    isFavorite: false,
     canPreview: true,
+    canEdit: false,
+    canDelete: false,
   },
 )
 
 const emit = defineEmits<{
   toggleFavorite: [id: string]
+  edit: [id: string]
+  delete: [id: string]
 }>()
 </script>
 
 <template>
   <article
-    class="group relative h-[320px] overflow-hidden rounded-2xl bg-neutral-900 shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl sm:h-[340px]"
+    class="group relative h-[300px] overflow-hidden rounded-2xl bg-neutral-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:ring-2 hover:ring-brand-lime hover:shadow-xl sm:h-[320px]"
   >
     <component
       :is="props.canPreview ? NuxtLink : 'div'"
@@ -56,59 +63,42 @@ const emit = defineEmits<{
         </span>
       </div>
 
-      <!-- Bottom Content -->
+      <!-- Minimal Bottom Content: Name & Description -->
       <div class="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
         <h3 class="truncate text-lg font-semibold leading-snug tracking-tight">
           {{ attraction.name }}
         </h3>
-        <p class="mt-0.5 text-sm text-white/80">
-          {{ attraction.location }}
+        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-white/80 sm:text-sm">
+          {{ attraction.description }}
         </p>
-
-        <!-- Specs Row -->
-        <div
-          class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-white/80"
-        >
-          <span class="inline-flex items-center gap-1">
-            <Clock class="size-3.5 text-white/70" />
-            {{ attraction.duration }}
-          </span>
-          <span class="inline-flex items-center gap-1">
-            <Sun class="size-3.5 text-white/70" />
-            {{ attraction.bestTime }}
-          </span>
-          <span class="inline-flex items-center gap-1">
-            <Sparkles class="size-3.5 text-white/70" />
-            {{ attraction.highlight }}
-          </span>
-        </div>
-
-        <!-- Entry Fee & Rating -->
-        <div class="mt-3 flex items-center justify-between border-t border-white/15 pt-2.5">
-          <p class="text-base font-bold text-brand-lime">
-            {{ attraction.entryFee }}
-          </p>
-
-          <span class="inline-flex items-center gap-1 text-xs font-semibold text-white">
-            <Star class="size-3.5 fill-amber-400 text-amber-400" />
-            {{ attraction.rating.toFixed(1) }}
-          </span>
-        </div>
       </div>
     </component>
 
-    <!-- Top-Right Favorite Toggle -->
-    <button
-      type="button"
-      class="absolute top-3.5 right-3.5 z-10 flex size-9 items-center justify-center rounded-full bg-white/95 text-neutral-800 shadow-md transition-transform hover:scale-105"
-      :aria-pressed="isFavorite"
-      :aria-label="isFavorite ? `Remove ${attraction.name} from favorites` : `Save ${attraction.name} to favorites`"
-      @click.stop="emit('toggleFavorite', attraction.id)"
+    <!-- Top-Right Icon Actions (Edit / Delete) -->
+    <div
+      v-if="props.canEdit || props.canDelete"
+      class="absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5"
     >
-      <Heart
-        class="size-4 transition-colors"
-        :class="isFavorite ? 'fill-rose-500 text-rose-500' : 'text-neutral-700'"
-      />
-    </button>
+      <button
+        v-if="props.canEdit"
+        type="button"
+        title="Edit attraction"
+        :aria-label="`Edit ${attraction.name}`"
+        class="flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-brand-lime hover:text-brand-lime-foreground"
+        @click.stop.prevent="emit('edit', attraction.id)"
+      >
+        <Pencil class="size-3.5" />
+      </button>
+      <button
+        v-if="props.canDelete"
+        type="button"
+        title="Delete attraction"
+        :aria-label="`Delete ${attraction.name}`"
+        class="flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-destructive hover:text-white"
+        @click.stop.prevent="emit('delete', attraction.id)"
+      >
+        <Trash2 class="size-3.5" />
+      </button>
+    </div>
   </article>
 </template>

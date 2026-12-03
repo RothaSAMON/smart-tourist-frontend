@@ -677,41 +677,18 @@ const pageNumbers = computed(() => {
               <div
                 v-for="attraction in filteredAttractions"
                 :key="attraction.id"
-                class="flex flex-col gap-2"
                 @mouseenter="selectedMapId = attraction.id"
               >
                 <HomeDestinationCard
                   :attraction="attraction"
                   :is-favorite="store.isFavorite(attraction.id)"
                   :can-preview="canPreviewAttractions"
+                  :can-edit="canEditAttractionById(attraction.id)"
+                  :can-delete="canDeleteAttractionById(attraction.id)"
                   @toggle-favorite="store.toggleFavorite"
+                  @edit="openEditFormById"
+                  @delete="openDeleteDialogById"
                 />
-                <!-- Quick Manage Bar -->
-                <div
-                  v-if="canEditAttractionById(attraction.id) || canDeleteAttractionById(attraction.id)"
-                  class="flex items-center justify-end gap-1.5 px-1"
-                >
-                  <UiButton
-                    v-if="canEditAttractionById(attraction.id)"
-                    variant="outline"
-                    size="sm"
-                    class="h-8 px-3 text-xs"
-                    @click="openEditFormById(attraction.id)"
-                  >
-                    <Pencil class="size-3" />
-                    Edit
-                  </UiButton>
-                  <UiButton
-                    v-if="canDeleteAttractionById(attraction.id)"
-                    variant="outline"
-                    size="sm"
-                    class="h-8 px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    @click="openDeleteDialogById(attraction.id)"
-                  >
-                    <Trash2 class="size-3" />
-                    Delete
-                  </UiButton>
-                </div>
               </div>
             </div>
 
@@ -816,8 +793,7 @@ const pageNumbers = computed(() => {
               This will permanently delete
               <span class="font-semibold text-foreground">
                 {{ deletingTarget?.name }}
-              </span>
-              via DELETE /attractions/{{ deletingTarget?.id }}. This action cannot be undone.
+              </span>. This action cannot be undone.
             </UiAlertDialogDescription>
           </UiAlertDialogHeader>
           <UiAlertDialogFooter>

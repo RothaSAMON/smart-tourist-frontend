@@ -471,44 +471,63 @@ onUnmounted(() => {
             <UiCard
               v-for="eventItem in events"
               :key="eventItem.id"
-              class="justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+              class="group justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-brand-lime hover:shadow-md"
             >
-              <UiCardHeader class="pb-2">
-                <div class="flex items-start gap-3.5">
-                  <!-- Calendar Date Badge -->
-                  <div
-                    class="flex w-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-border/80 bg-surface-sky py-2 text-center"
-                  >
-                    <span class="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                      {{ getMonthShort(eventItem.start_date) }}
-                    </span>
-                    <span class="text-xl leading-tight font-bold text-foreground">
-                      {{ getDayNumber(eventItem.start_date) }}
-                    </span>
-                  </div>
-
-                  <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span
-                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold"
-                        :class="getEventStatus(eventItem).badgeClass"
-                      >
-                        {{ getEventStatus(eventItem).label }}
-                      </span>
-                      <UiBadge
-                        v-if="eventItem.province?.name"
-                        variant="secondary"
-                        class="text-[11px]"
-                      >
-                        {{ eventItem.province.name }}
-                      </UiBadge>
-                    </div>
-
-                    <UiCardTitle class="mt-2 line-clamp-2 text-base leading-snug">
-                      {{ eventItem.title }}
-                    </UiCardTitle>
-                  </div>
+              <!-- Event Cover Image (image_url) -->
+              <div class="relative h-44 w-full overflow-hidden bg-muted">
+                <img
+                  v-if="eventItem.image_url"
+                  :src="eventItem.image_url"
+                  :alt="eventItem.title"
+                  loading="lazy"
+                  class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div
+                  v-else
+                  class="flex size-full items-center justify-center bg-gradient-to-br from-[#0a3a26] via-[#155e25] to-[#2c921c] text-white/85"
+                >
+                  <Calendar class="size-8" />
                 </div>
+
+                <div
+                  class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15"
+                />
+
+                <!-- Date Badge Overlay -->
+                <div
+                  class="absolute bottom-3 left-3 flex w-12 flex-col items-center justify-center rounded-xl bg-white/95 py-1 text-center text-neutral-900 shadow-sm backdrop-blur-xs"
+                >
+                  <span class="text-[9px] font-bold tracking-wider text-neutral-500 uppercase">
+                    {{ getMonthShort(eventItem.start_date) }}
+                  </span>
+                  <span class="text-base leading-tight font-bold">
+                    {{ getDayNumber(eventItem.start_date) }}
+                  </span>
+                </div>
+
+                <!-- Status Pill Overlay -->
+                <span
+                  class="absolute top-3 right-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs"
+                  :class="getEventStatus(eventItem).badgeClass"
+                >
+                  {{ getEventStatus(eventItem).label }}
+                </span>
+              </div>
+
+              <UiCardHeader class="pb-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <UiBadge
+                    v-if="eventItem.province?.name"
+                    variant="secondary"
+                    class="text-[11px]"
+                  >
+                    {{ eventItem.province.name }}
+                  </UiBadge>
+                </div>
+
+                <UiCardTitle class="mt-1.5 line-clamp-2 text-base leading-snug">
+                  {{ eventItem.title }}
+                </UiCardTitle>
               </UiCardHeader>
 
               <UiCardContent class="space-y-2.5 text-xs text-muted-foreground">
@@ -664,14 +683,23 @@ onUnmounted(() => {
             </div>
 
             <template v-if="selectedEventDetail">
-              <!-- Province Reference Image -->
+              <!-- Event Cover Image (prioritizes event.image_url, falls back to province.image_url) -->
               <div
-                v-if="selectedEventDetail.province?.image_url || province?.image_url"
-                class="relative h-40 w-full overflow-hidden rounded-2xl border border-border/80 bg-muted"
+                v-if="
+                  selectedEventDetail.image_url ||
+                  selectedEventDetail.province?.image_url ||
+                  province?.image_url
+                "
+                class="relative h-48 w-full overflow-hidden rounded-2xl border border-border/80 bg-muted"
               >
                 <img
-                  :src="selectedEventDetail.province?.image_url || province?.image_url || ''"
-                  :alt="selectedEventDetail.province?.name || province?.name || 'Province'"
+                  :src="
+                    selectedEventDetail.image_url ||
+                    selectedEventDetail.province?.image_url ||
+                    province?.image_url ||
+                    ''
+                  "
+                  :alt="selectedEventDetail.title"
                   class="size-full object-cover"
                 />
                 <div
