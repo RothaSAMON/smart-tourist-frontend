@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { HERO_AVATARS, HERO_BACKGROUND_IMAGE } from '@/data/home'
+import { HERO_AVATARS } from '@/data/home'
 import type { SearchFilters } from '@/types/tourism'
+
+const HERO_FOREST_IMAGE = '/images/hero-cambodia-forest.jpg'
 
 defineProps<{
   searchFilters: SearchFilters
@@ -13,28 +15,25 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section id="hero" class="pt-4 sm:pt-6">
+  <section
+    id="hero"
+    class="relative flex min-h-[calc(100svh-4.5rem)] w-full items-center justify-center overflow-hidden bg-[#062b22]"
+  >
+    <!-- Background Nature Forest Image -->
+    <img
+      :src="HERO_FOREST_IMAGE"
+      alt="Lush emerald Cambodian tropical forest and misty green mountains"
+      class="absolute inset-0 size-full object-cover object-center"
+    />
+    <!-- Atmospheric Emerald Scrim -->
     <div
-      class="relative overflow-hidden rounded-3xl bg-neutral-900 shadow-lg"
+      class="absolute inset-0 bg-gradient-to-b from-[#062b22]/60 via-[#062b22]/35 to-[#062b22]/75"
+    />
+
+    <!-- Centered Hero Content -->
+    <div
+      class="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-4 py-12 text-center sm:px-8 sm:py-16"
     >
-      <!-- Background Image -->
-      <img
-        :src="HERO_BACKGROUND_IMAGE"
-        alt="Iconic Cambodian temple landscape at golden hour"
-        class="absolute inset-0 size-full object-cover object-center"
-      />
-      <!-- Atmospheric Scrim -->
-      <div
-        class="absolute inset-0 bg-gradient-to-b from-slate-900/55 via-slate-900/35 to-slate-950/60"
-      />
-
-      <!-- Top Overlay Navbar -->
-      <LayoutAppNavbar />
-
-      <!-- Centered Hero Content -->
-      <div
-        class="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pt-10 pb-16 text-center sm:px-8 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28"
-      >
         <!-- Social Proof Pill -->
         <div
           class="mb-5 inline-flex items-center gap-3 rounded-full bg-black/25 px-3.5 py-1.5 backdrop-blur-md"
@@ -79,14 +78,13 @@ const emit = defineEmits<{
           Smart tourism recommendations for unforgettable attractions across every province in Cambodia
         </p>
 
-        <!-- Search Bar -->
-        <div class="mt-8 w-full sm:mt-10">
-          <HomeHeroSearchBar
-            :initial-filters="searchFilters"
-            :provinces="provinces"
-            @search="emit('search', $event)"
-          />
-        </div>
+      <!-- Search Bar -->
+      <div class="mt-8 w-full sm:mt-10">
+        <HomeHeroSearchBar
+          :initial-filters="searchFilters"
+          :provinces="provinces"
+          @search="emit('search', $event)"
+        />
       </div>
     </div>
   </section>

@@ -67,7 +67,7 @@ function handleSubmit() {
       </div>
 
       <!-- Attraction (shadcn-vue Input) -->
-      <label class="flex items-center gap-3 rounded-xl border-t border-neutral-100 px-4 py-1.5 text-left transition-colors hover:bg-neutral-50 sm:rounded-full sm:border-t-0 sm:border-l sm:border-neutral-200/80">
+      <label class="flex items-center gap-3 rounded-xl  px-4 py-1.5 text-left transition-colors bg-neutral-100 sm:rounded-full ">
         <Landmark class="size-4 shrink-0 text-neutral-500" />
         <span class="min-w-0 flex-1">
           <span class="block text-[11px] font-medium text-neutral-400">Attraction</span>

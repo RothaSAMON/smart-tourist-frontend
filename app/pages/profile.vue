@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Building2,
   Calendar,
-  CheckCircle2,
   Compass,
   KeyRound,
   Loader2,
@@ -17,21 +16,12 @@ import {
   Phone,
   ShieldCheck,
 } from '@lucide/vue'
-import type { UpdateMeRequest, UpdatePasswordRequest } from '@/types/auth'
 
 useHead({
   title: 'My Profile — RokMerl',
 })
 
-const {
-  user: authUser,
-  isAuthenticated,
-  fetchMe,
-  updateMe,
-  updatePassword,
-  logout,
-  extractError,
-} = useAuth()
+const { user: authUser, isAuthenticated, fetchMe, logout } = useAuth()
 const {
   canViewAttractions,
   canViewProvinces,
@@ -42,64 +32,6 @@ const {
 const isLoadingProfile = ref(false)
 const logoutDialogOpen = ref(false)
 const isLoggingOut = ref(false)
-
-// Edit Profile / Change Password sheet state
-const editSheetOpen = ref(false)
-const editSheetTab = ref<'profile' | 'password'>('profile')
-const isSavingProfile = ref(false)
-const saveError = ref('')
-const saveFieldErrors = ref<Record<string, string>>({})
-const actionBanner = ref('')
-
-function showBanner(msg: string) {
-  actionBanner.value = msg
-  setTimeout(() => {
-    if (actionBanner.value === msg) actionBanner.value = ''
-  }, 4000)
-}
-
-function openEditSheet(tab: 'profile' | 'password' = 'profile') {
-  editSheetTab.value = tab
-  saveError.value = ''
-  saveFieldErrors.value = {}
-  editSheetOpen.value = true
-}
-
-async function handleSaveProfile(payload: UpdateMeRequest) {
-  if (isSavingProfile.value) return
-  isSavingProfile.value = true
-  saveError.value = ''
-  saveFieldErrors.value = {}
-  try {
-    await updateMe(payload)
-    editSheetOpen.value = false
-    showBanner('Profile updated successfully.')
-  } catch (err) {
-    const parsed = extractError(err)
-    saveError.value = parsed.message
-    saveFieldErrors.value = parsed.fieldErrors
-  } finally {
-    isSavingProfile.value = false
-  }
-}
-
-async function handleSavePassword(payload: UpdatePasswordRequest) {
-  if (isSavingProfile.value) return
-  isSavingProfile.value = true
-  saveError.value = ''
-  saveFieldErrors.value = {}
-  try {
-    await updatePassword(payload)
-    editSheetOpen.value = false
-    showBanner('Password updated successfully.')
-  } catch (err) {
-    const parsed = extractError(err)
-    saveError.value = parsed.message
-    saveFieldErrors.value = parsed.fieldErrors
-  } finally {
-    isSavingProfile.value = false
-  }
-}
 
 const profile = computed(() => {
   if (!authUser.value) return null
@@ -206,15 +138,6 @@ async function handleConfirmLogout() {
 
       <!-- Signed-in Account View -->
       <div v-else class="space-y-8">
-        <!-- Success Banner -->
-        <div
-          v-if="actionBanner"
-          class="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-        >
-          <CheckCircle2 class="size-4 shrink-0" />
-          <span>{{ actionBanner }}</span>
-        </div>
-
         <!-- Account Card -->
         <UiCard>
           <UiCardContent class="space-y-6">
@@ -266,25 +189,27 @@ async function handleConfirmLogout() {
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
-                <UiButton
-                  variant="brand"
-                  size="sm"
-                  class="gap-1.5 font-semibold"
-                  @click="openEditSheet('profile')"
-                >
-                  <Pencil class="size-3.5" />
-                  Edit Profile
-                </UiButton>
+                <NuxtLink to="/settings">
+                  <UiButton
+                    variant="brand"
+                    size="sm"
+                    class="gap-1.5 font-semibold"
+                  >
+                    <Pencil class="size-3.5" />
+                    Edit Profile
+                  </UiButton>
+                </NuxtLink>
 
-                <UiButton
-                  variant="outline"
-                  size="sm"
-                  class="gap-1.5"
-                  @click="openEditSheet('password')"
-                >
-                  <KeyRound class="size-3.5" />
-                  Password
-                </UiButton>
+                <NuxtLink to="/settings?tab=password">
+                  <UiButton
+                    variant="outline"
+                    size="sm"
+                    class="gap-1.5"
+                  >
+                    <KeyRound class="size-3.5" />
+                    Password
+                  </UiButton>
+                </NuxtLink>
 
                 <UiAlertDialog v-model:open="logoutDialogOpen">
                   <UiAlertDialogTrigger as-child>
@@ -430,18 +355,6 @@ async function handleConfirmLogout() {
             </template>
           </div>
         </section>
-
-        <!-- Edit Profile & Change Password Sheet -->
-        <ProfileEditProfileSheet
-          v-model:open="editSheetOpen"
-          :initial-tab="editSheetTab"
-          :current-profile="profile"
-          :is-submitting="isSavingProfile"
-          :error-message="saveError"
-          :field-errors="saveFieldErrors"
-          @submit-profile="handleSaveProfile"
-          @submit-password="handleSavePassword"
-        />
       </div>
     </main>
 

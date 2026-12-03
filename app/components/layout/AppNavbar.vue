@@ -2,13 +2,17 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   Building2,
+  ChevronDown,
   Compass,
   Home,
   Lock,
+  LogOut,
   Map as MapIcon,
   MapPin,
   Menu,
   Pencil,
+  Settings,
+  User,
 } from '@lucide/vue'
 import { Permission } from '@/enums/permission'
 
@@ -22,7 +26,14 @@ const props = withDefaults(defineProps<Props>(), {
 
 const route = useRoute()
 const { currentUser } = useTourismStore()
+const { logout } = useAuth()
 const { canViewOrPublic } = usePermissions()
+
+async function handleNavbarLogout() {
+  sidebarOpen.value = false
+  await logout()
+  await navigateTo('/auth/login')
+}
 
 const navLinks = [
   { label: 'Home', to: '/', icon: Home, permission: null },
@@ -175,27 +186,64 @@ function isActive(to: string) {
 
         <CommonThemeToggle :variant="props.variant" />
 
-        <NuxtLink
-          v-if="currentUser"
-          to="/profile"
-          class="inline-flex items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-sm font-semibold transition-colors"
-          :class="
-            props.variant === 'solid'
-              ? 'border-border bg-background text-foreground hover:bg-muted'
-              : 'border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25'
-          "
-        >
-          <UiAvatar class="size-7 border border-border/60">
-            <UiAvatarImage
-              :src="currentUser.avatarUrl || '/icons/profile.png'"
-              :alt="currentUser.name || 'User'"
-            />
-            <UiAvatarFallback class="text-[10px]">
-              {{ (currentUser.name || 'U').slice(0, 2).toUpperCase() }}
-            </UiAvatarFallback>
-          </UiAvatar>
-          <span>{{ (currentUser.name || 'Profile').split(' ')[0] }}</span>
-        </NuxtLink>
+        <UiDropdownMenu v-if="currentUser">
+          <UiDropdownMenuTrigger as-child>
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-semibold transition-colors outline-none"
+              :class="
+                props.variant === 'solid'
+                  ? 'border-border bg-background text-foreground hover:bg-muted'
+                  : 'border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25'
+              "
+              aria-label="Open account menu"
+            >
+              <UiAvatar class="size-7 border border-border/60">
+                <UiAvatarImage
+                  :src="currentUser.avatarUrl || '/icons/profile.png'"
+                  :alt="currentUser.name || 'User'"
+                />
+                <UiAvatarFallback class="text-[10px]">
+                  {{ (currentUser.name || 'U').slice(0, 2).toUpperCase() }}
+                </UiAvatarFallback>
+              </UiAvatar>
+              <span>{{ (currentUser.name || 'Profile').split(' ')[0] }}</span>
+              <ChevronDown class="size-3.5 opacity-60" />
+            </button>
+          </UiDropdownMenuTrigger>
+
+          <UiDropdownMenuContent align="end" class="w-52">
+            <div class="px-2.5 py-2">
+              <p class="truncate text-sm font-semibold text-foreground">
+                {{ currentUser.name }}
+              </p>
+              <p class="truncate text-xs text-muted-foreground">
+                {{ currentUser.email }}
+              </p>
+            </div>
+            <UiDropdownMenuSeparator />
+            <UiDropdownMenuItem as-child>
+              <NuxtLink to="/profile" class="flex cursor-pointer items-center gap-2">
+                <User class="size-4" />
+                <span>Profile</span>
+              </NuxtLink>
+            </UiDropdownMenuItem>
+            <UiDropdownMenuItem as-child>
+              <NuxtLink to="/settings" class="flex cursor-pointer items-center gap-2">
+                <Settings class="size-4" />
+                <span>Settings</span>
+              </NuxtLink>
+            </UiDropdownMenuItem>
+            <UiDropdownMenuSeparator />
+            <UiDropdownMenuItem
+              class="cursor-pointer text-destructive focus:text-destructive"
+              @select="handleNavbarLogout"
+            >
+              <LogOut class="size-4" />
+              <span>Log out</span>
+            </UiDropdownMenuItem>
+          </UiDropdownMenuContent>
+        </UiDropdownMenu>
         <NuxtLink v-else to="/auth/login">
           <UiButton
             :variant="props.variant === 'solid' ? 'outline' : 'secondary'"
@@ -333,6 +381,45 @@ function isActive(to: string) {
                   </button>
                 </li>
               </ul>
+
+              <template v-if="currentUser">
+                <UiSeparator class="my-4" />
+                <p class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Account
+                </p>
+                <ul class="flex flex-col gap-1">
+                  <li>
+                    <NuxtLink
+                      to="/profile"
+                      class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
+                      :class="
+                        isActive('/profile')
+                          ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
+                          : 'text-foreground/85 hover:bg-muted'
+                      "
+                      @click="sidebarOpen = false"
+                    >
+                      <User class="size-4 shrink-0" />
+                      <span>Profile</span>
+                    </NuxtLink>
+                  </li>
+                  <li>
+                    <NuxtLink
+                      to="/settings"
+                      class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
+                      :class="
+                        isActive('/settings')
+                          ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
+                          : 'text-foreground/85 hover:bg-muted'
+                      "
+                      @click="sidebarOpen = false"
+                    >
+                      <Settings class="size-4 shrink-0" />
+                      <span>Settings</span>
+                    </NuxtLink>
+                  </li>
+                </ul>
+              </template>
 
               <UiSeparator class="my-4" />
 

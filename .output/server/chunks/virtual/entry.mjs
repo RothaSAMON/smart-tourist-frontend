@@ -1126,63 +1126,68 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-DSD3idLO.mjs')
+		component: () => import('../build/login-B6uvU48_.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-REAgrsDr.mjs')
+		component: () => import('../build/register-CHHVZkqy.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-8LGWLPxz.mjs')
+		component: () => import('../build/_id_-KPt4M1Ac.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-DMyHkfSb.mjs')
+		component: () => import('../build/_id_-i5pBrT-5.mjs')
 	},
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-Cu2v1Wow.mjs')
+		component: () => import('../build/_id_-CIhNxKTo.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-BN0OxQrC.mjs')
+		component: () => import('../build/_id_-Cg1kdaJL.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-DrmIM5S8.mjs')
+		component: () => import('../build/business-BPasTqAb.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-Cjop6HUC.mjs')
+		component: () => import('../build/explore-By1H0Eti.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-BoubnAne.mjs')
+		component: () => import('../build/planner-BNOcgl_S.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-BJV3xtZZ.mjs')
+		component: () => import('../build/profile-D8ZKLDjn.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-DOVb-BW9.mjs')
+		component: () => import('../build/provinces-brNGkZGE.mjs')
+	},
+	{
+		name: "settings",
+		path: "/settings",
+		component: () => import('../build/settings-ly9UlmAo.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-B66KKi3k.mjs')
+		component: () => import('../build/pages-DA5-KIDW.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -1785,7 +1790,6 @@ var HERO_AVATARS = [
 		src: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=96&q=80"
 	}
 ];
-var HERO_BACKGROUND_IMAGE = "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=2000&q=85";
 var RECOMMENDED_ATTRACTIONS = [
 	{
 		id: "angkor-wat",
@@ -2836,19 +2840,23 @@ function useAuth() {
 		}
 	}
 	async function updateMe(payload) {
-		const response = await $fetch$1(`${getApiBase()}/update-me`, {
+		const returnedUser = (await $fetch$1(`${getApiBase()}/update-me`, {
 			method: "PUT",
 			headers: getAuthHeaders(),
 			body: payload
-		});
-		if (response?.data) {
-			userCookie.value = stripPermissionsForCookie(response.data);
-			if (response.data.permissions) {
-				permissions.value = response.data.permissions;
+		}))?.data;
+		if (returnedUser && typeof returnedUser === "object" && !Array.isArray(returnedUser) && typeof returnedUser.name === "string" && returnedUser.name.length > 0) {
+			const merged = {
+				...userCookie.value ?? {},
+				...returnedUser
+			};
+			userCookie.value = stripPermissionsForCookie(merged);
+			if (returnedUser.permissions) {
+				permissions.value = returnedUser.permissions;
 				permissionsLoaded.value = true;
 			}
-			store.setAuthUser(response.data);
-			return response.data;
+			store.setAuthUser(merged);
+			return merged;
 		}
 		return await fetchMe();
 	}
@@ -2953,8 +2961,8 @@ var _sfc_main$1 = {
 		const statusText = _error.statusMessage ?? (is404 ? "Page Not Found" : "Internal Server Error");
 		const description = _error.message || _error.toString();
 		const stack = void 0;
-		const _Error404 = defineAsyncComponent(() => import('../build/error-404-B0_WDCQv.mjs'));
-		const _Error = defineAsyncComponent(() => import('../build/error-500-BQaoMZk8.mjs'));
+		const _Error404 = defineAsyncComponent(() => import('../build/error-404-DnHaVENR.mjs'));
+		const _Error = defineAsyncComponent(() => import('../build/error-500-DWb3RDRs.mjs'));
 		const ErrorTemplate = is404 ? _Error404 : _Error;
 		return (_ctx, _push, _parent, _attrs) => {
 			_push(ssrRenderComponent(unref(ErrorTemplate), mergeProps({
@@ -3053,5 +3061,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch$1 as $, BUSINESS_TYPES as B, CUSTOMER_TESTIMONIALS as C, FEATURE_COLLAGE_IMAGES as F, HERO_BACKGROUND_IMAGE as H, UserType as U, VIBE_TAGS as V, useAuth as a, useRoute$1 as b, useTourismStore as c, useRouter as d, useRuntimeConfig as e, HERO_AVATARS as f, UNIQUE_FEATURES as g, useState as h, useTheme as i, isAbsoluteHref as j, encodeRoutePath as k, isRootedPath as l, useNuxtApp as m, navigateTo as n, nuxtLinkDefaults as o, entry as p, resolveRouteObject as r, sanitizeAnchorHref as s, tryUseNuxtApp as t, useHead as u, vforBound as v };
+export { $fetch$1 as $, BUSINESS_TYPES as B, CUSTOMER_TESTIMONIALS as C, FEATURE_COLLAGE_IMAGES as F, HERO_AVATARS as H, UserType as U, VIBE_TAGS as V, useAuth as a, useRoute$1 as b, useTourismStore as c, useRouter as d, useRuntimeConfig as e, UNIQUE_FEATURES as f, useState as g, useTheme as h, isAbsoluteHref as i, encodeRoutePath as j, isRootedPath as k, useNuxtApp as l, nuxtLinkDefaults as m, navigateTo as n, entry as o, resolveRouteObject as r, sanitizeAnchorHref as s, tryUseNuxtApp as t, useHead as u, vforBound as v };
 //# sourceMappingURL=entry.mjs.map

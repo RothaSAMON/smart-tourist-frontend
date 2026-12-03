@@ -59,14 +59,16 @@ function handleHeroSearch(filters: SearchFilters) {
 
 <template>
   <div class="min-h-screen bg-background text-foreground">
-    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <!-- 1. Hero & Floating Search -->
-      <HomeHero
-        :search-filters="searchFilters"
-        :provinces="provinces"
-        @search="handleHeroSearch"
-      />
+    <LayoutAppNavbar variant="solid" />
 
+    <!-- 1. Full-Width Nature Forest Hero & Search -->
+    <HomeHero
+      :search-filters="searchFilters"
+      :provinces="provinces"
+      @search="handleHeroSearch"
+    />
+
+    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- 2. Live Recommended Attractions Grid (/attractions) -->
       <HomeRecommendations
         v-if="canViewAttractions"
