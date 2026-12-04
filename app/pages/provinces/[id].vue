@@ -456,11 +456,29 @@ onUnmounted(() => {
             v-else-if="isLoadingEvents"
             class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
-            <div
+            <UiCard
               v-for="n in 6"
               :key="n"
-              class="h-52 animate-pulse rounded-2xl bg-muted"
-            />
+              class="overflow-hidden pt-0"
+            >
+              <div class="relative">
+                <UiSkeleton class="h-44 w-full rounded-none" />
+                <UiSkeleton class="absolute bottom-3 left-3 h-11 w-12 rounded-xl" />
+                <UiSkeleton class="absolute top-3 right-3 h-5 w-16 rounded-full" />
+              </div>
+              <UiCardHeader class="space-y-2 pb-2">
+                <UiSkeleton class="h-5 w-20 rounded-full" />
+                <UiSkeleton class="h-5 w-4/5 rounded-lg" />
+              </UiCardHeader>
+              <UiCardContent class="space-y-2">
+                <UiSkeleton class="h-3.5 w-full rounded-md" />
+                <UiSkeleton class="h-3.5 w-2/3 rounded-md" />
+                <UiSkeleton class="h-3.5 w-1/2 rounded-md" />
+              </UiCardContent>
+              <UiCardFooter class="border-t border-border/60 pt-3">
+                <UiSkeleton class="h-8 w-full rounded-full" />
+              </UiCardFooter>
+            </UiCard>
           </div>
 
           <!-- Events Grid -->

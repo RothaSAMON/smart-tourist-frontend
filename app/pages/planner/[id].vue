@@ -543,9 +543,46 @@ onMounted(() => {
         </div>
 
         <!-- Loading Skeleton -->
-        <div v-if="isLoading" class="space-y-4">
-          <div class="h-16 animate-pulse rounded-2xl bg-muted" />
-          <div class="h-52 animate-pulse rounded-2xl bg-muted" />
+        <div v-if="isLoading" class="space-y-6">
+          <div class="flex items-center justify-between gap-3">
+            <UiSkeleton class="h-4 w-36 rounded-md" />
+            <div class="flex items-center gap-2">
+              <UiSkeleton class="h-8 w-24 rounded-full" />
+              <UiSkeleton class="h-8 w-16 rounded-full" />
+              <UiSkeleton class="h-8 w-20 rounded-full" />
+            </div>
+          </div>
+
+          <UiCard v-for="d in 2" :key="d">
+            <UiCardHeader class="flex-row items-center justify-between border-b border-border/60 pb-3">
+              <div class="flex items-center gap-2.5">
+                <UiSkeleton class="size-8 rounded-xl" />
+                <div class="space-y-1.5">
+                  <UiSkeleton class="h-4 w-20 rounded-md" />
+                  <UiSkeleton class="h-3 w-28 rounded-md" />
+                </div>
+              </div>
+              <UiSkeleton class="h-8 w-24 rounded-full" />
+            </UiCardHeader>
+            <UiCardContent class="space-y-3 pt-4">
+              <div
+                v-for="s in 2"
+                :key="s"
+                class="flex items-center gap-3 rounded-2xl border border-border/70 p-3"
+              >
+                <UiSkeleton class="size-7 shrink-0 rounded-full" />
+                <UiSkeleton class="size-14 shrink-0 rounded-xl" />
+                <div class="flex-1 space-y-2">
+                  <UiSkeleton class="h-4 w-1/2 rounded-md" />
+                  <UiSkeleton class="h-3 w-2/3 rounded-md" />
+                </div>
+                <div class="hidden items-center gap-1 sm:flex">
+                  <UiSkeleton class="size-8 rounded-full" />
+                  <UiSkeleton class="size-8 rounded-full" />
+                </div>
+              </div>
+            </UiCardContent>
+          </UiCard>
         </div>
 
         <!-- 403 Forbidden State (Another User's Itinerary) -->

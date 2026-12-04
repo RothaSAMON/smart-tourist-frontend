@@ -126,11 +126,22 @@ onMounted(() => {
           v-else-if="isLoadingProvinces && apiProvinces.length === 0"
           class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
-          <div
-            v-for="n in 12"
+          <UiCard
+            v-for="n in 8"
             :key="n"
-            class="h-36 animate-pulse rounded-2xl bg-muted"
-          />
+            class="overflow-hidden pt-0"
+          >
+            <UiSkeleton class="h-36 w-full rounded-none" />
+            <UiCardHeader class="space-y-2 pb-2">
+              <UiSkeleton class="h-5 w-2/3 rounded-lg" />
+              <UiSkeleton class="h-3.5 w-full rounded-md" />
+              <UiSkeleton class="h-3.5 w-4/5 rounded-md" />
+            </UiCardHeader>
+            <UiCardFooter class="justify-between border-t border-border/60 pt-3">
+              <UiSkeleton class="h-3.5 w-16 rounded-md" />
+              <UiSkeleton class="h-3.5 w-14 rounded-md" />
+            </UiCardFooter>
+          </UiCard>
         </div>
 
         <!-- All Provinces Grid -->

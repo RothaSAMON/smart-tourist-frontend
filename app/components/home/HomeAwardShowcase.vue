@@ -40,8 +40,32 @@ const activeItem = computed(() => {
     <!-- Loading State -->
     <div
       v-if="isLoading"
-      class="h-[440px] w-full animate-pulse rounded-3xl bg-muted"
-    />
+      class="grid min-h-[440px] grid-cols-1 items-center gap-8 rounded-3xl border border-border/70 bg-card p-6 sm:p-10 lg:grid-cols-12 lg:p-14"
+    >
+      <div class="space-y-6 lg:col-span-6">
+        <div class="space-y-3">
+          <UiSkeleton class="h-8 w-5/6 rounded-lg" />
+          <UiSkeleton class="h-8 w-2/3 rounded-lg" />
+          <UiSkeleton class="h-4 w-3/4 rounded-md" />
+        </div>
+        <div class="flex items-center gap-3 pt-4">
+          <UiSkeleton v-for="n in 4" :key="n" class="size-14 rounded-full sm:size-16" />
+        </div>
+      </div>
+      <div class="flex justify-center lg:col-span-6 lg:justify-end">
+        <div class="flex w-full max-w-md flex-col gap-4 rounded-2xl border border-border/70 bg-background p-4 sm:flex-row">
+          <UiSkeleton class="h-40 w-full shrink-0 rounded-xl sm:h-44 sm:w-36" />
+          <div class="flex flex-1 flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <UiSkeleton class="h-5 w-4/5 rounded-md" />
+              <UiSkeleton class="h-3.5 w-2/3 rounded-md" />
+              <UiSkeleton class="h-3.5 w-1/2 rounded-md" />
+            </div>
+            <UiSkeleton class="h-9 w-full rounded-full" />
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Live Top-Rated Showcase -->
     <div

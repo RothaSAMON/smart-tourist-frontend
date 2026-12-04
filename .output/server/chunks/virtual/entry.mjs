@@ -1137,47 +1137,47 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-KPt4M1Ac.mjs')
+		component: () => import('../build/_id_-PuQp31Hg.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-i5pBrT-5.mjs')
+		component: () => import('../build/_id_-3hHySvAy.mjs')
 	},
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-CIhNxKTo.mjs')
+		component: () => import('../build/_id_-DXOAI7f4.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-Cg1kdaJL.mjs')
+		component: () => import('../build/_id_-CC2Cyw8Z.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-BPasTqAb.mjs')
+		component: () => import('../build/business-BHYcGq70.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-By1H0Eti.mjs')
+		component: () => import('../build/explore-CvmHMmZn.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-BNOcgl_S.mjs')
+		component: () => import('../build/planner-DhSuKH81.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-D8ZKLDjn.mjs')
+		component: () => import('../build/profile-DbXq0PHV.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-brNGkZGE.mjs')
+		component: () => import('../build/provinces-B0QOy0oz.mjs')
 	},
 	{
 		name: "settings",
@@ -1187,7 +1187,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-DA5-KIDW.mjs')
+		component: () => import('../build/pages-TfzM0AE4.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js

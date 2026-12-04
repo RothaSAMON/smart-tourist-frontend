@@ -426,11 +426,24 @@ onUnmounted(() => {
           v-else-if="isLoading"
           class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <div
-            v-for="n in 6"
-            :key="n"
-            class="h-44 animate-pulse rounded-2xl bg-muted"
-          />
+          <UiCard v-for="n in 6" :key="n" class="justify-between">
+            <UiCardHeader class="space-y-3 pb-3">
+              <div class="flex items-center gap-1.5">
+                <UiSkeleton class="h-5 w-16 rounded-full" />
+                <UiSkeleton class="h-5 w-20 rounded-full" />
+                <UiSkeleton class="h-5 w-16 rounded-full" />
+              </div>
+              <UiSkeleton class="h-5 w-3/4 rounded-lg" />
+              <UiSkeleton class="h-3.5 w-1/2 rounded-md" />
+            </UiCardHeader>
+            <UiCardFooter class="justify-between border-t border-border/60 pt-3">
+              <UiSkeleton class="h-8 w-28 rounded-full" />
+              <div class="flex items-center gap-1">
+                <UiSkeleton class="size-8 rounded-full" />
+                <UiSkeleton class="size-8 rounded-full" />
+              </div>
+            </UiCardFooter>
+          </UiCard>
         </div>
 
         <!-- Clean 3-Column Itineraries Grid -->

@@ -112,9 +112,38 @@ async function handleConfirmLogout() {
     />
 
     <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <!-- Loading Profile Skeleton -->
+      <div v-if="isAuthenticated && isLoadingProfile && !profile" class="space-y-8">
+        <UiCard>
+          <UiCardContent class="space-y-6">
+            <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+              <div class="flex items-center gap-4">
+                <UiSkeleton class="size-16 rounded-full" />
+                <div class="space-y-2">
+                  <div class="flex items-center gap-1.5">
+                    <UiSkeleton class="h-5 w-24 rounded-full" />
+                    <UiSkeleton class="h-5 w-16 rounded-full" />
+                  </div>
+                  <UiSkeleton class="h-6 w-44 rounded-lg" />
+                  <UiSkeleton class="h-4 w-52 rounded-md" />
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <UiSkeleton class="h-9 w-28 rounded-full" />
+                <UiSkeleton class="h-9 w-24 rounded-full" />
+                <UiSkeleton class="h-9 w-24 rounded-full" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3 border-t border-border/70 pt-5 sm:grid-cols-3">
+              <UiSkeleton v-for="n in 3" :key="n" class="h-16 w-full rounded-xl" />
+            </div>
+          </UiCardContent>
+        </UiCard>
+      </div>
+
       <!-- Guest Prompt (when not signed in) -->
       <div
-        v-if="!isAuthenticated || !profile"
+        v-else-if="!isAuthenticated || !profile"
         class="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
       >
         <LogIn class="size-9 text-muted-foreground" />

@@ -88,11 +88,55 @@ const galleryImages = computed(() => {
 
     <!-- Loading State -->
     <main v-if="isLoading" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div class="h-8 w-40 animate-pulse rounded-lg bg-muted" />
-      <div class="mt-6 h-[420px] w-full animate-pulse rounded-3xl bg-muted" />
-      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div class="h-64 animate-pulse rounded-2xl bg-muted lg:col-span-8" />
-        <div class="h-64 animate-pulse rounded-2xl bg-muted lg:col-span-4" />
+      <div class="mb-6 flex items-center justify-between gap-3">
+        <UiSkeleton class="h-5 w-32 rounded-md" />
+        <UiSkeleton class="h-9 w-44 rounded-full" />
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <UiSkeleton class="h-6 w-28 rounded-full" />
+            <UiSkeleton class="h-6 w-20 rounded-full" />
+          </div>
+          <UiSkeleton class="h-9 w-72 rounded-lg" />
+          <UiSkeleton class="h-4 w-56 rounded-md" />
+        </div>
+        <UiSkeleton class="h-11 w-28 rounded-2xl" />
+      </div>
+
+      <UiSkeleton class="mt-6 h-[340px] w-full rounded-3xl sm:h-[480px]" />
+
+      <div class="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div class="space-y-6 lg:col-span-7">
+          <UiCard>
+            <UiCardHeader>
+              <UiSkeleton class="h-6 w-48 rounded-lg" />
+            </UiCardHeader>
+            <UiCardContent class="space-y-3">
+              <UiSkeleton class="h-4 w-full rounded-md" />
+              <UiSkeleton class="h-4 w-5/6 rounded-md" />
+              <UiSkeleton class="h-4 w-2/3 rounded-md" />
+              <UiSeparator class="my-4" />
+              <UiSkeleton class="h-5 w-52 rounded-md" />
+              <UiSkeleton class="h-4 w-full rounded-md" />
+              <UiSkeleton class="h-4 w-4/5 rounded-md" />
+            </UiCardContent>
+          </UiCard>
+          <UiSkeleton class="h-80 w-full rounded-2xl" />
+        </div>
+
+        <div class="space-y-6 lg:col-span-5">
+          <UiCard>
+            <UiCardHeader>
+              <UiSkeleton class="h-5 w-40 rounded-md" />
+            </UiCardHeader>
+            <UiCardContent class="space-y-4">
+              <UiSkeleton v-for="n in 3" :key="n" class="h-10 w-full rounded-lg" />
+            </UiCardContent>
+          </UiCard>
+          <UiSkeleton class="h-36 w-full rounded-2xl" />
+        </div>
       </div>
     </main>
 

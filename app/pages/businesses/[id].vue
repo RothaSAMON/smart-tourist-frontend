@@ -107,10 +107,32 @@ watch(canPreviewBusinesses, (allowed) => {
       </div>
     </main>
 
-    <main v-else-if="isLoading" class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <div class="h-8 w-40 animate-pulse rounded-lg bg-muted" />
-      <div class="mt-6 h-52 animate-pulse rounded-3xl bg-muted" />
-      <div class="mt-6 h-80 animate-pulse rounded-2xl bg-muted" />
+    <main v-else-if="isLoading" class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <UiSkeleton class="h-5 w-36 rounded-md" />
+
+      <div class="mt-6 space-y-4 rounded-3xl border border-border/70 bg-card p-6 sm:p-8">
+        <div class="flex items-center gap-2">
+          <UiSkeleton class="h-6 w-24 rounded-full" />
+          <UiSkeleton class="h-6 w-28 rounded-full" />
+          <UiSkeleton class="h-6 w-16 rounded-full" />
+        </div>
+        <UiSkeleton class="h-8 w-2/3 rounded-lg" />
+        <UiSkeleton class="h-4 w-1/2 rounded-md" />
+        <div class="flex flex-wrap gap-3 pt-2">
+          <UiSkeleton class="h-9 w-36 rounded-full" />
+          <UiSkeleton class="h-9 w-32 rounded-full" />
+        </div>
+      </div>
+
+      <UiSkeleton class="mt-6 h-[320px] w-full rounded-3xl sm:h-[420px]" />
+
+      <UiCard class="mt-6 overflow-hidden p-0">
+        <div class="flex items-center justify-between border-b border-border/70 px-5 py-3.5">
+          <UiSkeleton class="h-4 w-44 rounded-md" />
+          <UiSkeleton class="h-4 w-28 rounded-md" />
+        </div>
+        <UiSkeleton class="h-[340px] w-full rounded-none" />
+      </UiCard>
     </main>
 
     <main

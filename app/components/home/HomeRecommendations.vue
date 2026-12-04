@@ -124,8 +124,18 @@ const activeSearchLabel = computed(() => {
       <div
         v-for="n in 6"
         :key="n"
-        class="h-[340px] animate-pulse rounded-2xl bg-muted"
-      />
+        class="relative h-[300px] overflow-hidden rounded-2xl border border-border/70 bg-card p-4 sm:h-[320px] sm:p-5"
+      >
+        <UiSkeleton class="absolute inset-0 rounded-none opacity-45" />
+        <div class="relative z-10 flex h-full flex-col justify-between">
+          <UiSkeleton class="h-6 w-28 rounded-full" />
+          <div class="space-y-2">
+            <UiSkeleton class="h-5 w-3/4 rounded-lg" />
+            <UiSkeleton class="h-3.5 w-full rounded-md" />
+            <UiSkeleton class="h-3.5 w-2/3 rounded-md" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Card Grid -->
