@@ -1,0 +1,157 @@
+import type { CommunityMoment } from '@/types/community'
+
+export const COMMUNITY_MOMENTS: CommunityMoment[] = [
+  {
+    id: 'moment-1',
+    author: {
+      id: 'u-sovanda',
+      name: 'Sovanda',
+      avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=160&auto=format&fit=crop',
+      badge: 'Neak Noam Brochea Priy',
+      province: 'Siem Reap',
+    },
+    title: 'Sre Ampil Waterfall Daytrip',
+    content:
+      'Trending daytrip to waterfall and learn about pottery experience in Cambodia. Cool mountain water, picnic lunch by the stream, and friendly local artisans along the way.',
+    province: 'Kampong Speu',
+    tags: ['sreampil', 'daytrip', 'Solo Landscapes', 'Cambodia', 'Angkor Wat', 'Siem Reap'],
+    images: [
+      'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1511497584788-876760111969?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800&auto=format&fit=crop',
+    ],
+    createdAt: 'Oct 22',
+    visibility: 'public',
+    likesCount: 148,
+    isLiked: false,
+    isBookmarked: false,
+    comments: [
+      {
+        id: 'c-101',
+        authorName: 'Dara Pich',
+        authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop',
+        content: 'The water looks so refreshing! Best time to arrive is before 9 AM to beat the weekend crowd.',
+        createdAt: '2h ago',
+      },
+      {
+        id: 'c-102',
+        authorName: 'Malis Sok',
+        authorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&auto=format&fit=crop',
+        content: 'Saved this for our next Sunday road trip! How long is the drive from Phnom Penh?',
+        createdAt: '1h ago',
+      },
+    ],
+  },
+  {
+    id: 'moment-2',
+    author: {
+      id: 'u-malis',
+      name: 'Malis Sok',
+      avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&auto=format&fit=crop',
+      badge: 'Heritage Explorer',
+      province: 'Siem Reap',
+    },
+    title: 'Golden Sunrise at Angkor Wat Reflection Pond',
+    content:
+      'Woke up at 4:45 AM and took a tuk-tuk from Pub Street. Watching the sky turn lavender and gold behind the five lotus towers is still the most magical morning in Southeast Asia.',
+    province: 'Siem Reap',
+    tags: ['Angkor Wat', 'Siem Reap', 'Sunrise', 'Heritage', 'Cambodia'],
+    images: [
+      'https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1600003263720-95b45a4035d5?w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1540611025311-01df3cef54b5?w=800&auto=format&fit=crop',
+    ],
+    createdAt: 'Oct 20',
+    visibility: 'public',
+    likesCount: 234,
+    isLiked: true,
+    isBookmarked: true,
+    comments: [
+      {
+        id: 'c-201',
+        authorName: 'Vireak Chann',
+        authorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&auto=format&fit=crop',
+        content: 'Pro tip: grab a hot iced coffee and nom banh chok right outside the west gate afterwards!',
+        createdAt: '5h ago',
+      },
+    ],
+  },
+  {
+    id: 'moment-3',
+    author: {
+      id: 'u-vireak',
+      name: 'Vireak Chann',
+      avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&auto=format&fit=crop',
+      badge: 'Coastal Nomad',
+      province: 'Preah Sihanouk',
+    },
+    title: 'Turquoise Waters & Bioluminescent Night on Koh Rong Samloem',
+    content:
+      'Spent 3 slow days in Saracen Bay with zero traffic and crystal clear water. Took a wooden longtail boat to Lazy Beach for sunset and swam with glowing plankton after dark.',
+    province: 'Preah Sihanouk',
+    tags: ['Koh Rong', 'IslandLife', 'Beach', 'Sunset', 'Cambodia'],
+    images: [
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=800&auto=format&fit=crop',
+    ],
+    createdAt: 'Oct 18',
+    visibility: 'public',
+    likesCount: 189,
+    isLiked: false,
+    isBookmarked: false,
+    comments: [],
+  },
+  {
+    id: 'moment-4',
+    author: {
+      id: 'u-bopha',
+      name: 'Bopha Keo',
+      avatarUrl: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=160&auto=format&fit=crop',
+      badge: 'Local Guide',
+      province: 'Kampot',
+    },
+    title: 'Pepper Farm Cycling & Riverfront Kayaking in Kampot',
+    content:
+      'Rented bicycles in town and rode past emerald rice fields out to the organic Kampot pepper plantations. Ended the afternoon paddling along the Green Cathedral mangrove loop.',
+    province: 'Kampot',
+    tags: ['Kampot', 'EcoTourism', 'Cycling', 'LocalFood', 'daytrip'],
+    images: [
+      'https://images.unsplash.com/photo-1528127269322-539801943592?w=900&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&auto=format&fit=crop',
+    ],
+    createdAt: 'Oct 15',
+    visibility: 'public',
+    likesCount: 112,
+    isLiked: false,
+    isBookmarked: false,
+    comments: [
+      {
+        id: 'c-401',
+        authorName: 'Sovanda',
+        authorAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop',
+        content: 'Green Cathedral at golden hour is unbeatable!',
+        createdAt: '1d ago',
+      },
+    ],
+  },
+]
+
+export const TRENDING_COMMUNITY_TAGS = [
+  'Cambodia',
+  'Angkor Wat',
+  'Siem Reap',
+  'daytrip',
+  'Koh Rong',
+  'Kampot',
+  'Solo Landscapes',
+  'EcoTourism',
+]

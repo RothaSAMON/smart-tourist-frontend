@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 import { Permission } from '@/enums/permission'
 
-export type OwnedResource = 'attractions' | 'businesses' | 'itineraries'
+export type OwnedResource = 'attractions' | 'businesses' | 'itineraries' | 'posts'
 
 export interface OwnedRecord {
   user_id?: number | string | null
@@ -140,6 +140,15 @@ export function usePermissions() {
     can(Permission.DELETE_ITINERARIES),
   )
 
+  // Posts (Community) permissions
+  const canViewPosts = computed(() => canViewOrPublic(Permission.VIEW_POSTS))
+  const canPreviewPosts = computed(() =>
+    canViewOrPublic(Permission.PREVIEW_POSTS),
+  )
+  const canCreatePosts = computed(() => can(Permission.CREATE_POSTS))
+  const canEditPosts = computed(() => can(Permission.EDIT_POSTS))
+  const canDeletePosts = computed(() => can(Permission.DELETE_POSTS))
+
   return {
     permissions,
     permissionsLoaded,
@@ -170,5 +179,10 @@ export function usePermissions() {
     canCreateItineraries,
     canEditItineraries,
     canDeleteItineraries,
+    canViewPosts,
+    canPreviewPosts,
+    canCreatePosts,
+    canEditPosts,
+    canDeletePosts,
   }
 }

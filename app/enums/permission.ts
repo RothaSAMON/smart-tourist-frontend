@@ -41,12 +41,22 @@ export enum Permission {
   EDIT_ITINERARIES = 'edit itineraries',
   DELETE_ITINERARIES = 'delete itineraries',
 
+  // Log Viewer
+  VIEW_LOG_VIEWER = 'view log_viewer',
+
   // Permissions
   VIEW_PERMISSIONS = 'view permissions',
   PREVIEW_PERMISSIONS = 'preview permissions',
   CREATE_PERMISSIONS = 'create permissions',
   EDIT_PERMISSIONS = 'edit permissions',
   DELETE_PERMISSIONS = 'delete permissions',
+
+  // Posts
+  VIEW_POSTS = 'view posts',
+  PREVIEW_POSTS = 'preview posts',
+  CREATE_POSTS = 'create posts',
+  EDIT_POSTS = 'edit posts',
+  DELETE_POSTS = 'delete posts',
 
   // Provinces
   VIEW_PROVINCES = 'view provinces',

@@ -4,6 +4,7 @@
     "explore": "Explore",
     "provinces": "Provinces",
     "business": "Business",
+    "community": "Community",
     "planner": "Planner",
     "profile": "Profile",
     "settings": "Settings",
@@ -22,7 +23,8 @@
     "provincesEvents": "Provinces & Events",
     "planner": "Planner",
     "profile": "Tourist Profile",
-    "business": "Business Portal"
+    "business": "Business Portal",
+    "community": "Moments & Community"
   },
   "common": {
     "search": "Search",
@@ -224,5 +226,30 @@
     "changePasswordSubtitle": "Update your password to keep your RokMerl account secure.",
     "updatePassword": "Update Password",
     "updating": "Updating..."
+  },
+  "community": {
+    "title": "Moments",
+    "subtitle": "Stories, photos, and tips from fellow travelers across Cambodia.",
+    "composerPlaceholder": "Share your travel story...",
+    "searchPlaceholder": "Search stories, places, or travelers...",
+    "trending": "Trending",
+    "saved": "Saved",
+    "share": "Share",
+    "copied": "Copied",
+    "saveMoment": "Save moment",
+    "noCommentsYet": "No comments yet. Be the first to share a tip!",
+    "writeComment": "Write a comment...",
+    "shareStoryTitle": "Share a Travel Moment",
+    "shareStorySubtitle": "Post your photos, tips, and highlights with fellow travelers across Cambodia.",
+    "storyTitleLabel": "Title",
+    "storyTitlePlaceholder": "e.g. Sre Ampil Waterfall Daytrip",
+    "storyBodyLabel": "Your Story",
+    "storyBodyPlaceholder": "What made this trip memorable? Share routes, tips, or local recommendations...",
+    "tagsLabel": "Hashtags (comma-separated)",
+    "photosLabel": "Photos",
+    "addPhotos": "Add travel photos",
+    "publishMoment": "Post Moment",
+    "emptyTitle": "No travel moments found",
+    "emptySubtitle": "Try clearing your filters or share your own Cambodia travel story."
   }
 }

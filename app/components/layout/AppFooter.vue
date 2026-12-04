@@ -24,6 +24,11 @@ const footerLinks = computed(() => [
     to: '/business',
     permission: Permission.VIEW_BUSINESSES,
   },
+  {
+    label: t('footer.community'),
+    to: '/community',
+    permission: Permission.VIEW_POSTS,
+  },
 ])
 </script>
 

@@ -12,6 +12,7 @@ import {
   Menu,
   Pencil,
   Settings,
+  Sparkles,
   User,
 } from '@lucide/vue'
 import { Permission } from '@/enums/permission'
@@ -55,6 +56,12 @@ const navLinks = computed(() => [
     to: '/business',
     icon: Building2,
     permission: Permission.VIEW_BUSINESSES,
+  },
+  {
+    label: t('nav.community'),
+    to: '/community',
+    icon: Sparkles,
+    permission: Permission.VIEW_POSTS,
   },
 ])
 
