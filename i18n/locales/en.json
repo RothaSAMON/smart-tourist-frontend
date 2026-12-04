@@ -204,7 +204,17 @@
     "guestSubtitle": "Access your account details, roles, and personal day-by-day travel itineraries.",
     "createAccount": "Create Account",
     "logoutConfirmTitle": "Log out of RokMerl?",
-    "pendingNotice": "Your account status is currently pending. Some actions may remain restricted until an administrator approves your account."
+    "pendingNotice": "Your account status is currently pending. Some actions may remain restricted until an administrator approves your account.",
+    "myContentTitle": "My Content",
+    "myContentSubtitle": "Manage the listings, posts, and trips you have created.",
+    "myBusinesses": "My Businesses",
+    "myAttractions": "My Attractions",
+    "myPosts": "My Posts",
+    "myTrips": "My Trips",
+    "noBusinessesYet": "You haven't created any businesses yet.",
+    "noAttractionsYet": "You haven't created any attractions yet.",
+    "noPostsYet": "You haven't shared any community posts yet.",
+    "noTripsYet": "You haven't created any trips yet."
   },
   "settings": {
     "heroTitle": "Account",

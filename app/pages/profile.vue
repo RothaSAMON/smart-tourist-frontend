@@ -321,8 +321,11 @@ async function handleConfirmLogout() {
           </UiCardContent>
         </UiCard>
 
+        <!-- Permission-Gated My Content (My Businesses, My Attractions, My Posts, My Trips) -->
+        <ProfileMyContent />
+
         <!-- Quick Shortcuts -->
-        <section class="space-y-4">
+        <!-- <section class="space-y-4">
           <h2 class="text-xl font-bold tracking-tight">{{ $t('profile.quickAccess') }}</h2>
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <template v-for="item in quickLinks" :key="item.to">
@@ -383,7 +386,7 @@ async function handleConfirmLogout() {
               </div>
             </template>
           </div>
-        </section>
+        </section> -->
       </div>
     </main>
 
