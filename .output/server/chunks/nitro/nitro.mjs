@@ -9,6 +9,7 @@ import { Buffer as Buffer$1 } from 'node:buffer';
 import { promises, existsSync } from 'node:fs';
 import { resolve as resolve$1, dirname as dirname$1, join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { createRouterMatcher } from 'vue-router';
 import { fileURLToPath } from 'node:url';
 
 const suspectProtoRx = /"(?:_|\\u0{2}5[Ff]){2}(?:p|\\u0{2}70)(?:r|\\u0{2}72)(?:o|\\u0{2}6[Ff])(?:t|\\u0{2}74)(?:o|\\u0{2}6[Ff])(?:_|\\u0{2}5[Ff]){2}"\s*:/;
@@ -98,7 +99,7 @@ function encodeQueryValue(input) {
 function encodeQueryKey(text) {
   return encodeQueryValue(text).replace(EQUAL_RE, "%3D");
 }
-function decode$1(text = "") {
+function decode$2(text = "") {
   try {
     return decodeURIComponent("" + text);
   } catch {
@@ -106,13 +107,13 @@ function decode$1(text = "") {
   }
 }
 function decodePath(text) {
-  return decode$1(text.replace(ENC_SLASH_RE, "%252F"));
+  return decode$2(text.replace(ENC_SLASH_RE, "%252F"));
 }
 function decodeQueryKey(text) {
-  return decode$1(text.replace(PLUS_RE, " "));
+  return decode$2(text.replace(PLUS_RE, " "));
 }
 function decodeQueryValue(text) {
-  return decode$1(text.replace(PLUS_RE, " "));
+  return decode$2(text.replace(PLUS_RE, " "));
 }
 
 function parseQuery(parametersString = "") {
@@ -325,6 +326,9 @@ function joinRelativeURL(..._input) {
   }
   return url;
 }
+function withoutFragment(input) {
+  return stringifyParsedURL({ ...parseURL(input), hash: "" });
+}
 
 const protocolRelative = Symbol.for("ufo:protocolRelative");
 function parseURL(input = "", defaultProto) {
@@ -380,19 +384,19 @@ function stringifyParsedURL(parsed) {
   return proto + auth + host + pathname + search + hash;
 }
 
-const NullObject = /* @__PURE__ */ (() => {
+const NullObject$1 = /* @__PURE__ */ (() => {
   const C = function() {
   };
   C.prototype = /* @__PURE__ */ Object.create(null);
   return C;
 })();
-function parse(str, options) {
+function parse$1(str, options) {
   if (typeof str !== "string") {
     throw new TypeError("argument str must be a string");
   }
-  const obj = new NullObject();
+  const obj = new NullObject$1();
   const opt = {};
-  const dec = opt.decode || decode;
+  const dec = opt.decode || decode$1;
   let index = 0;
   while (index < str.length) {
     const eqIdx = str.indexOf("=", index);
@@ -422,7 +426,7 @@ function parse(str, options) {
   }
   return obj;
 }
-function decode(str) {
+function decode$1(str) {
   return str.includes("%") ? decodeURIComponent(str) : str;
 }
 function tryDecode(str, decode2) {
@@ -532,7 +536,7 @@ function isDate(val) {
   return Object.prototype.toString.call(val) === "[object Date]" || val instanceof Date;
 }
 
-function parseSetCookie(setCookieValue, options) {
+function parseSetCookie$1(setCookieValue, options) {
   const parts = (setCookieValue || "").split(";").filter((str) => typeof str === "string" && !!str.trim());
   const nameValuePairStr = parts.shift() || "";
   const parsed = _parseNameValuePair(nameValuePairStr);
@@ -920,7 +924,7 @@ class H3Error extends Error {
     return obj;
   }
 }
-function createError$1(input) {
+function createError$2(input) {
   if (typeof input === "string") {
     return new H3Error(input);
   }
@@ -978,7 +982,7 @@ function sendError(event, error, debug) {
   if (event.handled) {
     return;
   }
-  const h3Error = isError(error) ? error : createError$1(error);
+  const h3Error = isError(error) ? error : createError$2(error);
   const responseBody = {
     statusCode: h3Error.statusCode,
     statusMessage: h3Error.statusMessage,
@@ -999,6 +1003,20 @@ function sendError(event, error, debug) {
 function isError(input) {
   return input?.constructor?.__h3_error__ === true;
 }
+function getRouterParams(event, opts = {}) {
+  let params = event.context.params || {};
+  if (opts.decode) {
+    params = { ...params };
+    for (const key in params) {
+      params[key] = decode$2(params[key]);
+    }
+  }
+  return params;
+}
+function getRouterParam$1(event, name, opts = {}) {
+  const params = getRouterParams(event, opts);
+  return params[name];
+}
 function isMethod(event, expected, allowHead) {
   if (typeof expected === "string") {
     if (event.method === expected) {
@@ -1011,13 +1029,13 @@ function isMethod(event, expected, allowHead) {
 }
 function assertMethod(event, expected, allowHead) {
   if (!isMethod(event, expected)) {
-    throw createError$1({
+    throw createError$2({
       statusCode: 405,
       statusMessage: "HTTP method is not allowed."
     });
   }
 }
-function getRequestHeaders(event) {
+function getRequestHeaders$1(event) {
   const _headers = {};
   for (const key in event.node.req.headers) {
     const val = event.node.req.headers[key];
@@ -1025,8 +1043,8 @@ function getRequestHeaders(event) {
   }
   return _headers;
 }
-function getRequestHeader(event, name) {
-  const headers = getRequestHeaders(event);
+function getRequestHeader$1(event, name) {
+  const headers = getRequestHeaders$1(event);
   const value = headers[name.toLowerCase()];
   return value;
 }
@@ -1046,7 +1064,7 @@ function getRequestProtocol(event, opts = {}) {
   }
   return event.node.req.connection?.encrypted ? "https" : "http";
 }
-function getRequestURL(event, opts = {}) {
+function getRequestURL$1(event, opts = {}) {
   const host = getRequestHost(event, opts);
   const protocol = getRequestProtocol(event, opts);
   const path = (event.node.req.originalUrl || event.path).replace(
@@ -1220,12 +1238,12 @@ function getDistinctCookieKey(name, opts) {
 }
 
 function parseCookies(event) {
-  return parse(event.node.req.headers.cookie || "");
+  return parse$1(event.node.req.headers.cookie || "");
 }
 function getCookie(event, name) {
   return parseCookies(event)[name];
 }
-function setCookie(event, name, value, serializeOptions = {}) {
+function setCookie$1(event, name, value, serializeOptions = {}) {
   if (!serializeOptions.path) {
     serializeOptions = { path: "/", ...serializeOptions };
   }
@@ -1240,7 +1258,7 @@ function setCookie(event, name, value, serializeOptions = {}) {
   const newCookieKey = getDistinctCookieKey(name, serializeOptions);
   event.node.res.removeHeader("set-cookie");
   for (const cookie of currentCookies) {
-    const parsed = parseSetCookie(cookie);
+    const parsed = parseSetCookie$1(cookie);
     const key = getDistinctCookieKey(parsed.name, parsed);
     if (key === newCookieKey) {
       continue;
@@ -1250,7 +1268,7 @@ function setCookie(event, name, value, serializeOptions = {}) {
   event.node.res.appendHeader("set-cookie", newCookie);
 }
 function deleteCookie(event, name, serializeOptions) {
-  setCookie(event, name, "", {
+  setCookie$1(event, name, "", {
     ...serializeOptions,
     maxAge: 0
   });
@@ -1380,7 +1398,7 @@ function setResponseHeaders(event, headers) {
   }
 }
 const setHeaders = setResponseHeaders;
-function setResponseHeader(event, name, value) {
+function setResponseHeader$1(event, name, value) {
   event.node.res.setHeader(name, value);
 }
 function appendResponseHeader(event, name, value) {
@@ -1578,7 +1596,7 @@ async function sendProxy(event, target, opts = {}) {
       ...opts.fetchOptions
     });
   } catch (error) {
-    throw createError$1({
+    throw createError$2({
       status: 502,
       statusMessage: "Bad Gateway",
       cause: error
@@ -1647,7 +1665,7 @@ async function sendProxy(event, target, opts = {}) {
 }
 function getProxyRequestHeaders(event, opts) {
   const headers = /* @__PURE__ */ Object.create(null);
-  const reqHeaders = getRequestHeaders(event);
+  const reqHeaders = getRequestHeaders$1(event);
   for (const name in reqHeaders) {
     if (!ignoredHeaders.has(name) || name === "host" && opts?.host) {
       headers[name] = reqHeaders[name];
@@ -1796,7 +1814,7 @@ function _normalizeNodeHeaders(nodeHeaders) {
   return headers;
 }
 
-function defineEventHandler(handler) {
+function defineEventHandler$1(handler) {
   if (typeof handler === "function") {
     handler.__is_handler__ = true;
     return handler;
@@ -1834,7 +1852,7 @@ async function _callHandler(event, handler, hooks) {
   }
   return response.body;
 }
-const eventHandler = defineEventHandler;
+const eventHandler = defineEventHandler$1;
 function isEventHandler(input) {
   return hasProp(input, "__is_handler__");
 }
@@ -1963,7 +1981,7 @@ function createAppEventHandler(stack, options) {
       }
     }
     if (!event.handled) {
-      throw createError$1({
+      throw createError$2({
         statusCode: 404,
         statusMessage: `Cannot find any path matching ${event.path || "/"}.`
       });
@@ -2040,7 +2058,7 @@ function handleHandlerResponse(event, val, jsonSpace) {
       });
     }
     if (val instanceof Error) {
-      throw createError$1(val);
+      throw createError$2(val);
     }
     if (typeof val.end === "function") {
       return true;
@@ -2056,7 +2074,7 @@ function handleHandlerResponse(event, val, jsonSpace) {
   if (valType === "bigint") {
     return send(event, val.toString(), MIMES.json);
   }
-  throw createError$1({
+  throw createError$2({
     statusCode: 500,
     statusMessage: `[h3] Cannot send ${valType} as response.`
   });
@@ -2132,7 +2150,7 @@ function createRouter(opts = {}) {
     const matched = _router.lookup(path);
     if (!matched || !matched.handlers) {
       return {
-        error: createError$1({
+        error: createError$2({
           statusCode: 404,
           name: "Not Found",
           statusMessage: `Cannot find any route matching ${path || "/"}.`
@@ -2160,7 +2178,7 @@ function createRouter(opts = {}) {
     }
     if (!handler) {
       return {
-        error: createError$1({
+        error: createError$2({
           statusCode: 405,
           name: "Method Not Allowed",
           statusMessage: `Method ${method} is not allowed on this route.`
@@ -2219,7 +2237,7 @@ function toNodeListener(app) {
     try {
       await app.handler(event);
     } catch (_error) {
-      const error = createError$1(_error);
+      const error = createError$2(_error);
       if (!isError(_error)) {
         error.unhandled = true;
       }
@@ -3448,7 +3466,14 @@ async function dispose(driver) {
 }
 
 const _assets = {
-
+  ["i18n:63e85f0c.json"]: {
+    import: () => import('../raw/63e85f0c.mjs').then(r => r.default || r),
+    meta: {"type":"application/json","etag":"\"2034-oNZ1mj/F6NhSXv/gema6alwS2ZA\"","mtime":"2026-12-04T02:11:56.139Z"}
+  },
+  ["i18n:82f89309.json"]: {
+    import: () => import('../raw/82f89309.mjs').then(r => r.default || r),
+    meta: {"type":"application/json","etag":"\"42c6-gVZWxiGGmdK5ehLLSMa0uPImz5s\"","mtime":"2026-12-04T02:11:56.139Z"}
+  }
 };
 
 const normalizeKey = function normalizeKey(key) {
@@ -3479,21 +3504,21 @@ const assets$1 = {
 function defineDriver(factory) {
   return factory;
 }
-function createError(driver, message, opts) {
+function createError$1(driver, message, opts) {
   const err = new Error(`[unstorage] [${driver}] ${message}`, opts);
   if (Error.captureStackTrace) {
-    Error.captureStackTrace(err, createError);
+    Error.captureStackTrace(err, createError$1);
   }
   return err;
 }
 function createRequiredError(driver, name) {
   if (Array.isArray(name)) {
-    return createError(
+    return createError$1(
       driver,
       `Missing some of the required options ${name.map((n) => "`" + n + "`").join(", ")}`
     );
   }
-  return createError(driver, `Missing required option \`${name}\`.`);
+  return createError$1(driver, `Missing required option \`${name}\`.`);
 }
 
 function ignoreNotfound(err) {
@@ -3572,7 +3597,7 @@ const unstorage_47drivers_47fs_45lite = defineDriver((opts = {}) => {
   opts.base = resolve$1(opts.base);
   const r = (key) => {
     if (PATH_TRAVERSE_RE.test(key)) {
-      throw createError(
+      throw createError$1(
         DRIVER_NAME,
         `Invalid key: ${JSON.stringify(key)}. It should not contain .. segments`
       );
@@ -3629,14 +3654,14 @@ const unstorage_47drivers_47fs_45lite = defineDriver((opts = {}) => {
   };
 });
 
-const storage = createStorage({});
+const storage$1 = createStorage({});
 
-storage.mount('/assets', assets$1);
+storage$1.mount('/assets', assets$1);
 
-storage.mount('data', unstorage_47drivers_47fs_45lite({"driver":"fsLite","base":"./.data/kv"}));
+storage$1.mount('data', unstorage_47drivers_47fs_45lite({"driver":"fsLite","base":"./.data/kv"}));
 
-function useStorage(base = "") {
-  return base ? prefixStorage(storage, base) : storage;
+function useStorage$1(base = "") {
+  return base ? prefixStorage(storage$1, base) : storage$1;
 }
 
 function serialize$1(input) {
@@ -4000,7 +4025,7 @@ function defineCachedFunction(fn, opts = {}) {
   const validate = opts.validate || ((entry) => entry.value !== void 0);
   async function get(key, resolver, shouldInvalidateCache, event) {
     const cacheKey = [opts.base, group, name, key + ".json"].filter(Boolean).join(":").replace(/:\/$/, ":index");
-    let entry = await useStorage().getItem(cacheKey).catch((error) => {
+    let entry = await useStorage$1().getItem(cacheKey).catch((error) => {
       console.error(`[cache] Cache read error.`, error);
       useNitroApp().captureError(error, { event, tags: ["cache"] });
     }) || {};
@@ -4043,7 +4068,7 @@ function defineCachedFunction(fn, opts = {}) {
           if (opts.maxAge && !opts.swr) {
             setOpts = { ttl: opts.maxAge };
           }
-          const promise = useStorage().setItem(cacheKey, entry, setOpts).catch((error) => {
+          const promise = useStorage$1().setItem(cacheKey, entry, setOpts).catch((error) => {
             console.error(`[cache] Cache write error.`, error);
             useNitroApp().captureError(error, { event, tags: ["cache"] });
           });
@@ -4051,7 +4076,7 @@ function defineCachedFunction(fn, opts = {}) {
             event.waitUntil(promise);
           }
         } else if (opts._removeStaleOnInvalid?.(entry)) {
-          const promise = useStorage().removeItem(cacheKey).catch((error) => {
+          const promise = useStorage$1().removeItem(cacheKey).catch((error) => {
             console.error(`[cache] Cache remove error.`, error);
             useNitroApp().captureError(error, { event, tags: ["cache"] });
           });
@@ -4279,7 +4304,7 @@ function defineCachedEventHandler(handler, opts = defaultCacheOptions()) {
     (event) => _resolveResponse(event),
     _opts
   );
-  return defineEventHandler(async (event) => {
+  return defineEventHandler$1(async (event) => {
     if (event.method !== "GET" && event.method !== "HEAD" || event.node.req.headers.range !== void 0) {
       return handler(event);
     }
@@ -4569,7 +4594,7 @@ function _expandFromEnv(value) {
 const _inlineRuntimeConfig = {
   "app": {
     "baseURL": "/",
-    "buildId": "67bc92e3-c352-469e-bf04-a01d846f18f5",
+    "buildId": "4bb70899-e273-4d13-9e31-4f964eda4c69",
     "buildAssetsDir": "/_nuxt/",
     "cdnURL": ""
   },
@@ -4598,7 +4623,65 @@ const _inlineRuntimeConfig = {
   },
   "appSecret": "",
   "public": {
-    "apiBase": "http://localhost/api"
+    "apiBase": "http://localhost/api",
+    "i18n": {
+      "baseUrl": "",
+      "defaultLocale": "en",
+      "rootRedirect": "",
+      "redirectStatusCode": 302,
+      "skipSettingLocaleOnNavigate": false,
+      "locales": [
+        {
+          "code": "en",
+          "language": "en-US",
+          "name": "English",
+          "domains": [],
+          "defaultForDomains": []
+        },
+        {
+          "code": "km",
+          "language": "km-KH",
+          "name": "ភាសាខ្មែរ",
+          "domains": [],
+          "defaultForDomains": []
+        }
+      ],
+      "detectBrowserLanguage": {
+        "alwaysRedirect": false,
+        "cookieCrossOrigin": false,
+        "cookieDomain": "",
+        "cookieKey": "i18n_locale",
+        "cookieSecure": false,
+        "fallbackLocale": "en",
+        "redirectOn": "root",
+        "useCookie": true
+      },
+      "experimental": {
+        "localeDetector": "",
+        "typedPages": true,
+        "typedOptionsAndMessages": false,
+        "alternateLinkCanonicalQueries": true,
+        "devCache": false,
+        "cacheLifetime": "",
+        "stripMessagesPayload": false,
+        "preload": false,
+        "strictSeo": false,
+        "nitroContextDetection": true,
+        "httpCacheDuration": 10,
+        "compactRoutes": false,
+        "preserveScrollOnLocaleSwitch": false,
+        "prerenderMessages": false,
+        "optimizeMessageBundling": true
+      },
+      "domainLocales": {
+        "en": {
+          "domain": ""
+        },
+        "km": {
+          "domain": ""
+        }
+      }
+    }
   }
 };
 const envOptions = {
@@ -4609,7 +4692,7 @@ const envOptions = {
 const _sharedRuntimeConfig = _deepFreeze(
   applyEnv(klona(_inlineRuntimeConfig), envOptions)
 );
-function useRuntimeConfig(event) {
+function useRuntimeConfig$1(event) {
   if (!event) {
     return _sharedRuntimeConfig;
   }
@@ -4637,7 +4720,7 @@ new Proxy(/* @__PURE__ */ Object.create(null), {
     console.warn(
       "Please use `useRuntimeConfig()` instead of accessing config directly."
     );
-    const runtimeConfig = useRuntimeConfig();
+    const runtimeConfig = useRuntimeConfig$1();
     if (prop in runtimeConfig) {
       return runtimeConfig[prop];
     }
@@ -4848,7 +4931,7 @@ function resolveRedirectTarget(path, to, stripBase) {
   return target;
 }
 
-const config = useRuntimeConfig();
+const config = useRuntimeConfig$1();
 const _routeRulesMatcher = toRouteMatcher(
   createRouter$1({ routes: config.nitro.routeRules })
 );
@@ -4865,7 +4948,7 @@ function createRouteRulesHandler(ctx) {
         routeRules.redirect._redirectStripBase
       );
       if (target === void 0) {
-        throw createError$1({ statusCode: 400 });
+        throw createError$2({ statusCode: 400 });
       }
       return sendRedirect(event, target, routeRules.redirect.statusCode);
     }
@@ -4893,7 +4976,7 @@ function resolveRuleTarget(event, to, stripBase) {
   let targetPath = event.path;
   if (stripBase) {
     if (!isPathInScope(event.path.split("?")[0], stripBase)) {
-      throw createError$1({ statusCode: 400 });
+      throw createError$2({ statusCode: 400 });
     }
     targetPath = withoutBase(targetPath, stripBase);
   } else if (targetPath.startsWith("//")) {
@@ -4901,7 +4984,7 @@ function resolveRuleTarget(event, to, stripBase) {
   }
   const target = joinURL(targetBase, targetPath);
   if (!isTargetInScope(target, targetBase)) {
-    throw createError$1({ statusCode: 400 });
+    throw createError$2({ statusCode: 400 });
   }
   return target;
 }
@@ -4909,7 +4992,7 @@ function getRouteRules$1(event) {
   event.context._nitro = event.context._nitro || {};
   if (!event.context._nitro.routeRules) {
     event.context._nitro.routeRules = getRouteRulesForPath(
-      withoutBase(event.path.split("?")[0], useRuntimeConfig().app.baseURL)
+      withoutBase(event.path.split("?")[0], useRuntimeConfig$1().app.baseURL)
     );
   }
   return event.context._nitro.routeRules;
@@ -5067,7 +5150,7 @@ function toWebRequest$1(event) {
 	const existing = event.web?.request;
 	if (existing) return existing;
 	const method = event.method;
-	const url = getRequestURL(event, { xForwardedProto: false });
+	const url = getRequestURL$1(event, { xForwardedProto: false });
 	if (!PAYLOAD_METHODS.has(method)) return new Request(url, {
 		method,
 		headers: event.headers,
@@ -5181,7 +5264,7 @@ function getFetchedRequestContext(event) {
 */
 function toRequestEvent(event) {
 	const queryIndex = event.path.indexOf("?");
-	if (DOT_SEGMENT_RE.test(queryIndex === -1 ? event.path : event.path.slice(0, queryIndex))) throw createError$1({
+	if (DOT_SEGMENT_RE.test(queryIndex === -1 ? event.path : event.path.slice(0, queryIndex))) throw createError$2({
 		statusCode: 404,
 		statusMessage: "Page Not Found"
 	});
@@ -5256,7 +5339,7 @@ function isJsonRequest(event) {
 	return hasReqHeader(event, "accept", "application/json") || hasReqHeader(event, "user-agent", "curl/") || hasReqHeader(event, "user-agent", "httpie/") || hasReqHeader(event, "sec-fetch-mode", "cors") || event.path.startsWith("/api/") || event.path.endsWith(".json");
 }
 function hasReqHeader(event, name, includes) {
-	const value = getRequestHeader(event, name);
+	const value = getRequestHeader$1(event, name);
 	return !!(value && typeof value === "string" && value.toLowerCase().includes(includes));
 }
 
@@ -5332,7 +5415,7 @@ var error_default = async function errorhandler(error, event, { defaultHandler }
 	}
 	const errorObject = defaultRes.body;
 	const url = new URL(errorObject.url);
-	errorObject.url = withoutBase(url.pathname, useRuntimeConfig(event).app.baseURL) + url.search + url.hash;
+	errorObject.url = withoutBase(url.pathname, useRuntimeConfig$1(event).app.baseURL) + url.search + url.hash;
 	errorObject.message = error.unhandled ? errorObject.message || "Server Error" : error.message || errorObject.message || "Server Error";
 	if (!error.unhandled) errorObject.data ||= error.data;
 	errorObject.statusText ||= error.statusText || error.statusMessage;
@@ -5344,7 +5427,7 @@ var error_default = async function errorhandler(error, event, { defaultHandler }
 		...event.context.nuxt,
 		"~rendering-error": true
 	};
-	const res = isRenderingError ? null : await useNitroApp().localFetch(withQuery(joinURL(useRuntimeConfig(event).app.baseURL, "/__nuxt_error"), {
+	const res = isRenderingError ? null : await useNitroApp().localFetch(withQuery(joinURL(useRuntimeConfig$1(event).app.baseURL, "/__nuxt_error"), {
 		...errorObject,
 		...errorCause !== void 0
 	}), {
@@ -5354,7 +5437,7 @@ var error_default = async function errorhandler(error, event, { defaultHandler }
 	}).catch(() => null);
 	if (event.handled) return;
 	if (!res) {
-		setResponseHeader(event, "Content-Type", "text/html;charset=UTF-8");
+		setResponseHeader$1(event, "Content-Type", "text/html;charset=UTF-8");
 		const { template } = await import('../_/error-template.mjs');
 		return send(event, template(errorObject));
 	}
@@ -5365,7 +5448,7 @@ var error_default = async function errorhandler(error, event, { defaultHandler }
 			appendResponseHeader(event, header, value);
 			continue;
 		}
-		setResponseHeader(event, header, value);
+		setResponseHeader$1(event, header, value);
 	}
 	setResponseStatus(event, res.status && res.status !== 200 ? res.status : defaultRes.status, res.statusText || defaultRes.statusText);
 	return send(event, html);
@@ -5383,12 +5466,12 @@ function appendVary(event, value) {
 	const existing = parseVary(getResponseHeader(event, "vary"));
 	if (existing.includes("*")) return;
 	if (incoming.includes("*")) {
-		setResponseHeader(event, "vary", "*");
+		setResponseHeader$1(event, "vary", "*");
 		return;
 	}
 	const merged = existing.slice();
 	for (const token of incoming) if (!merged.includes(token)) merged.push(token);
-	setResponseHeader(event, "vary", merged.join(", "));
+	setResponseHeader$1(event, "vary", merged.join(", "));
 }
 function parseVary(value) {
 	return (Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : []).map((token) => token.trim().toLowerCase()).filter(Boolean);
@@ -5410,7 +5493,7 @@ function defaultHandler(error, event, opts) {
   const isSensitive = error.unhandled || error.fatal;
   const statusCode = error.statusCode || 500;
   const statusMessage = error.statusMessage || "Server Error";
-  const url = getRequestURL(event, { xForwardedHost: true, xForwardedProto: true });
+  const url = getRequestURL$1(event, { xForwardedHost: true, xForwardedProto: true });
   if (statusCode === 404) {
     const baseURL = "/";
     if (/^\/[^/]/.test(baseURL) && !url.pathname.startsWith(baseURL)) {
@@ -5534,7 +5617,7 @@ let matcher;
 function getMatcher() {
 	if (!matcher) {
 		const routes = {};
-		for (const [route, rules] of Object.entries(useRuntimeConfig().nitro?.routeRules || {})) routes[normalizeRouteRulePath(route)] = rules;
+		for (const [route, rules] of Object.entries(useRuntimeConfig$1().nitro?.routeRules || {})) routes[normalizeRouteRulePath(route)] = rules;
 		matcher = toRouteMatcher(createRouter$1({ routes }));
 	}
 	return matcher;
@@ -5570,7 +5653,7 @@ function withRequestStripBases(rules, path, baseURL) {
 */
 function resolveRequestRouteRules(event) {
 	const path = event.path.split("?")[0];
-	const baseURL = useRuntimeConfig().app.baseURL;
+	const baseURL = useRuntimeConfig$1().app.baseURL;
 	return withRequestStripBases(matchRouteRules(withoutBase(path, baseURL)), path, baseURL);
 }
 /** The route rules for a request, reusing those already resolved for it. */
@@ -5587,500 +5670,1460 @@ var route_rules_default = (nitroApp) => {
 	});
 };
 
+/*!
+  * shared v11.4.25
+  * (c) 2026 kazuya kawaguchi
+  * Released under the MIT License.
+  */
+/**
+ * Original Utilities
+ * written by kazuya kawaguchi
+ */
+const _create = Object.create;
+const create = (obj = null) => _create(obj);
+/**
+ * Useful Utilities By Evan you
+ * Modified by kazuya kawaguchi
+ * MIT License
+ * https://github.com/vuejs/vue-next/blob/master/packages/shared/src/index.ts
+ * https://github.com/vuejs/vue-next/blob/master/packages/shared/src/codeframe.ts
+ */
+const isArray = Array.isArray;
+const isFunction = (val) => typeof val === 'function';
+const isString = (val) => typeof val === 'string';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const isObject = (val) => val !== null && typeof val === 'object';
+const objectToString = Object.prototype.toString;
+const toTypeString = (value) => objectToString.call(value);
+
+const isNotObjectOrIsArray = (val) => !isObject(val) || isArray(val);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function deepCopy(src, des) {
+    // src and des should both be objects, and none of them can be a array.
+    // des can't be `Object.prototype` either: copying into it would pollute
+    // every object
+    if (isNotObjectOrIsArray(src) ||
+        isNotObjectOrIsArray(des) ||
+        des === Object.prototype) {
+        throw new Error('Invalid value');
+    }
+    const stack = [{ src, des }];
+    while (stack.length) {
+        const { src, des } = stack.pop();
+        // using `Object.keys` which skips prototype properties
+        Object.keys(src).forEach(key => {
+            if (key === '__proto__') {
+                return;
+            }
+            const value = src[key];
+            if (isArray(value)) {
+                // replace arrays instead of merging them, without retaining source references
+                const copied = [];
+                copied.length = value.length;
+                des[key] = copied;
+                stack.push({ src: value, des: copied });
+            }
+            else if (isObject(value)) {
+                if (!isObject(des[key]) || isArray(des[key])) {
+                    des[key] = create();
+                }
+                stack.push({ src: value, des: des[key] });
+            }
+            else {
+                des[key] = value;
+            }
+        });
+    }
+}
+
+function parseAcceptLanguage(value) {
+  return value.split(",").map((tag) => tag.split(";")[0]).filter(
+    (tag) => !(tag === "*" || tag === "")
+  );
+}
+function createPathIndexLanguageParser(index = 0) {
+  return (path) => {
+    const rawPath = typeof path === "string" ? path : path.pathname;
+    const normalizedPath = rawPath.split("?")[0];
+    const parts = normalizedPath.split("/");
+    if (parts[0] === "") {
+      parts.shift();
+    }
+    return parts.length > index ? parts[index] || "" : "";
+  };
+}
+
+function definePlugin(setup) {
+  return defineNitroPlugin((nitro) => setup({
+    onRequest: (fn) => nitro.hooks.hook("request", fn),
+    onAfterResponse: (fn) => nitro.hooks.hook("afterResponse", fn),
+    onBeforeRender: (fn) => nitro.hooks.hook("render:before", async (context) => {
+      const redirect = await fn(context.event);
+      if (redirect) {
+        context.response = createRedirectResponse(context.event, redirect.location, redirect.status);
+      }
+    }),
+    onRenderHTML: (fn) => nitro.hooks.hook("render:html", (html, { event }) => fn(html, event))
+  }));
+}
+function createRedirectResponse(event, dest, code) {
+  event.node.res.setHeader("location", dest);
+  event.node.res.statusCode = sanitizeStatusCode(code, event.node.res.statusCode);
+  return {
+    headers: event.node.res.getHeaders(),
+    statusCode: event.node.res.statusCode,
+    body: `<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0; url=${dest.replace(/"/g, "%22")}"></head></html>`
+  };
+}
+const useRuntimeConfig = (event) => useRuntimeConfig$1(event);
+const useStorage = (base) => useStorage$1(base);
+const I18N_HANDLER_CACHE_PREFIX = "nitro:handlers:i18n";
+const defineEventHandler = (handler) => defineEventHandler$1(handler);
+const defineCachedHandler = (handler, options) => defineCachedEventHandler(handler, options);
+const getRouterParam = (event, name) => getRouterParam$1(event, name);
+const createError = (input) => createError$2(input);
+const getRequestURL = (event) => getRequestURL$1(event, { xForwardedHost: true });
+const getRenderPath = (event) => event.path;
+const setCookie = (event, name, value, options) => setCookie$1(event, name, value, options);
+const setResponseHeader = (event, name, value) => setResponseHeader$1(event, name, value);
+
+const __nuxtMock = { runWithContext: async (fn) => await fn() };
+const merger = createDefu((obj, key, value) => {
+  if (key === "messages" || key === "datetimeFormats" || key === "numberFormats") {
+    obj[key] ??= create(null);
+    deepCopy(value, obj[key]);
+    return true;
+  }
+});
+async function loadVueI18nOptions(vueI18nConfigs) {
+  const nuxtApp = __nuxtMock;
+  let vueI18nOptions = { messages: create(null) };
+  for (const configFile of vueI18nConfigs) {
+    const resolver = await configFile().then((x) => isModule(x) ? x.default : x);
+    const resolved = isFunction(resolver) ? await nuxtApp.runWithContext(() => resolver()) : resolver;
+    vueI18nOptions = merger(create(null), resolved, vueI18nOptions);
+  }
+  vueI18nOptions.fallbackLocale ??= false;
+  return vueI18nOptions;
+}
+const isModule = (val) => toTypeString(val) === "[object Module]";
+async function getLocaleMessages(locale, loader) {
+  const nuxtApp = __nuxtMock;
+  try {
+    const getter = await nuxtApp.runWithContext(loader.load).then((x) => isModule(x) ? x.default : x);
+    return isFunction(getter) ? await nuxtApp.runWithContext(() => getter(locale)) : getter;
+  } catch (e) {
+    throw new Error(`Failed loading locale (${locale}): ` + e.message, { cause: e });
+  }
+}
+async function getLocaleMessagesMerged(locale, loaders = []) {
+  const nuxtApp = __nuxtMock;
+  const messages = await Promise.all(
+    loaders.map((loader) => nuxtApp.runWithContext(() => getLocaleMessages(locale, loader)))
+  );
+  const merged = {};
+  for (const message of messages) {
+    deepCopy(message, merged);
+  }
+  return merged;
+}
+
+function createAssetReader(dev) {
+  const parsed = /* @__PURE__ */ new Map();
+  return async (key) => {
+    const storage = useStorage("assets/i18n");
+    if (!parsed.has(key)) {
+      const promise = storage.getItemRaw(key).then((raw) => {
+        if (raw == null) {
+          throw new Error(`Missing messages asset '${key}' - the server build may be stale, try rebuilding.`);
+        }
+        return JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw));
+      });
+      parsed.set(key, promise);
+      promise.catch(() => parsed.delete(key));
+    }
+    return parsed.get(key);
+  };
+}
+const readI18nAsset = createAssetReader();
+
+const config_i18n_46config_46ts_65ec6e1a = () => ({ fallbackLocale: "en" });
+
+// @ts-nocheck
+const localeCodes =  [
+  "en",
+  "km"
+];
+const localeLoaders = {
+  en: [
+    {
+      key: "locale_en_46json_63e85f0c",
+      load: () => readI18nAsset("63e85f0c.json"),
+      cache: true
+    }
+  ],
+  km: [
+    {
+      key: "locale_km_46json_82f89309",
+      load: () => readI18nAsset("82f89309.json"),
+      cache: true
+    }
+  ]
+};
+const vueI18nConfigs = [
+  () => Promise.resolve(config_i18n_46config_46ts_65ec6e1a)
+];
+const normalizedLocales = [
+  {
+    code: "en",
+    language: "en-US",
+    name: "English",
+    domains: [],
+    defaultForDomains: []
+  },
+  {
+    code: "km",
+    language: "km-KH",
+    name: "ភាសាខ្មែរ",
+    domains: [],
+    defaultForDomains: []
+  }
+];
+
+const setupVueI18nOptions = async (defaultLocale) => {
+  const options = await loadVueI18nOptions(vueI18nConfigs);
+  options.locale = defaultLocale || options.locale || "en-US";
+  options.defaultLocale = defaultLocale;
+  options.fallbackLocale ??= false;
+  options.messages ??= {};
+  for (const locale of localeCodes) {
+    options.messages[locale] ??= {};
+  }
+  return options;
+};
+
+const normalizeDomain = (domain = "") => domain.replace(/^https?:\/\//i, "").toLowerCase();
+function isLocaleOnHost(locale, host) {
+  return !!locale?.domains.some((x) => normalizeDomain(x) === host);
+}
+function resolveLocaleReach(locales, host, locale) {
+  const target = locales.find((l) => l.code === locale);
+  if (!target?.domains.length || isLocaleOnHost(target, host)) {
+    return "here";
+  }
+  return locales.some((l) => isLocaleOnHost(l, host)) ? "other-domain" : "off-host";
+}
+function isLocaleServedOnHost(locales, host, locale) {
+  return resolveLocaleReach(locales, host, locale) !== "other-domain";
+}
+function matchDomainLocale(locales, host, pathLocale) {
+  const matches = locales.filter((locale) => isLocaleOnHost(locale, host));
+  return (
+    // match by current path locale
+    (matches.find((l) => l.code === pathLocale) || matches.find((l) => l.defaultForDomains.some((domain) => normalizeDomain(domain) === host)) || matches[0])?.code
+  );
+}
+function cookieSpansDomains(locales, cookieDomain) {
+  const scope = cookieDomain.replace(/^\./, "").replace(/:\d+$/, "").toLowerCase();
+  return locales.every(
+    (l) => l.domains.concat(l.domain || []).every((domain) => {
+      const host = normalizeDomain(domain).replace(/:\d+$/, "");
+      return host === scope || host.endsWith("." + scope);
+    })
+  );
+}
+function withRuntimeDomain(locale, domainLocales) {
+  if (typeof locale === "string") {
+    return locale;
+  }
+  const properties = locale;
+  const domain = domainLocales[properties.code]?.domain;
+  if (!domain || domain === properties.domain) {
+    return locale;
+  }
+  return {
+    ...properties,
+    domain,
+    domains: [domain],
+    // a `domainDefault` configured without a domain is the default of the one it is given here (#4190)
+    defaultForDomains: properties.defaultForDomains.length || properties.domainDefault ? [domain] : []
+  };
+}
+const getDomainLocales = (domainLocales) => normalizedLocales.map((locale) => withRuntimeDomain(locale, domainLocales));
+
+function createLocaleConfigs(fallbackLocale) {
+  const localeConfigs = {};
+  for (const locale of localeCodes) {
+    const fallbacks = getFallbackLocaleCodes(fallbackLocale, [locale]);
+    const cacheable = isLocaleWithFallbacksCacheable(locale, fallbacks);
+    localeConfigs[locale] = { fallbacks, cacheable };
+  }
+  return localeConfigs;
+}
+function getFallbackLocaleCodes(fallback, locales) {
+  if (fallback === false) {
+    return [];
+  }
+  if (isArray(fallback)) {
+    return fallback;
+  }
+  let fallbackLocales = [];
+  if (isString(fallback)) {
+    if (locales.every((locale) => locale !== fallback)) {
+      fallbackLocales.push(fallback);
+    }
+    return fallbackLocales;
+  }
+  const targets = [...locales, "default"];
+  for (const locale of targets) {
+    if (locale in fallback == false) {
+      continue;
+    }
+    fallbackLocales = [...fallbackLocales, ...fallback[locale].filter(Boolean)];
+  }
+  return fallbackLocales;
+}
+function isLocaleCacheable(locale) {
+  return localeLoaders[locale] != null && localeLoaders[locale].every((loader) => loader.cache !== false);
+}
+function isLocaleWithFallbacksCacheable(locale, fallbackLocales) {
+  return isLocaleCacheable(locale) && fallbackLocales.every((fallbackLocale) => isLocaleCacheable(fallbackLocale));
+}
+function getDefaultLocaleForDomain(host, locales) {
+  return locales.find((l) => l.defaultForDomains.some((domain) => normalizeDomain(domain) === host))?.code;
+}
+function resolveDefaultLocale(host, defaultLocale, locales) {
+  const resolved = getDefaultLocaleForDomain(host, locales) || defaultLocale;
+  if (resolved) {
+    return resolved;
+  }
+  return (locales.some((l) => l.domains.length) ? locales[0]?.code : "") || "";
+}
+const isSupportedLocale = (locale) => localeCodes.includes(locale || "");
+
+const storage = useStorage("i18n");
+function deepFreeze(value) {
+  if (value == null || typeof value !== "object" || Object.isFrozen(value)) {
+    return value;
+  }
+  for (const key of Object.keys(value)) {
+    deepFreeze(value[key]);
+  }
+  return Object.freeze(value);
+}
+function cachedFunctionI18n(fn, opts) {
+  opts = { maxAge: 1, ...opts };
+  const pending = {};
+  async function get(key, resolver) {
+    const isPending = pending[key];
+    if (!isPending) {
+      pending[key] = Promise.resolve(resolver());
+    }
+    try {
+      return await pending[key];
+    } finally {
+      delete pending[key];
+    }
+  }
+  return async (...args) => {
+    const key = [opts.name, opts.getKey(...args)].join(":").replace(/:\/$/, ":index");
+    const maxAge = opts.maxAge ?? 1;
+    const isCacheable = !opts.shouldBypassCache(...args) && maxAge >= 0;
+    const cache = isCacheable && await storage.getItemRaw(key);
+    if (!cache || cache.ttl < Date.now()) {
+      pending[key] = Promise.resolve(fn(...args));
+      const value = await get(key, () => fn(...args));
+      if (isCacheable) {
+        deepFreeze(value);
+        await storage.setItemRaw(key, { ttl: Date.now() + maxAge * 1e3, value, mtime: Date.now() });
+      }
+      return value;
+    }
+    return cache.value;
+  };
+}
+
+const _getMessages = async (locale) => {
+  return { [locale]: await getLocaleMessagesMerged(locale, localeLoaders[locale]) };
+};
+const _getMessagesCached = cachedFunctionI18n(_getMessages, {
+  name: "messages",
+  maxAge: 60 * 60 * 24,
+  getKey: (locale) => locale,
+  shouldBypassCache: (locale) => !isLocaleCacheable(locale)
+});
+const getMessages = _getMessagesCached;
+function appContextHint(e) {
+  if (!/ is not defined|Nuxt instance unavailable/.test(e.message)) {
+    return "";
+  }
+  return ". Locale loaders run outside the Nuxt app when the server produces messages, so Nuxt app composables (`useNuxtApp`, `useState`, `useCookie`, ...) are unavailable - call them in the locale file itself to have the build keep that locale in the app instead.";
+}
+const _getMergedMessages = async (locale, fallbackLocales) => {
+  try {
+    if (fallbackLocales.length === 0) {
+      return await getMessages(locale) ?? {};
+    }
+    const merged = {};
+    const messages = await Promise.all(fallbackLocales.map(getMessages));
+    for (const message of messages) {
+      deepCopy(message, merged);
+    }
+    deepCopy(await getMessages(locale), merged);
+    return merged;
+  } catch (e) {
+    throw new Error("Failed to merge messages: " + e.message + appContextHint(e), { cause: e });
+  }
+};
+const getMergedMessages = cachedFunctionI18n(_getMergedMessages, {
+  name: "merged-single",
+  maxAge: 60 * 60 * 24,
+  getKey: (locale, fallbackLocales) => `${locale}-[${[...new Set(fallbackLocales)].sort().join("-")}]`,
+  shouldBypassCache: (locale, fallbackLocales) => !isLocaleWithFallbacksCacheable(locale, fallbackLocales)
+});
+
+function tryUseI18nContext(event) {
+  return event.context.nuxtI18n;
+}
+async function initializeI18nContext(event) {
+  const runtimeI18n = useRuntimeConfig(event).public.i18n;
+  const defaultLocale = runtimeI18n.defaultLocale || "";
+  const options = await setupVueI18nOptions(
+    resolveDefaultLocale(getRequestURL(event).host, defaultLocale, getDomainLocales(runtimeI18n.domainLocales))
+  );
+  const localeConfigs = createLocaleConfigs(options.fallbackLocale);
+  const ctx = createI18nContext();
+  ctx.vueI18nOptions = options;
+  ctx.localeConfigs = localeConfigs;
+  event.context.nuxtI18n = ctx;
+  return ctx;
+}
+function createI18nContext() {
+  return {
+    messages: {},
+    slp: {},
+    localeConfigs: {},
+    trackMap: {},
+    vueI18nOptions: void 0,
+    trackKey(key, locale) {
+      this.trackMap[locale] ??= /* @__PURE__ */ new Set();
+      this.trackMap[locale].add(key);
+    },
+    async loadMessages(locale) {
+      return await getMergedMessages(locale, this.localeConfigs?.[locale]?.fallbacks ?? []) ?? {};
+    }
+  };
+}
+
+function useI18nDetection(runtimeI18n) {
+  const detectBrowserLanguage = runtimeI18n.detectBrowserLanguage;
+  const detect = detectBrowserLanguage || {};
+  return {
+    ...detect,
+    enabled: !!detectBrowserLanguage,
+    cookieKey: detect.cookieKey || "i18n_redirected"
+  };
+}
+function resolveRootRedirect(config) {
+  if (!config) {
+    return void 0;
+  }
+  return {
+    path: "/" + (isString(config) ? config : config.path).replace(/^\//, ""),
+    code: !isString(config) && config.statusCode || 302
+  };
+}
+
+const separator = "___";
+const createTrailingSlashFormatter = (trailingSlash) => trailingSlash ? withTrailingSlash : withoutTrailingSlash;
+const pathLanguageParser = createPathIndexLanguageParser(0);
+const getLocaleFromRoutePath = (path) => pathLanguageParser(path);
+const getLocaleFromRouteName = (name) => name.split(separator).at(1) ?? "";
+function normalizeInput(input) {
+  return typeof input !== "object" ? String(input) : String(input?.name || input?.path || "");
+}
+function getLocaleFromRoute(route) {
+  const input = normalizeInput(route);
+  if (input[0] === "/") {
+    return getLocaleFromRoutePath(input);
+  }
+  const fromName = getLocaleFromRouteName(input);
+  if (fromName) {
+    return fromName;
+  }
+  if (typeof route === "object" && route?.path) {
+    return getLocaleFromRoutePath(String(route.path));
+  }
+  return "";
+}
+
+function matchBrowserLocale(locales, browserLocales) {
+  const matchedLocales = [];
+  for (const [index, browserCode] of browserLocales.entries()) {
+    const matchedLocale = locales.find((l) => l.language?.toLowerCase() === browserCode.toLowerCase());
+    if (matchedLocale) {
+      matchedLocales.push({ code: matchedLocale.code, score: 1 - index / browserLocales.length });
+      break;
+    }
+  }
+  for (const [index, browserCode] of browserLocales.entries()) {
+    const languageCode = browserCode.split("-")[0].toLowerCase();
+    const matchedLocale = locales.find((l) => l.language?.split("-")[0].toLowerCase() === languageCode);
+    if (matchedLocale) {
+      matchedLocales.push({ code: matchedLocale.code, score: 0.999 - index / browserLocales.length });
+      break;
+    }
+  }
+  return matchedLocales;
+}
+function compareBrowserLocale(a, b) {
+  if (a.score === b.score) {
+    return b.code.length - a.code.length;
+  }
+  return b.score - a.score;
+}
+function findBrowserLocale(locales, browserLocales) {
+  const matchedLocales = matchBrowserLocale(
+    locales.map((l) => ({ code: l.code, language: l.language || l.code })),
+    browserLocales
+  );
+  return matchedLocales.sort(compareBrowserLocale).at(0)?.code ?? "";
+}
+
+const COOKIE_MAX_AGE_LIMIT = 3456e4;
+function endIndex(str, min, len) {
+	const index = str.indexOf(";", min);
+	return index === -1 ? len : index;
+}
+function eqIndex(str, min, max) {
+	const index = str.indexOf("=", min);
+	return index < max ? index : -1;
+}
+function valueSlice(str, min, max) {
+	if (min === max) return "";
+	let start = min;
+	let end = max;
+	do {
+		const code = str.charCodeAt(start);
+		if (code !== 32 && code !== 9) break;
+	} while (++start < end);
+	while (end > start) {
+		const code = str.charCodeAt(end - 1);
+		if (code !== 32 && code !== 9) break;
+		end--;
+	}
+	return str.slice(start, end);
+}
+const NullObject = /* @__PURE__ */ (() => {
+	const C = function() {};
+	C.prototype = Object.create(null);
+	return C;
+})();
+function parse(str, options) {
+	const obj = new NullObject();
+	const len = str.length;
+	if (len < 2) return obj;
+	const dec = options?.decode || decode;
+	const allowMultiple = options?.allowMultiple || false;
+	let index = 0;
+	do {
+		const eqIdx = eqIndex(str, index, len);
+		if (eqIdx === -1) break;
+		const endIdx = endIndex(str, index, len);
+		if (eqIdx > endIdx) {
+			index = str.lastIndexOf(";", eqIdx - 1) + 1;
+			continue;
+		}
+		const key = valueSlice(str, index, eqIdx);
+		if (options?.filter && !options.filter(key)) {
+			index = endIdx + 1;
+			continue;
+		}
+		const val = dec(valueSlice(str, eqIdx + 1, endIdx));
+		if (allowMultiple) {
+			const existing = obj[key];
+			if (existing === void 0) obj[key] = val;
+			else if (Array.isArray(existing)) existing.push(val);
+			else obj[key] = [existing, val];
+		} else if (obj[key] === void 0) obj[key] = val;
+		index = endIdx + 1;
+	} while (index < len);
+	return obj;
+}
+function decode(str) {
+	if (!str.includes("%")) return str;
+	try {
+		return decodeURIComponent(str);
+	} catch {
+		return str;
+	}
+}
+const maxAgeRegExp = /^-?\d+$/;
+const _nullProto = /* @__PURE__ */ Object.getPrototypeOf({});
+function parseSetCookie(str, options) {
+	const len = str.length;
+	let _endIdx = len;
+	let eqIdx = -1;
+	for (let i = 0; i < len; i++) {
+		const c = str.charCodeAt(i);
+		if (c === 59) {
+			_endIdx = i;
+			break;
+		}
+		if (c === 61 && eqIdx === -1) eqIdx = i;
+	}
+	if (eqIdx >= _endIdx) eqIdx = -1;
+	const name = eqIdx === -1 ? "" : _trim(str, 0, eqIdx);
+	if (name && name in _nullProto) return void 0;
+	let value = eqIdx === -1 ? _trim(str, 0, _endIdx) : _trim(str, eqIdx + 1, _endIdx);
+	if (!name && !value) return void 0;
+	if (name.length + value.length > 4096) return void 0;
+	if (options?.decode !== false) value = _decode(value, options?.decode);
+	const setCookie = {
+		name,
+		value
+	};
+	let index = _endIdx + 1;
+	while (index < len) {
+		let endIdx = len;
+		let attrEqIdx = -1;
+		for (let i = index; i < len; i++) {
+			const c = str.charCodeAt(i);
+			if (c === 59) {
+				endIdx = i;
+				break;
+			}
+			if (c === 61 && attrEqIdx === -1) attrEqIdx = i;
+		}
+		if (attrEqIdx >= endIdx) attrEqIdx = -1;
+		const attr = attrEqIdx === -1 ? _trim(str, index, endIdx) : _trim(str, index, attrEqIdx);
+		const val = attrEqIdx === -1 ? void 0 : _trim(str, attrEqIdx + 1, endIdx);
+		if (val === void 0 || val.length <= 1024) switch (attr.toLowerCase()) {
+			case "httponly":
+				setCookie.httpOnly = true;
+				break;
+			case "secure":
+				setCookie.secure = true;
+				break;
+			case "partitioned":
+				setCookie.partitioned = true;
+				break;
+			case "domain":
+				if (val) setCookie.domain = (val.charCodeAt(0) === 46 ? val.slice(1) : val).toLowerCase();
+				break;
+			case "path":
+				setCookie.path = val;
+				break;
+			case "max-age":
+				if (val && maxAgeRegExp.test(val)) setCookie.maxAge = Math.min(Number(val), COOKIE_MAX_AGE_LIMIT);
+				break;
+			case "expires": {
+				if (!val) break;
+				const date = new Date(val);
+				if (Number.isFinite(date.valueOf())) {
+					const maxDate = new Date(Date.now() + COOKIE_MAX_AGE_LIMIT * 1e3);
+					setCookie.expires = date > maxDate ? maxDate : date;
+				}
+				break;
+			}
+			case "priority": {
+				if (!val) break;
+				const priority = val.toLowerCase();
+				if (priority === "low" || priority === "medium" || priority === "high") setCookie.priority = priority;
+				break;
+			}
+			case "samesite": {
+				if (!val) break;
+				const sameSite = val.toLowerCase();
+				if (sameSite === "lax" || sameSite === "strict" || sameSite === "none") setCookie.sameSite = sameSite;
+				else setCookie.sameSite = "lax";
+				break;
+			}
+			default: {
+				const attrLower = attr.toLowerCase();
+				if (attrLower && !(attrLower in _nullProto)) setCookie[attrLower] = val;
+			}
+		}
+		index = endIdx + 1;
+	}
+	return setCookie;
+}
+function _trim(str, start, end) {
+	if (start === end) return "";
+	let s = start;
+	let e = end;
+	while (s < e && (str.charCodeAt(s) === 32 || str.charCodeAt(s) === 9)) s++;
+	while (e > s && (str.charCodeAt(e - 1) === 32 || str.charCodeAt(e - 1) === 9)) e--;
+	return str.slice(s, e);
+}
+function _decode(value, decode) {
+	if (!decode && !value.includes("%")) return value;
+	try {
+		return (decode || decodeURIComponent)(value);
+	} catch {
+		return value;
+	}
+}
+
+function getRequestHeaders(event) {
+  const req = event.req;
+  return typeof req?.headers?.get === "function" ? req.headers : event.headers;
+}
+function getRequestHeader(event, name) {
+  return getRequestHeaders(event).get(name) ?? void 0;
+}
+function getRequestCookie(event, name) {
+  return parse(getRequestHeader(event, "cookie") || "")[name];
+}
+
+const getCookieLocale = (event, cookieName) => (getRequestCookie(event, cookieName)) || void 0;
+const getRouteLocale = (event, route) => getLocaleFromRoute(route);
+const getHeaderLocale = (event) => findBrowserLocale(normalizedLocales, parseAcceptLanguage(getRequestHeader(event, "accept-language") || ""));
+const getRefererHost = (event) => {
+  const referer = getRequestHeader(event, "referer");
+  try {
+    return referer && new URL(referer).host || void 0;
+  } catch {
+    return void 0;
+  }
+};
+const useDetectors = (event, config, runtimeI18n, host) => {
+  if (!event) {
+    throw new Error("A request event is required for server-side locale detection");
+  }
+  let locales;
+  const getLocales = () => locales ??= getDomainLocales(runtimeI18n.domainLocales);
+  return {
+    cookie: () => getCookieLocale(event, config.cookieKey),
+    header: () => getHeaderLocale(event) ,
+    navigator: () => void 0,
+    host: (path) => matchDomainLocale(getLocales(), host, getLocaleFromRoutePath(path)),
+    route: (path) => getRouteLocale(event, path),
+    /** Passes the locale through when the current host serves it, `undefined` otherwise */
+    onHost: (locale) => !locale || isLocaleServedOnHost(getLocales(), host, locale) ? locale : void 0,
+    /** Whether the visitor arrived from one of the configured domains */
+    fromOwnDomain: () => {
+      const referer = getRefererHost(event);
+      return !!referer && getLocales().some((l) => isLocaleOnHost(l, referer));
+    },
+    /** Whether a cookie scoped to the configured `cookieDomain` is readable on every domain */
+    cookieSpans: () => !!config.cookieDomain && cookieSpansDomains(getLocales(), config.cookieDomain)
+  };
+};
+function createLocaleDetector(config) {
+  const { detection} = config;
+  const isSupported = config.isSupportedLocale ?? isSupportedLocale;
+  function skipDetect(path, pathLocale, hasPage) {
+    {
+      return false;
+    }
+  }
+  return function detectLocale(detectors, route, initial) {
+    const path = isString(route) ? parsePath(route).pathname : route.path;
+    isString(route) || route.matched.length > 0;
+    const pass = (locale) => locale;
+    const onHost = pass;
+    function* detect() {
+      const detecting = initial && detection.enabled && !skipDetect(path, detectors.route(path));
+      if (detecting) {
+        const cookie = onHost;
+        const browser = onHost;
+        yield cookie(detectors.cookie());
+        yield browser(detectors.header());
+        yield browser(detectors.navigator());
+      }
+      if (detecting) {
+        yield onHost(detection.fallbackLocale);
+      }
+    }
+    for (const detected of detect()) {
+      if (detected && isSupported(detected)) {
+        return detected;
+      }
+    }
+    return "";
+  };
+}
+
+// Generated by @nuxtjs/i18n
+const localizedPaths = [];
+const pathToI18nConfig = {};
+const i18nPathToPath = {};
+const disabledPaths = [];
+
+const emptyRoute = { path: "/", name: "", matched: [], params: {}, meta: {} };
+function createPathMatcher(resources, config) {
+  const matcher = createRouterMatcher([], {});
+  for (const path of [...resources.localizedPaths, ...Object.keys(resources.i18nPathToPath)]) {
+    matcher.addRoute({ path, component: () => "", meta: {} });
+  }
+  const disabledI18nMatcher = createRouterMatcher([], {});
+  for (const path of resources.disabledPaths) {
+    disabledI18nMatcher.addRoute({ path, component: () => "", meta: {} });
+  }
+  const formatTrailingSlash = createTrailingSlashFormatter(config.trailingSlash);
+  const getI18nPathToI18nPath = (path, locale) => {
+    if (!path || !locale) {
+      return;
+    }
+    const plainPath = resources.i18nPathToPath[path] ?? path;
+    const i18nConfig = resources.pathToI18nConfig[plainPath];
+    if (i18nConfig == null || !(locale in i18nConfig)) {
+      return plainPath;
+    }
+    return i18nConfig[locale] || void 0;
+  };
+  function isExistingNuxtRoute2(path) {
+    if (path === "") {
+      return;
+    }
+    if (path.endsWith("/__nuxt_error")) {
+      return;
+    }
+    if (disabledI18nMatcher.resolve({ path }, emptyRoute).matched.length > 0) {
+      return;
+    }
+    const resolvedMatch = matcher.resolve({ path }, emptyRoute);
+    return resolvedMatch.matched.length > 0 ? resolvedMatch : void 0;
+  }
+  function matchLocalized2(path, locale, defaultLocale) {
+    if (path === "") {
+      return;
+    }
+    const parsed = parsePath(path);
+    const resolvedMatch = matcher.resolve({ path: parsed.pathname || "/" }, emptyRoute);
+    if (resolvedMatch.matched.length === 0) {
+      return;
+    }
+    const alternate = getI18nPathToI18nPath(resolvedMatch.matched[0].path, locale);
+    if (!alternate) {
+      return;
+    }
+    const match = matcher.resolve({ params: resolvedMatch.params }, { ...emptyRoute, path: alternate });
+    return formatTrailingSlash(withLeadingSlash(joinURL("", match.path)), true);
+  }
+  return { isExistingNuxtRoute: isExistingNuxtRoute2, matchLocalized: matchLocalized2 };
+}
+const { isExistingNuxtRoute, matchLocalized } = createPathMatcher(
+  { localizedPaths, i18nPathToPath, pathToI18nConfig, disabledPaths },
+  { trailingSlash: false }
+);
+
+function createRedirectResolver(config) {
+  const { detection, rootRedirect, matchLocalized} = config;
+  const isSupported = config.isSupportedLocale ?? isSupportedLocale;
+  const detectLocale = createLocaleDetector({ detection, isSupportedLocale: isSupported});
+  return function resolveRedirectPath(fullPath, path, pathLocale, defaultLocale, detectors, relocate) {
+    let locale = detectLocale(detectors, fullPath, true) || defaultLocale;
+    function getLocalizedMatch(locale2) {
+      const res = matchLocalized(path || "/", locale2, defaultLocale);
+      if (res && res !== fullPath) {
+        return res;
+      }
+    }
+    let resolvedPath = void 0;
+    let redirectCode = 302;
+    const pathname = parsePath(fullPath).pathname;
+    if (rootRedirect && pathname === "/") {
+      locale = detection.enabled && locale || defaultLocale;
+      resolvedPath = isSupported(detectors.route(rootRedirect.path)) && rootRedirect.path || matchLocalized(rootRedirect.path, locale, defaultLocale);
+      redirectCode = rootRedirect.code;
+    } else if (config.redirectStatusCode) {
+      redirectCode = config.redirectStatusCode;
+    }
+    switch (detection.redirectOn) {
+      case "root":
+        if (pathname !== "/") {
+          break;
+        }
+      // fallthrough (root has no prefix)
+      case "no prefix":
+        if (pathLocale) {
+          break;
+        }
+      // fallthrough to resolve
+      case "all":
+        resolvedPath ??= getLocalizedMatch(locale);
+        break;
+    }
+    return { path: resolvedPath, code: redirectCode, locale };
+  };
+}
+
+const _09SRxKpWrQ75D35cVUj2_N9p3DeBx_5eVNdLDZukI = definePlugin(async (hooks) => {
+  const runtimeI18n = useRuntimeConfig().public.i18n;
+  const rootRedirect = resolveRootRedirect(runtimeI18n.rootRedirect);
+  runtimeI18n.defaultLocale || "";
+  const detection = useI18nDetection(runtimeI18n);
+  const cookieOptions = {
+    path: "/",
+    domain: detection.cookieDomain || void 0,
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+    secure: detection.cookieSecure
+  };
+  isFunction(runtimeI18n.baseUrl);
+  const baseUrlGetter = (event) => {
+    return "";
+  };
+  const resolveRedirectPath = createRedirectResolver({
+    detection,
+    rootRedirect,
+    redirectStatusCode: runtimeI18n.redirectStatusCode,
+    matchLocalized});
+  hooks.onRequest(async (event) => {
+    if (parsePath(getRenderPath(event)).pathname.includes("/__nuxt_island/")) {
+      await initializeI18nContext(event);
+    }
+  });
+  hooks.onBeforeRender(async (event) => {
+    const ctx = tryUseI18nContext(event) || await initializeI18nContext(event);
+    const renderPath = getRenderPath(event);
+    const detector = useDetectors(event, detection, runtimeI18n, "");
+    const localeSegment = detector.route(renderPath);
+    const pathLocale = isSupportedLocale(localeSegment) && localeSegment || void 0;
+    const { pathname, search } = parsePath(renderPath);
+    const path = pathLocale ? pathname.slice(pathLocale.length + 1) || "/" : pathname;
+    if (!pathname.includes("/_i18n") && !isExistingNuxtRoute(path)) {
+      return;
+    }
+    const resolved = resolveRedirectPath(
+      renderPath,
+      path,
+      pathLocale,
+      ctx.vueI18nOptions.defaultLocale,
+      detector);
+    if (resolved.path && (resolved.origin || resolved.path !== pathname)) {
+      ctx.detectLocale = resolved.locale;
+      detection.useCookie && (!resolved.origin || detection.cookieDomain) && setCookie(event, detection.cookieKey, resolved.locale, cookieOptions);
+      ctx.redirect = {
+        // the resolved path is base-free (matched against base-free routes), re-add `app.baseURL`
+        location: joinURL(
+          resolved.origin || baseUrlGetter(),
+          useRuntimeConfig(event).app.baseURL,
+          resolved.path + search
+        ),
+        status: resolved.code
+      };
+      return ctx.redirect;
+    }
+  });
+  hooks.onRenderHTML((htmlContext, event) => {
+    tryUseI18nContext(event);
+  });
+  void clearHandlerCache();
+});
+async function clearHandlerCache() {
+  try {
+    const cacheStorage = useStorage("cache");
+    const cachedKeys = await cacheStorage.getKeys(I18N_HANDLER_CACHE_PREFIX);
+    await Promise.all(cachedKeys.map((key) => cacheStorage.removeItem(key)));
+  } catch {
+  }
+}
+
 const plugins = [
-  route_rules_default
+  route_rules_default,
+_09SRxKpWrQ75D35cVUj2_N9p3DeBx_5eVNdLDZukI
 ];
 
 const assets = {
   "/icons/profile.png": {
     "type": "image/png",
     "etag": "\"6c0a-GbPHA/TmOe5COPajQB9oARtVoGE\"",
-    "mtime": "2026-12-03T08:30:51.985Z",
+    "mtime": "2026-12-04T02:11:56.273Z",
     "size": 27658,
     "path": "../public/icons/profile.png"
   },
   "/images/attraction-placeholder.svg": {
     "type": "image/svg+xml",
     "etag": "\"21d-9msEY34y6BxbkXcQ/zTPk/e2p3U\"",
-    "mtime": "2026-12-03T08:30:51.984Z",
+    "mtime": "2026-12-04T02:11:56.272Z",
     "size": 541,
     "path": "../public/images/attraction-placeholder.svg"
   },
-  "/_nuxt/1vHj6eRL.js": {
+  "/_nuxt/1qmYU7Ez.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"394-WctaQggCVlMTOcP9sv/RC3dXZUM\"",
-    "mtime": "2026-12-03T08:30:51.973Z",
-    "size": 916,
-    "path": "../public/_nuxt/1vHj6eRL.js"
-  },
-  "/_nuxt/2iiyB1_Q.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"c5e-2CT7iZWBcTVd9AERo+radUtMA/A\"",
-    "mtime": "2026-12-03T08:30:51.974Z",
-    "size": 3166,
-    "path": "../public/_nuxt/2iiyB1_Q.js"
-  },
-  "/_nuxt/B7ZHHxRo.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"a87-DpTIzNQIus9VJ0/KMQLNak1Y7Ug\"",
-    "mtime": "2026-12-03T08:30:51.973Z",
+    "etag": "\"a87-hnqBUqlSyVMSuIUtuA9KvRQhJBU\"",
+    "mtime": "2026-12-04T02:11:56.264Z",
     "size": 2695,
-    "path": "../public/_nuxt/B7ZHHxRo.js"
+    "path": "../public/_nuxt/1qmYU7Ez.js"
   },
-  "/_nuxt/BCveoihA.js": {
+  "/_nuxt/0thFDDT7.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"16c7-Lkc4JsVZC0Q6Tnh7e8H593CBLio\"",
-    "mtime": "2026-12-03T08:30:51.974Z",
-    "size": 5831,
-    "path": "../public/_nuxt/BCveoihA.js"
+    "etag": "\"2f4-Y0YkG5basEu2X2iHHlJT/hf3aRY\"",
+    "mtime": "2026-12-04T02:11:56.264Z",
+    "size": 756,
+    "path": "../public/_nuxt/0thFDDT7.js"
+  },
+  "/_nuxt/72ORzgol.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"2a6-mh1TN+f0xfAVsjFIPwfFcalYyRk\"",
+    "mtime": "2026-12-04T02:11:56.264Z",
+    "size": 678,
+    "path": "../public/_nuxt/72ORzgol.js"
+  },
+  "/_nuxt/AF_H6Hhj.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"a8-uQz9joTrnsjpcdvrBq2639O5GPU\"",
+    "mtime": "2026-12-04T02:11:56.264Z",
+    "size": 168,
+    "path": "../public/_nuxt/AF_H6Hhj.js"
+  },
+  "/_nuxt/2wJVs6Gj.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"765-4Ww6vgD/nku6XRDHOuXViyfPll0\"",
+    "mtime": "2026-12-04T02:11:56.264Z",
+    "size": 1893,
+    "path": "../public/_nuxt/2wJVs6Gj.js"
+  },
+  "/_nuxt/B-lI_zKG.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"2b85-jUULaFifn+nv9brrq8vpFD1PAls\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
+    "size": 11141,
+    "path": "../public/_nuxt/B-lI_zKG.js"
+  },
+  "/_nuxt/B5FmgGbR.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"d5-u6ZPYmQMeo1Ur+VluJHcW3QkNaM\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
+    "size": 213,
+    "path": "../public/_nuxt/B5FmgGbR.js"
+  },
+  "/_nuxt/B5Bf6Ru4.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"4c05-65XZohHH0x0gVLZalP+K16TCVeE\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
+    "size": 19461,
+    "path": "../public/_nuxt/B5Bf6Ru4.js"
   },
   "/_nuxt/BDNMzG2s.js": {
     "type": "text/javascript; charset=utf-8",
     "etag": "\"54-MasMfSk/A98C3Gn9uIOxtFxkWNw\"",
-    "mtime": "2026-12-03T08:30:51.974Z",
+    "mtime": "2026-12-04T02:11:56.265Z",
     "size": 84,
     "path": "../public/_nuxt/BDNMzG2s.js"
   },
-  "/_nuxt/BHu_C5JK.js": {
+  "/_nuxt/BPYBdcat.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"271-Kp56mm6zA1iHuVX5SbvBRIixNg8\"",
-    "mtime": "2026-12-03T08:30:51.975Z",
-    "size": 625,
-    "path": "../public/_nuxt/BHu_C5JK.js"
+    "etag": "\"cb-IVNuWrF6KxgWbs0tzswxPG/M73Y\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
+    "size": 203,
+    "path": "../public/_nuxt/BPYBdcat.js"
   },
-  "/_nuxt/BLFBx9o_.js": {
+  "/_nuxt/BQZPu7oG.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"aa-tLGIefVBDCMV9ihBAcbtEl1ZpyY\"",
-    "mtime": "2026-12-03T08:30:51.974Z",
-    "size": 170,
-    "path": "../public/_nuxt/BLFBx9o_.js"
+    "etag": "\"b1-rbw9VPd3OGutvQL1av91SASWJMA\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
+    "size": 177,
+    "path": "../public/_nuxt/BQZPu7oG.js"
   },
-  "/_nuxt/BOt_Ta18.js": {
+  "/_nuxt/BDSWEjIE.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"fe7-FKApmOQFKTQ3x6lXfaMkboM7hno\"",
-    "mtime": "2026-12-03T08:30:51.974Z",
-    "size": 4071,
-    "path": "../public/_nuxt/BOt_Ta18.js"
+    "etag": "\"fe-wZZFsj06jY5NS5vohKpgpgh0NuI\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
+    "size": 254,
+    "path": "../public/_nuxt/BDSWEjIE.js"
   },
-  "/_nuxt/BfsFzd9-.js": {
+  "/_nuxt/B_5mKG95.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"15d-YAujkuTGEeL+kL1kgaXcO5X8hNA\"",
-    "mtime": "2026-12-03T08:30:51.974Z",
+    "etag": "\"809d-75fkiDh02/2yamnbsKw2HrG+doE\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
+    "size": 32925,
+    "path": "../public/_nuxt/B_5mKG95.js"
+  },
+  "/_nuxt/B0-y92xv.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"2c489-dxxqTbH7pOofaAxovRGUmacU1tA\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
+    "size": 181385,
+    "path": "../public/_nuxt/B0-y92xv.js"
+  },
+  "/_nuxt/BaVcGUB1.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"15d-1z923x/le9d6KA+yzTzXsElJiZ8\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
     "size": 349,
-    "path": "../public/_nuxt/BfsFzd9-.js"
+    "path": "../public/_nuxt/BaVcGUB1.js"
   },
-  "/_nuxt/BmWDpvf4.js": {
+  "/_nuxt/Bh-_0nxV.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"337-l2C5ad1GotEaG3BuKcwMWmIcSiE\"",
-    "mtime": "2026-12-03T08:30:51.974Z",
-    "size": 823,
-    "path": "../public/_nuxt/BmWDpvf4.js"
-  },
-  "/_nuxt/BoJwSkAT.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"d48-D5C+xkcn1K6k7JkzuomFY1hZ9hQ\"",
-    "mtime": "2026-12-03T08:30:51.974Z",
-    "size": 3400,
-    "path": "../public/_nuxt/BoJwSkAT.js"
-  },
-  "/_nuxt/Bo4KV7ji.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"9cac-MA7F9wFHyKlNKFxVxBVSlSGjrMU\"",
-    "mtime": "2026-12-03T08:30:51.976Z",
-    "size": 40108,
-    "path": "../public/_nuxt/Bo4KV7ji.js"
-  },
-  "/_nuxt/Bsdzl3fT.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"3445-dQZUAc3ON8ZOLFr1Bry416wRHWA\"",
-    "mtime": "2026-12-03T08:30:51.975Z",
-    "size": 13381,
-    "path": "../public/_nuxt/Bsdzl3fT.js"
-  },
-  "/_nuxt/C3HmoXy4.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"145-eurCoNcAhWBVJXMXqP58n/riVj8\"",
-    "mtime": "2026-12-03T08:30:51.975Z",
-    "size": 325,
-    "path": "../public/_nuxt/C3HmoXy4.js"
-  },
-  "/_nuxt/C4xT9bsR.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"2f4-uNq7Mbwqt2yK/qCAQy0qhGIDBwE\"",
-    "mtime": "2026-12-03T08:30:51.976Z",
-    "size": 756,
-    "path": "../public/_nuxt/C4xT9bsR.js"
-  },
-  "/_nuxt/C5dG1Lck.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"59f9-aeC52oGomZ9WPJLFbHiw6PsWpz8\"",
-    "mtime": "2026-12-03T08:30:51.976Z",
-    "size": 23033,
-    "path": "../public/_nuxt/C5dG1Lck.js"
-  },
-  "/_nuxt/CBD8yx6t.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"2c89-fEVtQmSrRcvjI21rb8jqugvXnkg\"",
-    "mtime": "2026-12-03T08:30:51.977Z",
-    "size": 11401,
-    "path": "../public/_nuxt/CBD8yx6t.js"
-  },
-  "/_nuxt/CBRI_yVq.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"ac-pzD+czlsCoD+cWFpxO9p+zlDaxQ\"",
-    "mtime": "2026-12-03T08:30:51.976Z",
+    "etag": "\"ac-UWzNUpA9zqj8E1TvZ8P7kMO2tRU\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
     "size": 172,
-    "path": "../public/_nuxt/CBRI_yVq.js"
+    "path": "../public/_nuxt/Bh-_0nxV.js"
   },
-  "/_nuxt/CG7oH7-X.js": {
+  "/_nuxt/BuQxeSB_.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"150-+FIF/QpF0DpYStumqoqSkwIOKII\"",
-    "mtime": "2026-12-03T08:30:51.976Z",
-    "size": 336,
-    "path": "../public/_nuxt/CG7oH7-X.js"
+    "etag": "\"155-enzldKWIYVl/qw2sSDYaV5//0Qc\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
+    "size": 341,
+    "path": "../public/_nuxt/BuQxeSB_.js"
   },
-  "/_nuxt/CBFrVipF.js": {
+  "/_nuxt/BtfUU47A.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"5dcd-2DrAjpE0jc+hxMGpUBtBpjtvQUQ\"",
-    "mtime": "2026-12-03T08:30:51.976Z",
-    "size": 24013,
-    "path": "../public/_nuxt/CBFrVipF.js"
+    "etag": "\"a3a4-dlf5Uu+Rv9CKo2WDsTCWR0kIBuY\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
+    "size": 41892,
+    "path": "../public/_nuxt/BtfUU47A.js"
   },
-  "/_nuxt/CKFZEJWg.js": {
+  "/_nuxt/BwLjRlQe.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"7f35-8DO76YAFQe1EqauTC3r/d+F+ig0\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 32565,
-    "path": "../public/_nuxt/CKFZEJWg.js"
-  },
-  "/_nuxt/CMLjBBFe.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"102-nh4VvtR3Wg5UHjFowqWC4FpB1NQ\"",
-    "mtime": "2026-12-03T08:30:51.977Z",
+    "etag": "\"102-4U2WRgpueTrRkWOtvFWDbqrX9/o\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
     "size": 258,
-    "path": "../public/_nuxt/CMLjBBFe.js"
+    "path": "../public/_nuxt/BwLjRlQe.js"
+  },
+  "/_nuxt/C-Gkt-6A.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"b71-WCO+VmNXoFE3JMYvsop4SOFwfU4\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
+    "size": 2929,
+    "path": "../public/_nuxt/C-Gkt-6A.js"
+  },
+  "/_nuxt/BY1pXc1W.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"123b-uMm9iUjxxFisy3GBESz8N0wLp8c\"",
+    "mtime": "2026-12-04T02:11:56.265Z",
+    "size": 4667,
+    "path": "../public/_nuxt/BY1pXc1W.js"
+  },
+  "/_nuxt/C4Bn1dKv.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"190a-OxEe5ziND0y4fsujvuz4noXTy4A\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
+    "size": 6410,
+    "path": "../public/_nuxt/C4Bn1dKv.js"
   },
   "/images/hero-cambodia-forest.jpg": {
     "type": "image/jpeg",
     "etag": "\"e93d0-sMJ6cdkI9tSBQumOUoBOeHcQqZA\"",
-    "mtime": "2026-12-03T08:30:51.989Z",
+    "mtime": "2026-12-04T02:11:56.277Z",
     "size": 955344,
     "path": "../public/images/hero-cambodia-forest.jpg"
   },
-  "/_nuxt/CMk1XFSL.js": {
+  "/_nuxt/CDhRdIit.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"fe-W0wbd1XAQXmNR+rPYSU3wHYrQbc\"",
-    "mtime": "2026-12-03T08:30:51.976Z",
-    "size": 254,
-    "path": "../public/_nuxt/CMk1XFSL.js"
+    "etag": "\"394-Wzfy4OpSmk/msS+K8fHxXQMnDRI\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
+    "size": 916,
+    "path": "../public/_nuxt/CDhRdIit.js"
   },
-  "/_nuxt/CQIcK803.js": {
+  "/_nuxt/CR-bvFE-.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"2b4e-k9BRVVYP6DmyTXThaWGOEHXJVRA\"",
-    "mtime": "2026-12-03T08:30:51.977Z",
-    "size": 11086,
-    "path": "../public/_nuxt/CQIcK803.js"
+    "etag": "\"23e81-ko4/iyJx2ZvOwlhQoH7LqqJ5jvo\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 147073,
+    "path": "../public/_nuxt/CR-bvFE-.js"
   },
-  "/_nuxt/CX9sa7rt.js": {
+  "/_nuxt/CRxdQbU8.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"755-1zr1Yl2t+tTESVApN1rRYcuGAP0\"",
-    "mtime": "2026-12-03T08:30:51.977Z",
-    "size": 1877,
-    "path": "../public/_nuxt/CX9sa7rt.js"
+    "etag": "\"271-zwMruMtWdLIfeT2p+RhvGEX2+IU\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
+    "size": 625,
+    "path": "../public/_nuxt/CRxdQbU8.js"
   },
-  "/_nuxt/CaZMLuiz.js": {
+  "/_nuxt/CWFWHvRb.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"ddd-TwCP+4VKLkLE8iv9bIB7igsb2ic\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 3549,
-    "path": "../public/_nuxt/CaZMLuiz.js"
+    "etag": "\"5ea0-QmLvP4edYWJeYbaEU47ppXQYCSY\"",
+    "mtime": "2026-12-04T02:11:56.266Z",
+    "size": 24224,
+    "path": "../public/_nuxt/CWFWHvRb.js"
   },
-  "/_nuxt/CYoj0Mpm.js": {
+  "/_nuxt/CYsr7p-7.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"1149-3Ml0jUQ2J2tIxULYrjXPQnxKk18\"",
-    "mtime": "2026-12-03T08:30:51.977Z",
-    "size": 4425,
-    "path": "../public/_nuxt/CYoj0Mpm.js"
+    "etag": "\"d48-GxjFWVXE+4oAA/V06qZH/MtujHs\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 3400,
+    "path": "../public/_nuxt/CYsr7p-7.js"
   },
-  "/_nuxt/CdZXUp6d.js": {
+  "/_nuxt/CaZ_lPZP.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"fad-tiQmzsx4dJSzJ4n/16nx5Wn6yHw\"",
-    "mtime": "2026-12-03T08:30:51.977Z",
-    "size": 4013,
-    "path": "../public/_nuxt/CdZXUp6d.js"
+    "etag": "\"fae-++zedrbN7zWZmkHcV7EF/ajPNWg\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 4014,
+    "path": "../public/_nuxt/CaZ_lPZP.js"
   },
-  "/_nuxt/Cpfsj1pL.js": {
+  "/_nuxt/Cg44gcWu.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"1abe-/mSd5JS1cWdYuVly3cFqC8jlVGw\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 6846,
-    "path": "../public/_nuxt/Cpfsj1pL.js"
-  },
-  "/_nuxt/Ch97jdWS.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"1191-RrSdKR8mRz0CWUBRcLxG5Q/U4kw\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 4497,
-    "path": "../public/_nuxt/Ch97jdWS.js"
-  },
-  "/_nuxt/CrSyBef7.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"280c-CD7uCEAdndrPL0zbeBeiHnpqz0A\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 10252,
-    "path": "../public/_nuxt/CrSyBef7.js"
-  },
-  "/_nuxt/CuqfP9Rt.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"a8-Yg8j95u0kn4qBWfRXoMZeIVl8gA\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 168,
-    "path": "../public/_nuxt/CuqfP9Rt.js"
-  },
-  "/_nuxt/D1nwjljI.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"16a-qPi5f+3O9AJRbLBDzT5iVTbf9f4\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 362,
-    "path": "../public/_nuxt/D1nwjljI.js"
-  },
-  "/_nuxt/D9oAuxs7.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"131-QfRG4+l4uuOj6og9t7bA86Z7mjM\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 305,
-    "path": "../public/_nuxt/D9oAuxs7.js"
-  },
-  "/_nuxt/DISOKCu_.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"cb-NUW6R1mcduirvd/djegzey7oZqc\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 203,
-    "path": "../public/_nuxt/DISOKCu_.js"
-  },
-  "/_nuxt/DNoTe-hD.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"7914-xUGQlLK3SLhagu1IdqQcT1+2S0U\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
-    "size": 30996,
-    "path": "../public/_nuxt/DNoTe-hD.js"
-  },
-  "/_nuxt/DIzgdK8V.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"b1-ApYS+yZv1EX3N8g0gt629qti/yE\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 177,
-    "path": "../public/_nuxt/DIzgdK8V.js"
-  },
-  "/_nuxt/DTfuMne1.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"d5-tygHXhV6b0GuEAsUT7POWv6PEkA\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
-    "size": 213,
-    "path": "../public/_nuxt/DTfuMne1.js"
-  },
-  "/_nuxt/DOu5IOTg.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"a8-cFXAI+CcxWF23ui5xNYVFBYHv4M\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 168,
-    "path": "../public/_nuxt/DOu5IOTg.js"
-  },
-  "/_nuxt/DaxfRB5u.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"9c-nZvD7fKB/byO6ZYC8iLBsOTgoFA\"",
-    "mtime": "2026-12-03T08:30:51.978Z",
-    "size": 156,
-    "path": "../public/_nuxt/DaxfRB5u.js"
-  },
-  "/_nuxt/D_c823L7.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"174-rL9+pDN38h1ExPi9pFj9I5FzAgk\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
-    "size": 372,
-    "path": "../public/_nuxt/D_c823L7.js"
-  },
-  "/_nuxt/DeeVQ4lQ.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"2a6-H+CaGf/PMMFM5f8bFkLRKu/MAzA\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
-    "size": 678,
-    "path": "../public/_nuxt/DeeVQ4lQ.js"
-  },
-  "/_nuxt/DlmAyxvi.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"3324-8gVGuPCrDbxSh4Spbcpqw+NX+3c\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
-    "size": 13092,
-    "path": "../public/_nuxt/DlmAyxvi.js"
-  },
-  "/_nuxt/Do3nN3Iw.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"4b2a-2ReXyRpZDRuVui/ezmT/hvlcahg\"",
-    "mtime": "2026-12-03T08:30:51.980Z",
-    "size": 19242,
-    "path": "../public/_nuxt/Do3nN3Iw.js"
-  },
-  "/_nuxt/Dm7Pzsoi.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"1947a-N0/rh2rxWKkZQ9TJ6Le+V+ExUsk\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
-    "size": 103546,
-    "path": "../public/_nuxt/Dm7Pzsoi.js"
-  },
-  "/_nuxt/Dtwm5oiP.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"234b5-kA97Zx6Wvl88G3x/oLuYQ9ApgP0\"",
-    "mtime": "2026-12-03T08:30:51.982Z",
-    "size": 144565,
-    "path": "../public/_nuxt/Dtwm5oiP.js"
-  },
-  "/_nuxt/DvRPcjTA.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"30d-UMk7lCekcdLY4wW/penyYOiML3g\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
+    "etag": "\"30d-fR6DPPUTX1xrGmYRipSMdC/TR0g\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
     "size": 781,
-    "path": "../public/_nuxt/DvRPcjTA.js"
+    "path": "../public/_nuxt/Cg44gcWu.js"
   },
-  "/_nuxt/DwX9qYTD.js": {
+  "/_nuxt/CgfaF3_s.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"123b-PRH0OFrWgm2ZRSwrzAmCyCiuzvU\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
-    "size": 4667,
-    "path": "../public/_nuxt/DwX9qYTD.js"
+    "etag": "\"1abe-qGEZzK23fKe7oDrts8RmqTLmFJg\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 6846,
+    "path": "../public/_nuxt/CgfaF3_s.js"
   },
-  "/_nuxt/DxHFOfNA.js": {
+  "/_nuxt/CjKQUvwB.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"2fb-zdCPPEwL6qD7u1lxSbV0ynuiHCY\"",
-    "mtime": "2026-12-03T08:30:51.979Z",
-    "size": 763,
-    "path": "../public/_nuxt/DxHFOfNA.js"
-  },
-  "/_nuxt/DxjvxZZA.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"166-dXw9xFSKzQCymclT+wqPWcJ9S7Q\"",
-    "mtime": "2026-12-03T08:30:51.980Z",
-    "size": 358,
-    "path": "../public/_nuxt/DxjvxZZA.js"
-  },
-  "/_nuxt/MWhypPqN.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"a8-T/dyOF8DllhyjTwY80CXoH1TaoA\"",
-    "mtime": "2026-12-03T08:30:51.980Z",
+    "etag": "\"a8-o3nNYcazy3KExqoJRVQNkiIOfqo\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
     "size": 168,
-    "path": "../public/_nuxt/MWhypPqN.js"
+    "path": "../public/_nuxt/CjKQUvwB.js"
   },
-  "/_nuxt/S-nwY5SE.js": {
+  "/_nuxt/Cjottb_U.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"1df1-s3zTiCS7bCBhwMdaQsMvl6m5Exc\"",
-    "mtime": "2026-12-03T08:30:51.980Z",
+    "etag": "\"2811-cOYXEb+Um+FCwfH2CJ3Vn9ZBT3k\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 10257,
+    "path": "../public/_nuxt/Cjottb_U.js"
+  },
+  "/_nuxt/CrNGV2HD.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"1149-j6vBuhbGSdgc9lgxhwTy2zczuSs\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 4425,
+    "path": "../public/_nuxt/CrNGV2HD.js"
+  },
+  "/_nuxt/CsTqPeld.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"16a-qMdh+Z3D4U73EOQv9L8ZBxOusxs\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 362,
+    "path": "../public/_nuxt/CsTqPeld.js"
+  },
+  "/_nuxt/CsX8WV2o.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"131-zdLn/nzUpacdgKDgr8L6WdY0p78\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 305,
+    "path": "../public/_nuxt/CsX8WV2o.js"
+  },
+  "/_nuxt/Cu7vbtq2.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"2b5b-s+AO0ofwibQKJ1RryubF8ZHWz6Y\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 11099,
+    "path": "../public/_nuxt/Cu7vbtq2.js"
+  },
+  "/_nuxt/Cyf6ip1w.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"fe7-drNu4L6G5l7gWQM4JgDoCxZaFqw\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 4071,
+    "path": "../public/_nuxt/Cyf6ip1w.js"
+  },
+  "/_nuxt/D0Ul2jKz.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"1191-qLkIXdu8ob2uv5PgI2cY2c71iBU\"",
+    "mtime": "2026-12-04T02:11:56.267Z",
+    "size": 4497,
+    "path": "../public/_nuxt/D0Ul2jKz.js"
+  },
+  "/_nuxt/CxpvVcqn.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"18b05-l2wiFMvS/liILjxm3WqHWEdjSSk\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 101125,
+    "path": "../public/_nuxt/CxpvVcqn.js"
+  },
+  "/_nuxt/D9cnQGRV.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"aa-AwG6/FUvOMBFCtCcVfoekm+xhDM\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 170,
+    "path": "../public/_nuxt/D9cnQGRV.js"
+  },
+  "/_nuxt/DAtXV3OC.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"1df1-rt8hkfecMlsxiIYZzEvVD6UmGvw\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
     "size": 7665,
-    "path": "../public/_nuxt/S-nwY5SE.js"
+    "path": "../public/_nuxt/DAtXV3OC.js"
   },
-  "/_nuxt/YxBGabBV.js": {
+  "/_nuxt/DEgqnn56.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"e6-NFTtR04iFaSHTnvEZcjNpPkB0R4\"",
-    "mtime": "2026-12-03T08:30:51.980Z",
-    "size": 230,
-    "path": "../public/_nuxt/YxBGabBV.js"
+    "etag": "\"166-FML8n2eynXAabvXGzglMRQM19zg\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 358,
+    "path": "../public/_nuxt/DEgqnn56.js"
   },
-  "/_nuxt/a1St0jQS.js": {
+  "/_nuxt/DI3tOYYv.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"16e-lLLmgkU/PpcjBl5HF7KVR7eNW+U\"",
-    "mtime": "2026-12-03T08:30:51.980Z",
+    "etag": "\"2fb-MUmBtoFLH69opXXpqQcmlOHWFYE\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 763,
+    "path": "../public/_nuxt/DI3tOYYv.js"
+  },
+  "/_nuxt/DZQV87yh.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"16e-rzwKdr2g2XSAz1ljQxLKOM54d8c\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
     "size": 366,
-    "path": "../public/_nuxt/a1St0jQS.js"
+    "path": "../public/_nuxt/DZQV87yh.js"
   },
-  "/_nuxt/cBRrpZxp.js": {
+  "/_nuxt/DNeK3PV3.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"203-k9SdkWoMsjsl3iH5eTsg54K9P4k\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
+    "etag": "\"5a6b-Uv3adivwiaSHxq7FBpkxzaIKFes\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 23147,
+    "path": "../public/_nuxt/DNeK3PV3.js"
+  },
+  "/_nuxt/DbpDB1Ze.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"203-MWBUebBtItQ7xZCDJbWlxFq2LrI\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
     "size": 515,
-    "path": "../public/_nuxt/cBRrpZxp.js"
+    "path": "../public/_nuxt/DbpDB1Ze.js"
   },
-  "/_nuxt/eHh7L9yj.js": {
+  "/_nuxt/DiVKPEEt.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"188ef-2rGlW6FP5hWfhEb8eSWgvBE+728\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
-    "size": 100591,
-    "path": "../public/_nuxt/eHh7L9yj.js"
+    "etag": "\"37-XeraZKbzq9p6dvNLOaddgptz0Yk\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 55,
+    "path": "../public/_nuxt/DiVKPEEt.js"
+  },
+  "/_nuxt/DrFfZg2f.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"a8-9GuWFnaRlt5ni37qUnFlRXyDnks\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 168,
+    "path": "../public/_nuxt/DrFfZg2f.js"
+  },
+  "/_nuxt/DtfM8NNh.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"16c7-QGrlUn9p6wEbcLJmwc5RdivmQs4\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 5831,
+    "path": "../public/_nuxt/DtfM8NNh.js"
+  },
+  "/_nuxt/DutMvjiS.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"358d-oIW3xf2G3FCOs/gGibGjZD17/78\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 13709,
+    "path": "../public/_nuxt/DutMvjiS.js"
+  },
+  "/_nuxt/DyxEig7L.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"145-oAWqfGMF0LtmCUthFbOakHAuZXc\"",
+    "mtime": "2026-12-04T02:11:56.268Z",
+    "size": 325,
+    "path": "../public/_nuxt/DyxEig7L.js"
+  },
+  "/_nuxt/F_vv_3Wl.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"ea-5Q0YH8pm0EQP5eY+L0mX+YPJG/U\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 234,
+    "path": "../public/_nuxt/F_vv_3Wl.js"
+  },
+  "/_nuxt/MzotagE7.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"150-QNDXNF+PSZwixHnuyBajKXfXxgI\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 336,
+    "path": "../public/_nuxt/MzotagE7.js"
+  },
+  "/_nuxt/PvSjwUGZ.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"337-j1JHVhU/ALtZSKVJuMEttraiSjY\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 823,
+    "path": "../public/_nuxt/PvSjwUGZ.js"
+  },
+  "/_nuxt/T9wTGzaR.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"3481-aW6S5AIA6xsQISLRTlDbQRY6A0E\"",
+    "mtime": "2026-12-04T02:11:56.270Z",
+    "size": 13441,
+    "path": "../public/_nuxt/T9wTGzaR.js"
+  },
+  "/_nuxt/X7YNTkS_.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"7803-2sItdpi341uI04I4hF3NEZiy8sE\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 30723,
+    "path": "../public/_nuxt/X7YNTkS_.js"
+  },
+  "/_nuxt/XpMLoHPA.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"e6-d387yRL+Q1I9L1NzBvArFK1odNM\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 230,
+    "path": "../public/_nuxt/XpMLoHPA.js"
+  },
+  "/_nuxt/Ywk40w2z.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"174-dfGfK6FeD/4wxS0d9sAT8/atKL8\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 372,
+    "path": "../public/_nuxt/Ywk40w2z.js"
+  },
+  "/_nuxt/a-IKZPlM.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"ddd-OuYTcVY1o+VedfN9ynhKGaTttUA\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 3549,
+    "path": "../public/_nuxt/a-IKZPlM.js"
+  },
+  "/_nuxt/ZUWCXaXC.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"9d52-yCUTGlNGwm94BI+2IiBD4Yej/qI\"",
+    "mtime": "2026-12-04T02:11:56.269Z",
+    "size": 40274,
+    "path": "../public/_nuxt/ZUWCXaXC.js"
+  },
+  "/_nuxt/entry.DB_3_MSC.css": {
+    "type": "text/css; charset=utf-8",
+    "etag": "\"119cb-+6R9oWERzbjTy5hoL8VOHiEU1FQ\"",
+    "mtime": "2026-12-04T02:11:56.270Z",
+    "size": 72139,
+    "path": "../public/_nuxt/entry.DB_3_MSC.css"
   },
   "/_nuxt/error-404.DpKY_dMl.css": {
     "type": "text/css; charset=utf-8",
     "etag": "\"a8d-ikaaK5LbtZuaZygnIu5mAjYDRiQ\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
+    "mtime": "2026-12-04T02:11:56.269Z",
     "size": 2701,
     "path": "../public/_nuxt/error-404.DpKY_dMl.css"
   },
   "/_nuxt/error-500.CmR4p1fc.css": {
     "type": "text/css; charset=utf-8",
     "etag": "\"79f-oUFNPOuVEcj5aJV0yQGGzo21VAE\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
+    "mtime": "2026-12-04T02:11:56.269Z",
     "size": 1951,
     "path": "../public/_nuxt/error-500.CmR4p1fc.css"
   },
-  "/_nuxt/pYTlnPRf.js": {
+  "/_nuxt/j6-XFvaO.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"144-i9vnQY+/nVzpMboNT2Yd8nFNuIM\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
+    "etag": "\"9c-3aOQB5O5+L0igpgz+IM0Gnfqbo8\"",
+    "mtime": "2026-12-04T02:11:56.270Z",
+    "size": 156,
+    "path": "../public/_nuxt/j6-XFvaO.js"
+  },
+  "/_nuxt/mTTsEWlI.js": {
+    "type": "text/javascript; charset=utf-8",
+    "etag": "\"144-kvkomduqtURwqi5g8NKYaBd87BM\"",
+    "mtime": "2026-12-04T02:11:56.270Z",
     "size": 324,
-    "path": "../public/_nuxt/pYTlnPRf.js"
+    "path": "../public/_nuxt/mTTsEWlI.js"
   },
-  "/_nuxt/entry.BvgIiKzr.css": {
-    "type": "text/css; charset=utf-8",
-    "etag": "\"11969-cynKI3dvR7DJPe64UWcZaYpTHkg\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
-    "size": 72041,
-    "path": "../public/_nuxt/entry.BvgIiKzr.css"
+  "/_nuxt/builds/meta/4bb70899-e273-4d13-9e31-4f964eda4c69.json": {
+    "type": "application/json",
+    "etag": "\"58-C8FF8093ma5pxM/mWRehkiR7aI8\"",
+    "mtime": "2026-12-04T02:11:56.247Z",
+    "size": 88,
+    "path": "../public/_nuxt/builds/meta/4bb70899-e273-4d13-9e31-4f964eda4c69.json"
   },
-  "/_nuxt/s3VlTvzu.js": {
+  "/_nuxt/oFSXsCYz.js": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"155-NBv6wXOJA09zLfmalNbucbszblc\"",
-    "mtime": "2026-12-03T08:30:51.980Z",
-    "size": 341,
-    "path": "../public/_nuxt/s3VlTvzu.js"
-  },
-  "/_nuxt/tTY7Yiqh.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"ea-ce31RT3/2TbAfZ+4JAVIPZe2Ns0\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
-    "size": 234,
-    "path": "../public/_nuxt/tTY7Yiqh.js"
-  },
-  "/_nuxt/xFXHAMUU.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"1889-jxj81k0ewyP4IjGaJKWuADofLzE\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
-    "size": 6281,
-    "path": "../public/_nuxt/xFXHAMUU.js"
-  },
-  "/_nuxt/vETMziEI.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"a3b3-buBvkuv9dINxnB2XikQ+TDuw814\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
-    "size": 41907,
-    "path": "../public/_nuxt/vETMziEI.js"
-  },
-  "/_nuxt/x_MrpAx1.js": {
-    "type": "text/javascript; charset=utf-8",
-    "etag": "\"354b-Cw8wscu9j1OmlPYdaebSHcEjRXY\"",
-    "mtime": "2026-12-03T08:30:51.981Z",
-    "size": 13643,
-    "path": "../public/_nuxt/x_MrpAx1.js"
+    "etag": "\"337c-f8vn+gIgXA+NRHRho1yRiSEcVlA\"",
+    "mtime": "2026-12-04T02:11:56.270Z",
+    "size": 13180,
+    "path": "../public/_nuxt/oFSXsCYz.js"
   },
   "/_nuxt/builds/latest.json": {
     "type": "application/json",
-    "etag": "\"47-1+cSAkZaU7ZTT8bxE23/2bNjOk4\"",
-    "mtime": "2026-12-03T08:30:51.953Z",
+    "etag": "\"47-NHcpgR33/NQB9Gg3DHU/K9S1pVQ\"",
+    "mtime": "2026-12-04T02:11:56.250Z",
     "size": 71,
     "path": "../public/_nuxt/builds/latest.json"
-  },
-  "/_nuxt/builds/meta/67bc92e3-c352-469e-bf04-a01d846f18f5.json": {
-    "type": "application/json",
-    "etag": "\"58-jHJFpoMAoOdTzdFT7p93g+Tby0w\"",
-    "mtime": "2026-12-03T08:30:51.949Z",
-    "size": 88,
-    "path": "../public/_nuxt/builds/meta/67bc92e3-c352-469e-bf04-a01d846f18f5.json"
   }
 };
 
@@ -6240,7 +7283,7 @@ const _hm2wm0 = eventHandler((event) => {
   );
   let asset;
   const encodingHeader = String(
-    getRequestHeader(event, "accept-encoding") || ""
+    getRequestHeader$1(event, "accept-encoding") || ""
   );
   const encodings = [
     ...encodingHeader.split(",").map((e) => EncodingMap[e.trim()]).filter(Boolean).sort(),
@@ -6259,38 +7302,38 @@ const _hm2wm0 = eventHandler((event) => {
   if (!asset) {
     if (isPublicAssetURL(id)) {
       removeResponseHeader(event, "Cache-Control");
-      throw createError$1({ statusCode: 404 });
+      throw createError$2({ statusCode: 404 });
     }
     return;
   }
   if (asset.encoding !== void 0) {
     appendResponseHeader(event, "Vary", "Accept-Encoding");
   }
-  const ifNotMatch = getRequestHeader(event, "if-none-match") === asset.etag;
+  const ifNotMatch = getRequestHeader$1(event, "if-none-match") === asset.etag;
   if (ifNotMatch) {
     setResponseStatus(event, 304, "Not Modified");
     return "";
   }
-  const ifModifiedSinceH = getRequestHeader(event, "if-modified-since");
+  const ifModifiedSinceH = getRequestHeader$1(event, "if-modified-since");
   const mtimeDate = new Date(asset.mtime);
   if (ifModifiedSinceH && asset.mtime && new Date(ifModifiedSinceH) >= mtimeDate) {
     setResponseStatus(event, 304, "Not Modified");
     return "";
   }
   if (asset.type && !getResponseHeader(event, "Content-Type")) {
-    setResponseHeader(event, "Content-Type", asset.type);
+    setResponseHeader$1(event, "Content-Type", asset.type);
   }
   if (asset.etag && !getResponseHeader(event, "ETag")) {
-    setResponseHeader(event, "ETag", asset.etag);
+    setResponseHeader$1(event, "ETag", asset.etag);
   }
   if (asset.mtime && !getResponseHeader(event, "Last-Modified")) {
-    setResponseHeader(event, "Last-Modified", mtimeDate.toUTCString());
+    setResponseHeader$1(event, "Last-Modified", mtimeDate.toUTCString());
   }
   if (asset.encoding && !getResponseHeader(event, "Content-Encoding")) {
-    setResponseHeader(event, "Content-Encoding", asset.encoding);
+    setResponseHeader$1(event, "Content-Encoding", asset.encoding);
   }
   if (asset.size > 0 && !getResponseHeader(event, "Content-Length")) {
-    setResponseHeader(event, "Content-Length", asset.size);
+    setResponseHeader$1(event, "Content-Length", asset.size);
   }
   const data = readAsset(id);
   return typeof data?.then === "function" ? data.then(
@@ -6300,24 +7343,70 @@ const _hm2wm0 = eventHandler((event) => {
 function assertAssetData(event, data) {
   if (data === null || data === void 0) {
     removeResponseHeader(event, "Cache-Control");
-    throw createError$1({ statusCode: 404 });
+    throw createError$2({ statusCode: 404 });
   }
   return data;
 }
 
-const _SxA8c9 = defineEventHandler(() => {});
+const localeHashes = {"en":"bf6cec2e","km":"bf6cec2e"};
+const _messagesHandler = defineEventHandler(async (event) => {
+  const locale = getRouterParam(event, "locale");
+  if (!locale) {
+    throw createError({ status: 400, message: "Locale not specified." });
+  }
+  const ctx = tryUseI18nContext(event) || await initializeI18nContext(event);
+  if (ctx.localeConfigs && !Object.hasOwn(ctx.localeConfigs, locale)) {
+    throw createError({ status: 404, message: `Locale '${locale}' not found.` });
+  }
+  const messages = await ctx.loadMessages(locale);
+  return messages;
+});
+const getCacheKey = (event) => [getRouterParam(event, "locale") ?? "null", getRouterParam(event, "hash") ?? "null"].join("-");
+async function shouldBypassCache(event) {
+  const locale = getRouterParam(event, "locale");
+  if (locale == null) {
+    return false;
+  }
+  const ctx = tryUseI18nContext(event) || await initializeI18nContext(event);
+  return !ctx.localeConfigs?.[locale]?.cacheable;
+}
+const _cachedMessageLoader = defineCachedFunction(_messagesHandler, {
+  name: "i18n:messages-internal",
+  maxAge: 60 * 60 * 24,
+  getKey: getCacheKey,
+  shouldBypassCache
+});
+const _messagesHandlerCached = defineCachedHandler(_cachedMessageLoader, {
+  name: "i18n:messages",
+  maxAge: 10,
+  swr: false,
+  getKey: getCacheKey,
+  shouldBypassCache
+});
+const messagesHandler = _messagesHandlerCached;
+const _slmZWz = defineEventHandler((event) => {
+  const locale = getRouterParam(event, "locale");
+  if (locale != null && getRouterParam(event, "hash") === localeHashes[locale]) {
+    return messagesHandler(event);
+  }
+  setResponseHeader(event, "cache-control", "no-store");
+  return _messagesHandler(event);
+});
+
+const _SxA8c9 = defineEventHandler$1(() => {});
 
 const _lazy_L8IFDW = () => import('../routes/renderer.mjs').then(function (n) { return n.r; });
 
 const handlers = [
   { route: '', handler: _hm2wm0, lazy: false, middleware: true, method: undefined },
   { route: '/__nuxt_error', handler: _lazy_L8IFDW, lazy: true, middleware: false, method: undefined },
+  { route: '/_i18n/:hash/:locale/messages.json', handler: _slmZWz, lazy: false, middleware: false, method: undefined },
   { route: '/__nuxt_island/**', handler: _SxA8c9, lazy: false, middleware: false, method: undefined },
   { route: '/**', handler: _lazy_L8IFDW, lazy: true, middleware: false, method: undefined }
 ];
 
 function createNitroApp() {
-  const config = useRuntimeConfig();
+  const config = useRuntimeConfig$1();
   const hooks = createHooks();
   const captureError = (error, context = {}) => {
     const promise = hooks.callHookParallel("error", error, context).catch((error_) => {
@@ -6457,15 +7546,19 @@ function useNitroApp() {
 }
 runNitroPlugins(nitroApp$1);
 
+function defineNitroPlugin(def) {
+  return def;
+}
+
 function defineRenderHandler(render) {
-  const runtimeConfig = useRuntimeConfig();
+  const runtimeConfig = useRuntimeConfig$1();
   return eventHandler(async (event) => {
     const nitroApp = useNitroApp();
     const ctx = { event, render, response: void 0 };
     await nitroApp.hooks.callHook("render:before", ctx);
     if (!ctx.response) {
       if (event.path === `${runtimeConfig.app.baseURL}favicon.ico`) {
-        setResponseHeader(event, "Content-Type", "image/x-icon");
+        setResponseHeader$1(event, "Content-Type", "image/x-icon");
         return send(
           event,
           "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
@@ -6761,7 +7854,7 @@ const listener = server.listen(path ? { path } : { port, host }, (err) => {
     console.log(`Listening on unix socket ${addressInfo}`);
     return;
   }
-  const baseURL = (useRuntimeConfig().app.baseURL || "").replace(/\/$/, "");
+  const baseURL = (useRuntimeConfig$1().app.baseURL || "").replace(/\/$/, "");
   const url = `${protocol}://${addressInfo.family === "IPv6" ? `[${addressInfo.address}]` : addressInfo.address}:${addressInfo.port}${baseURL}`;
   console.log(`Listening on ${url}`);
 });
@@ -6769,5 +7862,5 @@ trapUnhandledNodeErrors();
 setupGracefulShutdown(listener, nitroApp);
 const nodeServer = {};
 
-export { $fetch as $, setResponseHeader as A, klona as B, getRequestHeader as C, isEqual as D, splitCookiesString as E, getResponseHeader as F, setCookie as G, getCookie as H, deleteCookie as I, withQuery as J, sanitizeStatusCode as K, parseURL as L, decodePath as M, NUXT_PRERENDER_NO_SSR_ROUTES as N, isScriptProtocol as O, parseQuery as P, hasProtocol as Q, withTrailingSlash as R, withoutTrailingSlash as S, nodeServer as T, appRootTag as a, appRootAttrs as b, appSpaLoaderTag as c, appSpaLoaderAttrs as d, createError$1 as e, useNitroApp as f, getRouteRules as g, createHead as h, unheadOptions as i, joinRelativeURL as j, appId as k, getQuery as l, appHead as m, destr as n, NUXT_SSR_STREAMING as o, appTeleportAttrs as p, NUXT_NO_SCRIPTS_PATTERNS as q, renderSSRHeadOptions as r, relative as s, joinURL as t, useRuntimeConfig as u, appTeleportTag as v, writeEarlyHints as w, NUXT_PAGE_PATTERNS as x, defineRenderHandler as y, toRequestEvent as z };
+export { $fetch as $, setResponseHeader$1 as A, klona as B, parse as C, getRequestHeader$1 as D, parseSetCookie as E, isEqual as F, splitCookiesString as G, getResponseHeader as H, setCookie$1 as I, getCookie as J, deleteCookie as K, getRequestURL$1 as L, withoutFragment as M, NUXT_PRERENDER_NO_SSR_ROUTES as N, withQuery as O, sanitizeStatusCode as P, parseURL as Q, decodePath as R, hasProtocol as S, withBase as T, parseQuery as U, createDefu as V, parsePath as W, isScriptProtocol as X, withTrailingSlash as Y, withoutTrailingSlash as Z, nodeServer as _, appRootTag as a, appRootAttrs as b, appSpaLoaderTag as c, appSpaLoaderAttrs as d, createError$2 as e, useNitroApp as f, getRouteRules as g, createHead as h, unheadOptions as i, joinRelativeURL as j, appId as k, getQuery as l, appHead as m, destr as n, NUXT_SSR_STREAMING as o, appTeleportAttrs as p, NUXT_NO_SCRIPTS_PATTERNS as q, renderSSRHeadOptions as r, relative as s, joinURL as t, useRuntimeConfig$1 as u, appTeleportTag as v, writeEarlyHints as w, NUXT_PAGE_PATTERNS as x, defineRenderHandler as y, toRequestEvent as z };
 //# sourceMappingURL=nitro.mjs.map

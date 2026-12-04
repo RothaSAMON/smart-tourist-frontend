@@ -312,9 +312,9 @@ onUnmounted(() => {
     <LayoutAppNavbar variant="solid" />
 
     <CommonPageHeroBanner
-      title="Choose Your Way To"
-      accent-word="Travel"
-      subtitle="Create a trip, set your days and budget, and organize your Cambodia stops day by day."
+      :title="$t('planner.heroTitle')"
+      :accent-word="$t('planner.heroAccent')"
+      :subtitle="$t('planner.heroSubtitle')"
     />
 
     <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -343,13 +343,13 @@ onUnmounted(() => {
         class="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
       >
         <LogIn class="size-8 text-muted-foreground" />
-        <h2 class="mt-3 text-lg font-bold">Sign in to plan your trip</h2>
+        <h2 class="mt-3 text-lg font-bold">{{ $t('planner.signInTitle') }}</h2>
         <p class="mt-1 max-w-sm text-sm text-muted-foreground">
-          Log in to create itineraries, add destination stops day by day, and track your budget.
+          {{ $t('planner.signInSubtitle') }}
         </p>
         <NuxtLink to="/auth/login" class="mt-5">
           <UiButton variant="brand" size="sm" class="px-6 font-semibold">
-            Log in
+            {{ $t('nav.login') }}
           </UiButton>
         </NuxtLink>
       </div>
@@ -377,7 +377,7 @@ onUnmounted(() => {
             <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
             <UiInput
               v-model="searchQuery"
-              placeholder="Search trips..."
+              :placeholder="$t('planner.searchPlaceholder')"
               class="pl-10"
             />
           </div>
@@ -396,7 +396,7 @@ onUnmounted(() => {
               @click="openCreateForm"
             >
               <Plus class="size-4" />
-              New Trip
+              {{ $t('planner.newTrip') }}
             </UiButton>
           </div>
         </div>
@@ -417,7 +417,7 @@ onUnmounted(() => {
             @click="loadItineraries(currentPage)"
           >
             <RefreshCw class="size-3.5" />
-            Try Again
+            {{ $t('common.tryAgain') }}
           </UiButton>
         </div>
 
@@ -460,7 +460,7 @@ onUnmounted(() => {
               <div class="flex flex-wrap items-center gap-1.5">
                 <UiBadge variant="brand" class="font-semibold">
                   <Calendar class="size-3" />
-                  {{ trip.total_days }} {{ trip.total_days === 1 ? 'Day' : 'Days' }}
+                  {{ trip.total_days }} {{ trip.total_days === 1 ? $t('planner.day') : $t('planner.days') }}
                 </UiBadge>
                 <UiBadge variant="secondary">
                   <DollarSign class="size-3" />
@@ -472,7 +472,7 @@ onUnmounted(() => {
                 >
                   <MapPin class="size-3" />
                   {{ getStopsCount(trip) }}
-                  {{ getStopsCount(trip) === 1 ? 'stop' : 'stops' }}
+                  {{ getStopsCount(trip) === 1 ? $t('planner.stop') : $t('planner.stops') }}
                 </UiBadge>
               </div>
 
@@ -495,7 +495,7 @@ onUnmounted(() => {
                 :to="`/planner/${trip.id}`"
               >
                 <UiButton variant="outline" size="sm" class="h-8 px-3 text-xs font-semibold">
-                  Open Plan
+                  {{ $t('planner.openPlan') }}
                   <ArrowRight class="size-3.5" />
                 </UiButton>
               </NuxtLink>
@@ -536,9 +536,9 @@ onUnmounted(() => {
           class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center"
         >
           <Calendar class="size-9 text-muted-foreground/70" />
-          <p class="mt-3 text-base font-semibold">No trips planned yet</p>
+          <p class="mt-3 text-base font-semibold">{{ $t('planner.emptyTitle') }}</p>
           <p class="mt-1 max-w-sm text-sm text-muted-foreground">
-            Create your first itinerary to start organizing attractions day by day.
+            {{ $t('planner.emptySubtitle') }}
           </p>
           <UiButton
             v-if="canCreateItineraries"
@@ -548,7 +548,7 @@ onUnmounted(() => {
             @click="openCreateForm"
           >
             <Plus class="size-4" />
-            New Trip
+            {{ $t('planner.newTrip') }}
           </UiButton>
         </div>
 
@@ -565,7 +565,7 @@ onUnmounted(() => {
             @click="goToPage(currentPage - 1)"
           >
             <ChevronLeft class="size-4" />
-            Previous
+            {{ $t('common.previous') }}
           </UiButton>
 
           <UiButton
@@ -585,7 +585,7 @@ onUnmounted(() => {
             :disabled="currentPage >= paginationMeta.last_page"
             @click="goToPage(currentPage + 1)"
           >
-            Next
+            {{ $t('common.next') }}
             <ChevronRight class="size-4" />
           </UiButton>
         </nav>
@@ -611,7 +611,7 @@ onUnmounted(() => {
       >
         <UiAlertDialogContent>
           <UiAlertDialogHeader>
-            <UiAlertDialogTitle>Delete itinerary?</UiAlertDialogTitle>
+            <UiAlertDialogTitle>{{ $t('planner.deleteTitle') }}</UiAlertDialogTitle>
             <UiAlertDialogDescription>
               This will permanently delete
               <span class="font-semibold text-foreground">
@@ -622,7 +622,7 @@ onUnmounted(() => {
           </UiAlertDialogHeader>
           <UiAlertDialogFooter>
             <UiAlertDialogCancel :disabled="isDeleting">
-              Cancel
+              {{ $t('common.cancel') }}
             </UiAlertDialogCancel>
             <UiButton
               variant="default"
@@ -631,7 +631,7 @@ onUnmounted(() => {
               @click="handleConfirmDelete"
             >
               <Loader2 v-if="isDeleting" class="size-4 animate-spin" />
-              {{ isDeleting ? 'Deleting...' : 'Delete' }}
+              {{ isDeleting ? $t('common.deleting') : $t('common.delete') }}
             </UiButton>
           </UiAlertDialogFooter>
         </UiAlertDialogContent>

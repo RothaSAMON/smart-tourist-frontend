@@ -3,27 +3,28 @@ import { Compass } from '@lucide/vue'
 import { Permission } from '@/enums/permission'
 
 const currentYear = new Date().getFullYear()
+const { t } = useI18n()
 const { canViewOrPublic } = usePermissions()
 
-const footerLinks = [
-  { label: 'Explore', to: '/explore', permission: Permission.VIEW_ATTRACTIONS },
+const footerLinks = computed(() => [
+  { label: t('footer.explore'), to: '/explore', permission: Permission.VIEW_ATTRACTIONS },
   {
-    label: 'Provinces & Events',
+    label: t('footer.provincesEvents'),
     to: '/provinces',
     permission: Permission.VIEW_PROVINCES,
   },
   {
-    label: 'Planner',
+    label: t('footer.planner'),
     to: '/planner',
     permission: Permission.VIEW_ITINERARIES,
   },
-  { label: 'Tourist Profile', to: '/profile', permission: null },
+  { label: t('footer.profile'), to: '/profile', permission: null },
   {
-    label: 'Business Portal',
+    label: t('footer.business'),
     to: '/business',
     permission: Permission.VIEW_BUSINESSES,
   },
-]
+])
 </script>
 
 <template>
@@ -43,7 +44,7 @@ const footerLinks = [
       </NuxtLink>
 
       <p class="text-center text-xs text-muted-foreground sm:text-left">
-        RokMerl — Cambodia Tourism Recommendations Platform &copy; {{ currentYear }}. All rights reserved.
+        {{ $t('footer.copyright', { year: currentYear }) }}
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-muted-foreground">
@@ -59,7 +60,7 @@ const footerLinks = [
             v-else
             type="button"
             disabled
-            title="You don't have permission to access this menu"
+            :title="$t('nav.noPermission')"
             class="cursor-not-allowed opacity-45"
           >
             {{ link.label }}

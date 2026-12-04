@@ -192,11 +192,11 @@ async function handleSavePassword() {
     <LayoutAppNavbar variant="solid" />
 
     <CommonPageHeroBanner
-      title="Account"
-      accent-word="Settings"
-      subtitle="Update your profile details, contact information, and password security."
+      :title="$t('settings.heroTitle')"
+      :accent-word="$t('settings.heroAccent')"
+      :subtitle="$t('settings.heroSubtitle')"
       back-to="/profile"
-      back-label="Back to Profile"
+      :back-label="$t('settings.backToProfile')"
     />
 
     <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
@@ -212,7 +212,7 @@ async function handleSavePassword() {
         </p>
         <NuxtLink to="/auth/login" class="mt-5">
           <UiButton variant="brand" size="sm" class="px-6 font-semibold">
-            Log in
+            {{ $t('nav.login') }}
           </UiButton>
         </NuxtLink>
       </div>
@@ -246,11 +246,11 @@ async function handleSavePassword() {
           <UiTabsList class="grid w-full max-w-md grid-cols-2">
             <UiTabsTrigger value="profile" class="gap-1.5 text-xs sm:text-sm">
               <User class="size-4" />
-              Profile Info
+              {{ $t('settings.profileTab') }}
             </UiTabsTrigger>
             <UiTabsTrigger value="password" class="gap-1.5 text-xs sm:text-sm">
               <KeyRound class="size-4" />
-              Change Password
+              {{ $t('settings.passwordTab') }}
             </UiTabsTrigger>
           </UiTabsList>
 
@@ -258,16 +258,16 @@ async function handleSavePassword() {
           <UiTabsContent value="profile" class="mt-0">
             <UiCard>
               <UiCardHeader>
-                <UiCardTitle class="text-lg">Personal Information</UiCardTitle>
+                <UiCardTitle class="text-lg">{{ $t('settings.personalInfoTitle') }}</UiCardTitle>
                 <UiCardDescription>
-                  Update your name, email address, or phone number. Only changed fields will be submitted.
+                  {{ $t('settings.personalInfoSubtitle') }}
                 </UiCardDescription>
               </UiCardHeader>
 
               <form @submit.prevent="handleSaveProfile">
                 <UiCardContent class="space-y-4">
                   <div class="space-y-1.5">
-                    <UiLabel for="settings-name">Full Name</UiLabel>
+                    <UiLabel for="settings-name">{{ $t('settings.fullName') }}</UiLabel>
                     <UiInput
                       id="settings-name"
                       v-model="profileForm.name"
@@ -280,7 +280,7 @@ async function handleSavePassword() {
 
                   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="space-y-1.5">
-                      <UiLabel for="settings-email">Email Address</UiLabel>
+                      <UiLabel for="settings-email">{{ $t('settings.emailAddress') }}</UiLabel>
                       <UiInput
                         id="settings-email"
                         v-model="profileForm.email"
@@ -293,7 +293,7 @@ async function handleSavePassword() {
                     </div>
 
                     <div class="space-y-1.5">
-                      <UiLabel for="settings-phone">Phone Number</UiLabel>
+                      <UiLabel for="settings-phone">{{ $t('settings.phoneNumber') }}</UiLabel>
                       <UiInput
                         id="settings-phone"
                         v-model="profileForm.phone"
@@ -315,7 +315,7 @@ async function handleSavePassword() {
                       type="checkbox"
                       class="size-4 rounded border-border accent-brand-lime"
                     />
-                    <span>Also update password with this save</span>
+                    <span>{{ $t('settings.alsoUpdatePassword') }}</span>
                   </label>
 
                   <div
@@ -323,13 +323,13 @@ async function handleSavePassword() {
                     class="space-y-3 rounded-2xl border border-border/80 bg-muted/25 p-4"
                   >
                     <div class="space-y-1.5">
-                      <UiLabel for="settings-auth-pwd">Current Password</UiLabel>
+                      <UiLabel for="settings-auth-pwd">{{ $t('settings.currentPassword') }}</UiLabel>
                       <UiInput
                         id="settings-auth-pwd"
                         v-model="profileForm.auth_password"
                         type="password"
                         autocomplete="current-password"
-                        placeholder="Enter current password"
+                        placeholder="••••••••"
                       />
                       <p
                         v-if="fieldErrors.auth_password"
@@ -341,13 +341,13 @@ async function handleSavePassword() {
 
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div class="space-y-1.5">
-                        <UiLabel for="settings-new-pwd">New Password</UiLabel>
+                        <UiLabel for="settings-new-pwd">{{ $t('settings.newPassword') }}</UiLabel>
                         <UiInput
                           id="settings-new-pwd"
                           v-model="profileForm.new_password"
                           type="password"
                           autocomplete="new-password"
-                          placeholder="Enter new password"
+                          placeholder="••••••••"
                         />
                         <p
                           v-if="fieldErrors.new_password"
@@ -359,14 +359,14 @@ async function handleSavePassword() {
 
                       <div class="space-y-1.5">
                         <UiLabel for="settings-new-pwd-confirm">
-                          Confirm New Password
+                          {{ $t('settings.confirmNewPassword') }}
                         </UiLabel>
                         <UiInput
                           id="settings-new-pwd-confirm"
                           v-model="profileForm.new_password_confirmation"
                           type="password"
                           autocomplete="new-password"
-                          placeholder="Re-enter new password"
+                          placeholder="••••••••"
                         />
                       </div>
                     </div>
@@ -376,7 +376,7 @@ async function handleSavePassword() {
                 <UiCardFooter class="justify-end gap-2 border-t border-border/60 pt-4">
                   <NuxtLink to="/profile">
                     <UiButton type="button" variant="outline" :disabled="isSaving">
-                      Cancel
+                      {{ $t('common.cancel') }}
                     </UiButton>
                   </NuxtLink>
                   <UiButton
@@ -387,7 +387,7 @@ async function handleSavePassword() {
                   >
                     <Loader2 v-if="isSaving" class="size-4 animate-spin" />
                     <Save v-else class="size-4" />
-                    {{ isSaving ? 'Saving...' : 'Save Changes' }}
+                    {{ isSaving ? $t('common.saving') : $t('common.saveChanges') }}
                   </UiButton>
                 </UiCardFooter>
               </form>
@@ -398,22 +398,22 @@ async function handleSavePassword() {
           <UiTabsContent value="password" class="mt-0">
             <UiCard>
               <UiCardHeader>
-                <UiCardTitle class="text-lg">Change Password</UiCardTitle>
+                <UiCardTitle class="text-lg">{{ $t('settings.changePasswordTitle') }}</UiCardTitle>
                 <UiCardDescription>
-                  Update your password to keep your RokMerl account secure.
+                  {{ $t('settings.changePasswordSubtitle') }}
                 </UiCardDescription>
               </UiCardHeader>
 
               <form @submit.prevent="handleSavePassword">
                 <UiCardContent class="space-y-4">
                   <div class="space-y-1.5">
-                    <UiLabel for="pwd-old">Current Password</UiLabel>
+                    <UiLabel for="pwd-old">{{ $t('settings.currentPassword') }}</UiLabel>
                     <UiInput
                       id="pwd-old"
                       v-model="passwordForm.old_password"
                       type="password"
                       autocomplete="current-password"
-                      placeholder="Enter current password"
+                      placeholder="••••••••"
                       required
                     />
                     <p
@@ -426,13 +426,13 @@ async function handleSavePassword() {
 
                   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="space-y-1.5">
-                      <UiLabel for="pwd-new">New Password</UiLabel>
+                      <UiLabel for="pwd-new">{{ $t('settings.newPassword') }}</UiLabel>
                       <UiInput
                         id="pwd-new"
                         v-model="passwordForm.new_password"
                         type="password"
                         autocomplete="new-password"
-                        placeholder="Enter new password"
+                        placeholder="••••••••"
                         required
                       />
                       <p
@@ -444,13 +444,13 @@ async function handleSavePassword() {
                     </div>
 
                     <div class="space-y-1.5">
-                      <UiLabel for="pwd-confirm">Confirm New Password</UiLabel>
+                      <UiLabel for="pwd-confirm">{{ $t('settings.confirmNewPassword') }}</UiLabel>
                       <UiInput
                         id="pwd-confirm"
                         v-model="passwordForm.new_password_confirmation"
                         type="password"
                         autocomplete="new-password"
-                        placeholder="Re-enter new password"
+                        placeholder="••••••••"
                         required
                       />
                     </div>
@@ -460,7 +460,7 @@ async function handleSavePassword() {
                 <UiCardFooter class="justify-end gap-2 border-t border-border/60 pt-4">
                   <NuxtLink to="/profile">
                     <UiButton type="button" variant="outline" :disabled="isSaving">
-                      Cancel
+                      {{ $t('common.cancel') }}
                     </UiButton>
                   </NuxtLink>
                   <UiButton
@@ -471,7 +471,7 @@ async function handleSavePassword() {
                   >
                     <Loader2 v-if="isSaving" class="size-4 animate-spin" />
                     <KeyRound v-else class="size-4" />
-                    {{ isSaving ? 'Updating...' : 'Update Password' }}
+                    {{ isSaving ? $t('settings.updating') : $t('settings.updatePassword') }}
                   </UiButton>
                 </UiCardFooter>
               </form>

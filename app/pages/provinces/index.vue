@@ -60,9 +60,9 @@ onMounted(() => {
     <LayoutAppNavbar variant="solid" />
 
     <CommonPageHeroBanner
-      title="Explore Cambodia By"
-      accent-word="Province"
-      subtitle="Select any province below to discover upcoming festivals, cultural celebrations, and local events happening there."
+      :title="$t('provinces.heroTitle')"
+      :accent-word="$t('provinces.heroAccent')"
+      :subtitle="$t('provinces.heroSubtitle')"
     />
 
     <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -89,15 +89,15 @@ onMounted(() => {
             <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
             <UiInput
               v-model="searchQuery"
-              placeholder="Search province (e.g. Siem Reap, Kampot)..."
+              :placeholder="$t('provinces.searchPlaceholder')"
               class="pl-10"
             />
           </div>
 
           <p class="text-sm text-muted-foreground">
-            Showing
+            {{ $t('provinces.showing') }}
             <span class="font-semibold text-foreground">{{ filteredProvinces.length }}</span>
-            of {{ apiProvinces.length }} provinces
+            {{ $t('provinces.of') }} {{ apiProvinces.length }} {{ $t('provinces.provinces') }}
           </p>
         </div>
 
@@ -117,7 +117,7 @@ onMounted(() => {
             @click="loadProvinces(true)"
           >
             <RefreshCw class="size-3.5" />
-            Try Again
+            {{ $t('common.tryAgain') }}
           </UiButton>
         </div>
 
@@ -206,15 +206,15 @@ onMounted(() => {
                 <span class="text-muted-foreground">
                   {{
                     province.events_count != null
-                      ? `${province.events_count} ${province.events_count === 1 ? 'event' : 'events'}`
-                      : '0 events'
+                      ? `${province.events_count} ${province.events_count === 1 ? $t('provinces.eventSingular') : $t('provinces.eventPlural')}`
+                      : `0 ${$t('provinces.eventPlural')}`
                   }}
                 </span>
                 <span
                   v-if="canPreviewProvinces"
                   class="inline-flex items-center gap-1 font-semibold text-foreground transition-transform group-hover:translate-x-0.5"
                 >
-                  Events
+                  {{ $t('provinces.events') }}
                   <ArrowRight class="size-3.5" />
                 </span>
               </UiCardFooter>
@@ -237,7 +237,7 @@ onMounted(() => {
             class="mt-4"
             @click="searchQuery = ''"
           >
-            Clear Search
+            {{ $t('common.reset') }}
           </UiButton>
         </div>
       </template>

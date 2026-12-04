@@ -45,13 +45,13 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
       <div>
         <UiBadge variant="brand" class="mb-2.5 font-semibold">
           <Building2 class="size-3.5" />
-          Local Partners
+          {{ $t('home.businessesBadge') }}
         </UiBadge>
         <h2 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Trusted Local Businesses &amp; Services
+          {{ $t('home.businessesTitle') }}
         </h2>
         <p class="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Hotels, Khmer restaurants, coffee shops, homestays, tour guides, and transport across Cambodia.
+          {{ $t('home.businessesSubtitle') }}
         </p>
       </div>
 
@@ -59,7 +59,7 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
         to="/business"
         class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground transition-colors hover:text-muted-foreground"
       >
-        View All Businesses
+        {{ $t('home.viewAllBusinesses') }}
         <ArrowRight class="size-4" />
       </NuxtLink>
     </div>
@@ -75,7 +75,7 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
       </p>
       <UiButton variant="brand" size="sm" class="mt-4" @click="emit('retry')">
         <RefreshCw class="size-3.5" />
-        Retry
+        {{ $t('common.retry') }}
       </UiButton>
     </div>
 
@@ -133,7 +133,7 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
             v-if="getBusinessImages(biz).length > 1"
             class="absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs"
           >
-            {{ getBusinessImages(biz).length }} photos
+            {{ getBusinessImages(biz).length }} {{ $t('common.photos') }}
           </span>
         </component>
 
@@ -176,7 +176,7 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
             class="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
           >
             <Globe class="size-3.5 shrink-0" />
-            <span class="truncate">Visit Website</span>
+            <span class="truncate">{{ $t('home.visitWebsite') }}</span>
             <ExternalLink class="size-3 shrink-0" />
           </a>
         </UiCardContent>
@@ -187,7 +187,7 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
         >
           <NuxtLink :to="`/businesses/${biz.id}`" class="w-full">
             <UiButton variant="outline" size="sm" class="w-full font-semibold">
-              Explore Business
+              {{ $t('home.exploreBusiness') }}
             </UiButton>
           </NuxtLink>
         </UiCardFooter>
@@ -200,10 +200,10 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
       class="mt-7 rounded-2xl border border-dashed border-border py-12 text-center"
     >
       <p class="text-sm font-semibold text-foreground">
-        No local businesses published yet
+        {{ $t('home.noBusinessesYet') }}
       </p>
       <NuxtLink v-if="canCreate" to="/business" class="mt-3 inline-block">
-        <UiButton variant="brand" size="sm">Register a Business</UiButton>
+        <UiButton variant="brand" size="sm">{{ $t('home.registerBusiness') }}</UiButton>
       </NuxtLink>
     </div>
   </section>

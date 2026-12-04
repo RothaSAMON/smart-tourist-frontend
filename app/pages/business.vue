@@ -315,9 +315,9 @@ async function handleConfirmDelete() {
     <LayoutAppNavbar variant="solid" />
 
     <CommonPageHeroBanner
-      title="Trusted Local"
-      accent-word="Businesses"
-      subtitle="Discover hotels, Khmer restaurants, coffee shops, homestays, tour guides, and local transport across Cambodia."
+      :title="$t('business.heroTitle')"
+      :accent-word="$t('business.heroAccent')"
+      :subtitle="$t('business.heroSubtitle')"
     />
 
     <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -348,7 +348,7 @@ async function handleConfirmDelete() {
               <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
               <UiInput
                 v-model="searchQuery"
-                placeholder="Search business name, province, or address..."
+                :placeholder="$t('business.searchPlaceholder')"
                 class="pl-10"
               />
             </div>
@@ -356,8 +356,8 @@ async function handleConfirmDelete() {
             <CommonSearchableSelect
               v-model="selectedProvince"
               :options="provinceFilterOptions"
-              placeholder="Select province..."
-              search-placeholder="Search province..."
+              :placeholder="$t('business.provincePlaceholder')"
+              :search-placeholder="$t('business.provincePlaceholder')"
               aria-label="Filter businesses by province"
               clearable
             />
@@ -365,8 +365,8 @@ async function handleConfirmDelete() {
             <CommonSearchableSelect
               v-model="selectedCategory"
               :options="categoryOptions"
-              placeholder="Select category..."
-              search-placeholder="Search category..."
+              :placeholder="$t('business.categoryPlaceholder')"
+              :search-placeholder="$t('business.categoryPlaceholder')"
               aria-label="Filter businesses by category"
               clearable
             />
@@ -387,7 +387,7 @@ async function handleConfirmDelete() {
 
             <UiButton variant="ghost" size="sm" @click="resetFilters">
               <RotateCcw class="size-3.5" />
-              Reset
+              {{ $t('common.reset') }}
             </UiButton>
           </div>
         </UiCardContent>
@@ -396,12 +396,12 @@ async function handleConfirmDelete() {
       <!-- Results Toolbar -->
       <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-muted-foreground">
-          Showing
+          {{ $t('business.showing') }}
           <span class="font-semibold text-foreground">{{ filteredBusinesses.length }}</span>
-          businesses
+          {{ $t('business.businesses') }}
           <span v-if="paginationMeta">
-            (Page {{ paginationMeta.current_page }} of {{ paginationMeta.last_page }} ·
-            {{ paginationMeta.total }} total)
+            ({{ paginationMeta.current_page }} / {{ paginationMeta.last_page }} ·
+            {{ paginationMeta.total }})
           </span>
         </p>
 
@@ -413,7 +413,7 @@ async function handleConfirmDelete() {
           @click="openCreateForm"
         >
           <Plus class="size-4" />
-          Add Business
+          {{ $t('business.addBusiness') }}
         </UiButton>
       </div>
 
@@ -424,7 +424,7 @@ async function handleConfirmDelete() {
       >
         <Lock class="size-8 text-muted-foreground" />
         <p class="mt-3 text-base font-semibold text-foreground">
-          You don't have permission to view businesses
+          {{ $t('business.noViewPermission') }}
         </p>
         <p class="mt-1 max-w-sm text-sm text-muted-foreground">
           Your account role does not currently have the <code class="rounded bg-muted px-1.5 py-0.5 text-xs">view businesses</code> permission.
@@ -447,7 +447,7 @@ async function handleConfirmDelete() {
           @click="loadBusinesses(currentPage)"
         >
           <RefreshCw class="size-3.5" />
-          Try Again
+          {{ $t('common.tryAgain') }}
         </UiButton>
       </div>
 
@@ -513,7 +513,7 @@ async function handleConfirmDelete() {
               v-if="getBusinessImages(biz).length > 1"
               class="absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs"
             >
-              {{ getBusinessImages(biz).length }} photos
+              {{ getBusinessImages(biz).length }} {{ $t('common.photos') }}
             </span>
           </component>
 
@@ -558,7 +558,7 @@ async function handleConfirmDelete() {
               class="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
             >
               <Globe class="size-3.5 shrink-0" />
-              <span class="truncate">Visit Website</span>
+              <span class="truncate">{{ $t('home.visitWebsite') }}</span>
               <ExternalLink class="size-3 shrink-0" />
             </a>
           </UiCardContent>
@@ -569,7 +569,7 @@ async function handleConfirmDelete() {
           >
             <NuxtLink v-if="canPreviewBusinesses" :to="`/businesses/${biz.id}`">
               <UiButton variant="outline" size="sm" class="h-8 px-3 text-xs font-semibold">
-                View Details
+                {{ $t('common.viewDetails') }}
               </UiButton>
             </NuxtLink>
             <span v-else />
@@ -586,7 +586,7 @@ async function handleConfirmDelete() {
                 @click="openEditForm(biz)"
               >
                 <Pencil class="size-3.5" />
-                Edit
+                {{ $t('common.edit') }}
               </UiButton>
               <UiButton
                 v-if="canDeleteRecord('businesses', biz)"
@@ -596,7 +596,7 @@ async function handleConfirmDelete() {
                 @click="openDeleteDialog(biz)"
               >
                 <Trash2 class="size-3.5" />
-                Delete
+                {{ $t('common.delete') }}
               </UiButton>
             </div>
           </UiCardFooter>
@@ -608,13 +608,13 @@ async function handleConfirmDelete() {
         v-else
         class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center"
       >
-        <p class="text-base font-semibold">No businesses found</p>
+        <p class="text-base font-semibold">{{ $t('business.emptyTitle') }}</p>
         <p class="mt-1 text-sm text-muted-foreground">
-          Try clearing your search filters or add a new business.
+          {{ $t('business.emptySubtitle') }}
         </p>
         <div class="mt-4 flex items-center gap-2">
           <UiButton variant="outline" size="sm" @click="resetFilters">
-            Reset Filters
+            {{ $t('common.resetFilters') }}
           </UiButton>
           <UiButton
             v-if="canCreateBusinesses"
@@ -623,7 +623,7 @@ async function handleConfirmDelete() {
             @click="openCreateForm"
           >
             <Plus class="size-4" />
-            Add Business
+            {{ $t('business.addBusiness') }}
           </UiButton>
         </div>
       </div>
@@ -641,7 +641,7 @@ async function handleConfirmDelete() {
           @click="goToPage(currentPage - 1)"
         >
           <ChevronLeft class="size-4" />
-          Previous
+          {{ $t('common.previous') }}
         </UiButton>
 
         <UiButton
@@ -661,7 +661,7 @@ async function handleConfirmDelete() {
           :disabled="currentPage >= paginationMeta.last_page"
           @click="goToPage(currentPage + 1)"
         >
-          Next
+          {{ $t('common.next') }}
           <ChevronRight class="size-4" />
         </UiButton>
       </nav>
@@ -685,7 +685,7 @@ async function handleConfirmDelete() {
       >
         <UiAlertDialogContent>
           <UiAlertDialogHeader>
-            <UiAlertDialogTitle>Delete business?</UiAlertDialogTitle>
+            <UiAlertDialogTitle>{{ $t('business.deleteTitle') }}</UiAlertDialogTitle>
             <UiAlertDialogDescription>
               This will permanently delete
               <span class="font-semibold text-foreground">
@@ -696,7 +696,7 @@ async function handleConfirmDelete() {
           </UiAlertDialogHeader>
           <UiAlertDialogFooter>
             <UiAlertDialogCancel :disabled="isDeletingBusiness">
-              Cancel
+              {{ $t('common.cancel') }}
             </UiAlertDialogCancel>
             <UiButton
               variant="default"
@@ -705,7 +705,7 @@ async function handleConfirmDelete() {
               @click="handleConfirmDelete"
             >
               <Loader2 v-if="isDeletingBusiness" class="size-4 animate-spin" />
-              {{ isDeletingBusiness ? 'Deleting...' : 'Delete' }}
+              {{ isDeletingBusiness ? $t('common.deleting') : $t('common.delete') }}
             </UiButton>
           </UiAlertDialogFooter>
         </UiAlertDialogContent>

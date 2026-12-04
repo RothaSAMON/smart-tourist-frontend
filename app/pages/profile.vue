@@ -21,6 +21,7 @@ useHead({
   title: 'My Profile — RokMerl',
 })
 
+const { t } = useI18n()
 const { user: authUser, isAuthenticated, fetchMe, logout } = useAuth()
 const {
   canViewAttractions,
@@ -47,29 +48,29 @@ const profile = computed(() => {
 
 const quickLinks = computed(() => [
   {
-    label: 'Explore Attractions',
-    description: 'Browse temples, islands, and landmarks across Cambodia.',
+    label: t('nav.explore'),
+    description: t('explore.heroSubtitle'),
     to: '/explore',
     icon: Compass,
     allowed: canViewAttractions.value,
   },
   {
-    label: 'Provinces & Events',
-    description: 'Check festivals and upcoming events in each province.',
+    label: t('footer.provincesEvents'),
+    description: t('provinces.heroSubtitle'),
     to: '/provinces',
     icon: MapPin,
     allowed: canViewProvinces.value,
   },
   {
-    label: 'Trip Planner',
-    description: 'Organize your vacation stops day by day.',
+    label: t('nav.planner'),
+    description: t('planner.heroSubtitle'),
     to: '/planner',
     icon: Calendar,
     allowed: canViewItineraries.value,
   },
   {
-    label: 'Local Businesses',
-    description: 'Discover hotels, restaurants, cafes, and local services.',
+    label: t('nav.business'),
+    description: t('business.heroSubtitle'),
     to: '/business',
     icon: Building2,
     allowed: canViewBusinesses.value,
@@ -102,12 +103,12 @@ async function handleConfirmLogout() {
     <LayoutAppNavbar variant="solid" />
 
     <CommonPageHeroBanner
-      title="Your"
-      accent-word="Profile"
+      :title="$t('profile.heroTitle')"
+      :accent-word="$t('profile.heroAccent')"
       :subtitle="
         profile
-          ? `Signed in as ${profile.name} · Manage your account and trip schedules.`
-          : 'Sign in to view your account details and organize your Cambodia trips.'
+          ? $t('profile.heroSubtitleSignedIn', { name: profile.name })
+          : $t('profile.heroSubtitleGuest')
       "
     />
 
@@ -147,19 +148,19 @@ async function handleConfirmLogout() {
         class="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
       >
         <LogIn class="size-9 text-muted-foreground" />
-        <h2 class="mt-3 text-lg font-bold">Sign in to your RokMerl account</h2>
+        <h2 class="mt-3 text-lg font-bold">{{ $t('profile.guestTitle') }}</h2>
         <p class="mt-1 max-w-sm text-sm text-muted-foreground">
-          Access your account details, roles, and personal day-by-day travel itineraries.
+          {{ $t('profile.guestSubtitle') }}
         </p>
         <div class="mt-5 flex items-center gap-2.5">
           <NuxtLink to="/auth/login">
             <UiButton variant="brand" size="sm" class="px-6 font-semibold">
-              Log in
+              {{ $t('nav.login') }}
             </UiButton>
           </NuxtLink>
           <NuxtLink to="/auth/register">
             <UiButton variant="outline" size="sm" class="px-5">
-              Create Account
+              {{ $t('profile.createAccount') }}
             </UiButton>
           </NuxtLink>
         </div>
@@ -225,7 +226,7 @@ async function handleConfirmLogout() {
                     class="gap-1.5 font-semibold"
                   >
                     <Pencil class="size-3.5" />
-                    Edit Profile
+                    {{ $t('profile.editProfile') }}
                   </UiButton>
                 </NuxtLink>
 
@@ -236,7 +237,7 @@ async function handleConfirmLogout() {
                     class="gap-1.5"
                   >
                     <KeyRound class="size-3.5" />
-                    Password
+                    {{ $t('profile.password') }}
                   </UiButton>
                 </NuxtLink>
 
@@ -244,20 +245,19 @@ async function handleConfirmLogout() {
                   <UiAlertDialogTrigger as-child>
                     <UiButton variant="outline" size="sm">
                       <LogOut class="size-4" />
-                      Log out
+                      {{ $t('nav.logout') }}
                     </UiButton>
                   </UiAlertDialogTrigger>
                   <UiAlertDialogContent>
                     <UiAlertDialogHeader>
-                      <UiAlertDialogTitle>Log out of RokMerl?</UiAlertDialogTitle>
+                      <UiAlertDialogTitle>{{ $t('profile.logoutConfirmTitle') }}</UiAlertDialogTitle>
                       <UiAlertDialogDescription>
-                        You will be signed out of your account
-                        <span class="underline">{{ profile.email }}</span> from RokMerl.
+                        <span class="underline">{{ profile.email }}</span>
                       </UiAlertDialogDescription>
                     </UiAlertDialogHeader>
                     <UiAlertDialogFooter>
                       <UiAlertDialogCancel :disabled="isLoggingOut">
-                        Cancel
+                        {{ $t('common.cancel') }}
                       </UiAlertDialogCancel>
                       <UiButton
                         variant="default"
@@ -266,7 +266,7 @@ async function handleConfirmLogout() {
                         @click="handleConfirmLogout"
                       >
                         <Loader2 v-if="isLoggingOut" class="size-4 animate-spin" />
-                        {{ isLoggingOut ? 'Logging out...' : 'Log out' }}
+                        {{ $t('nav.logout') }}
                       </UiButton>
                     </UiAlertDialogFooter>
                   </UiAlertDialogContent>
@@ -279,7 +279,7 @@ async function handleConfirmLogout() {
               v-if="profile.status && profile.status.toLowerCase() === 'pending'"
               class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
             >
-              Your account status is currently <strong>pending</strong>. Some actions may remain restricted until an administrator approves your account.
+              {{ $t('profile.pendingNotice') }}
             </div>
 
             <!-- Account Info Strip -->
@@ -287,7 +287,7 @@ async function handleConfirmLogout() {
               <div class="flex items-center gap-3 rounded-xl bg-muted/40 px-4 py-3">
                 <Mail class="size-4 shrink-0 text-muted-foreground" />
                 <div class="min-w-0">
-                  <p class="text-[11px] font-medium text-muted-foreground">Email</p>
+                  <p class="text-[11px] font-medium text-muted-foreground">{{ $t('profile.email') }}</p>
                   <p class="truncate text-sm font-semibold text-foreground">
                     {{ profile.email }}
                   </p>
@@ -297,9 +297,9 @@ async function handleConfirmLogout() {
               <div class="flex items-center gap-3 rounded-xl bg-muted/40 px-4 py-3">
                 <Phone class="size-4 shrink-0 text-muted-foreground" />
                 <div class="min-w-0">
-                  <p class="text-[11px] font-medium text-muted-foreground">Phone</p>
+                  <p class="text-[11px] font-medium text-muted-foreground">{{ $t('profile.phone') }}</p>
                   <p class="truncate text-sm font-semibold text-foreground">
-                    {{ profile.phone || 'Not provided' }}
+                    {{ profile.phone || $t('profile.notProvided') }}
                   </p>
                 </div>
               </div>
@@ -307,7 +307,7 @@ async function handleConfirmLogout() {
               <div class="flex items-center gap-3 rounded-xl bg-muted/40 px-4 py-3">
                 <ShieldCheck class="size-4 shrink-0 text-muted-foreground" />
                 <div class="min-w-0">
-                  <p class="text-[11px] font-medium text-muted-foreground">Status &amp; Roles</p>
+                  <p class="text-[11px] font-medium text-muted-foreground">{{ $t('profile.statusAndRoles') }}</p>
                   <p class="truncate text-sm font-semibold capitalize text-foreground">
                     {{ profile.status || 'active' }} · {{ profile.roles.join(', ') || 'User' }}
                   </p>
@@ -323,7 +323,7 @@ async function handleConfirmLogout() {
 
         <!-- Quick Shortcuts -->
         <section class="space-y-4">
-          <h2 class="text-xl font-bold tracking-tight">Quick Access</h2>
+          <h2 class="text-xl font-bold tracking-tight">{{ $t('profile.quickAccess') }}</h2>
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <template v-for="item in quickLinks" :key="item.to">
               <NuxtLink

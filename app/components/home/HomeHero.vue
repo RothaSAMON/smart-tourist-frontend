@@ -50,7 +50,7 @@ const emit = defineEmits<{
           </div>
 
           <span class="text-xs font-semibold tracking-wide text-brand-lime sm:text-sm">
-            124.8K+ Happy Travelers
+            {{ $t('home.heroBadge') }}
           </span>
 
           <div class="flex -space-x-2">
@@ -69,13 +69,13 @@ const emit = defineEmits<{
         <h1
           class="max-w-3xl text-3xl leading-[1.12] font-bold tracking-tight text-white drop-shadow-xs sm:text-5xl lg:text-[3.5rem]"
         >
-          Discover Iconic Temples,
+          {{ $t('home.heroTitleLine1') }}
           <br class="hidden sm:inline" />
-          Explore Hidden Cambodia.
+          {{ $t('home.heroTitleLine2') }}
         </h1>
 
         <p class="mt-4 max-w-xl text-sm text-white/90 sm:text-base">
-          Smart tourism recommendations for unforgettable attractions across every province in Cambodia
+          {{ $t('home.heroSubtitle') }}
         </p>
 
       <!-- Search Bar -->

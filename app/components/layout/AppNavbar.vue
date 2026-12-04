@@ -25,6 +25,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const route = useRoute()
+const { t } = useI18n()
 const { currentUser } = useTourismStore()
 const { logout } = useAuth()
 const { canViewOrPublic } = usePermissions()
@@ -35,27 +36,27 @@ async function handleNavbarLogout() {
   await navigateTo('/auth/login')
 }
 
-const navLinks = [
-  { label: 'Home', to: '/', icon: Home, permission: null },
+const navLinks = computed(() => [
+  { label: t('nav.home'), to: '/', icon: Home, permission: null },
   {
-    label: 'Explore',
+    label: t('nav.explore'),
     to: '/explore',
     icon: MapIcon,
     permission: Permission.VIEW_ATTRACTIONS,
   },
   {
-    label: 'Provinces',
+    label: t('nav.provinces'),
     to: '/provinces',
     icon: MapPin,
     permission: Permission.VIEW_PROVINCES,
   },
   {
-    label: 'Business',
+    label: t('nav.business'),
     to: '/business',
     icon: Building2,
     permission: Permission.VIEW_BUSINESSES,
   },
-]
+])
 
 const canAccessPlanner = computed(() =>
   canViewOrPublic(Permission.VIEW_ITINERARIES),
@@ -144,7 +145,7 @@ function isActive(to: string) {
             v-else
             type="button"
             disabled
-            title="You don't have permission to access this menu"
+            :title="$t('nav.noPermission')"
             class="inline-flex cursor-not-allowed items-center gap-1.5 text-sm font-medium opacity-45"
             :class="
               props.variant === 'solid' ? 'text-muted-foreground' : 'text-white/70'
@@ -167,7 +168,7 @@ function isActive(to: string) {
             :class="isActive('/planner') ? 'ring-2 ring-brand-lime/50 ring-offset-2 ring-offset-background' : ''"
           >
             <Pencil class="size-3.5" />
-            Planner
+            {{ $t('nav.planner') }}
           </UiButton>
         </NuxtLink>
         <UiButton
@@ -176,14 +177,15 @@ function isActive(to: string) {
           variant="brand"
           size="sm"
           disabled
-          title="You don't have permission to access Planner"
+          :title="$t('nav.noPermission')"
           class="cursor-not-allowed gap-1.5 rounded-full px-4 font-semibold opacity-45"
         >
           <Pencil class="size-3.5" />
-          Planner
+          {{ $t('nav.planner') }}
           <Lock class="size-3" />
         </UiButton>
 
+        <CommonLanguageSwitcher :variant="props.variant" />
         <CommonThemeToggle :variant="props.variant" />
 
         <UiDropdownMenu v-if="currentUser">
@@ -225,13 +227,13 @@ function isActive(to: string) {
             <UiDropdownMenuItem as-child>
               <NuxtLink to="/profile" class="flex cursor-pointer items-center gap-2">
                 <User class="size-4" />
-                <span>Profile</span>
+                <span>{{ $t('nav.profile') }}</span>
               </NuxtLink>
             </UiDropdownMenuItem>
             <UiDropdownMenuItem as-child>
               <NuxtLink to="/settings" class="flex cursor-pointer items-center gap-2">
                 <Settings class="size-4" />
-                <span>Settings</span>
+                <span>{{ $t('nav.settings') }}</span>
               </NuxtLink>
             </UiDropdownMenuItem>
             <UiDropdownMenuSeparator />
@@ -240,7 +242,7 @@ function isActive(to: string) {
               @select="handleNavbarLogout"
             >
               <LogOut class="size-4" />
-              <span>Log out</span>
+              <span>{{ $t('nav.logout') }}</span>
             </UiDropdownMenuItem>
           </UiDropdownMenuContent>
         </UiDropdownMenu>
@@ -250,7 +252,7 @@ function isActive(to: string) {
             size="sm"
             class="rounded-full px-4 font-semibold"
           >
-            Log in
+            {{ $t('nav.login') }}
           </UiButton>
         </NuxtLink>
       </div>
@@ -284,7 +286,7 @@ function isActive(to: string) {
                 <div>
                   <UiSheetTitle>RokMerl</UiSheetTitle>
                   <UiSheetDescription>
-                    Cambodia Smart Tourism
+                    {{ $t('nav.tagline') }}
                   </UiSheetDescription>
                 </div>
               </div>
@@ -332,7 +334,7 @@ function isActive(to: string) {
                     class="w-full gap-2 rounded-full font-semibold shadow-xs"
                   >
                     <Pencil class="size-4" />
-                    Planner
+                    {{ $t('nav.planner') }}
                   </UiButton>
                 </NuxtLink>
                 <UiButton
@@ -340,17 +342,17 @@ function isActive(to: string) {
                   type="button"
                   variant="brand"
                   disabled
-                  title="You don't have permission to access Planner"
+                  :title="$t('nav.noPermission')"
                   class="w-full cursor-not-allowed gap-2 rounded-full font-semibold opacity-45"
                 >
                   <Pencil class="size-4" />
-                  Planner
+                  {{ $t('nav.planner') }}
                   <Lock class="size-3.5" />
                 </UiButton>
               </div>
 
               <p class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                Navigation
+                {{ $t('nav.navigation') }}
               </p>
               <ul class="flex flex-col gap-1">
                 <li v-for="link in navLinks" :key="link.to">
@@ -372,7 +374,7 @@ function isActive(to: string) {
                     v-else
                     type="button"
                     disabled
-                    title="You don't have permission to access this menu"
+                    :title="$t('nav.noPermission')"
                     class="flex w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground opacity-50"
                   >
                     <component :is="link.icon" class="size-4 shrink-0" />
@@ -385,7 +387,7 @@ function isActive(to: string) {
               <template v-if="currentUser">
                 <UiSeparator class="my-4" />
                 <p class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  Account
+                  {{ $t('nav.account') }}
                 </p>
                 <ul class="flex flex-col gap-1">
                   <li>
@@ -400,7 +402,7 @@ function isActive(to: string) {
                       @click="sidebarOpen = false"
                     >
                       <User class="size-4 shrink-0" />
-                      <span>Profile</span>
+                      <span>{{ $t('nav.profile') }}</span>
                     </NuxtLink>
                   </li>
                   <li>
@@ -415,7 +417,7 @@ function isActive(to: string) {
                       @click="sidebarOpen = false"
                     >
                       <Settings class="size-4 shrink-0" />
-                      <span>Settings</span>
+                      <span>{{ $t('nav.settings') }}</span>
                     </NuxtLink>
                   </li>
                 </ul>
@@ -423,11 +425,20 @@ function isActive(to: string) {
 
               <UiSeparator class="my-4" />
 
-              <div class="px-2">
-                <p class="mb-2 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  Appearance
-                </p>
-                <CommonThemeToggle mode="segmented" />
+              <div class="space-y-4 px-2">
+                <div>
+                  <p class="mb-2 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    {{ $t('nav.language') }}
+                  </p>
+                  <CommonLanguageSwitcher mode="segmented" />
+                </div>
+
+                <div>
+                  <p class="mb-2 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    {{ $t('nav.appearance') }}
+                  </p>
+                  <CommonThemeToggle mode="segmented" />
+                </div>
               </div>
             </div>
 
@@ -441,7 +452,7 @@ function isActive(to: string) {
               >
                 <UiButton variant="brand" class="w-full font-semibold">
                   <User class="size-4" />
-                  My Profile
+                  {{ $t('nav.profile') }}
                 </UiButton>
               </NuxtLink>
               <template v-else>
@@ -451,7 +462,7 @@ function isActive(to: string) {
                   @click="sidebarOpen = false"
                 >
                   <UiButton variant="brand" class="w-full font-semibold">
-                    Log in
+                    {{ $t('nav.login') }}
                   </UiButton>
                 </NuxtLink>
                 <NuxtLink
@@ -460,7 +471,7 @@ function isActive(to: string) {
                   @click="sidebarOpen = false"
                 >
                   <UiButton variant="outline" class="w-full font-medium">
-                    Create Account
+                    {{ $t('profile.createAccount') }}
                   </UiButton>
                 </NuxtLink>
               </template>

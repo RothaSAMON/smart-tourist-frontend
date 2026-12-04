@@ -94,10 +94,10 @@ const activeItem = computed(() => {
             <h2
               class="max-w-md text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl lg:text-4xl"
             >
-              Globally Acclaimed Heritage &amp; Award-Winning Destinations in Cambodia.
+              {{ $t('home.awardTitle') }}
             </h2>
             <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/80">
-              RokMerl spotlights Cambodia's highest-rated landmarks, UNESCO treasures, and natural escapes.
+              {{ $t('home.awardSubtitle') }}
             </p>
           </div>
 
@@ -205,7 +205,7 @@ const activeItem = computed(() => {
                       size="sm"
                       class="w-full font-semibold"
                     >
-                      Explore Now
+                      {{ $t('home.exploreNow') }}
                     </UiButton>
                   </NuxtLink>
                 </div>

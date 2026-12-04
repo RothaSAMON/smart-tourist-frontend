@@ -428,9 +428,9 @@ const pageNumbers = computed(() => {
     <LayoutAppNavbar variant="solid" />
 
     <CommonPageHeroBanner
-      title="Explore Attractions Across"
-      accent-word="Cambodia"
-      subtitle="Filter live destinations by province, category, travel vibe, budget, and rating."
+      :title="$t('explore.heroTitle')"
+      :accent-word="$t('explore.heroAccent')"
+      :subtitle="$t('explore.heroSubtitle')"
     />
 
     <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -494,7 +494,7 @@ const pageNumbers = computed(() => {
                     class="lg:hidden"
                   >
                     <SlidersHorizontal class="size-3.5" />
-                    Filters
+                    {{ $t('common.filters') }}
                     <UiBadge
                       v-if="activeFilterCount > 0"
                       variant="brand"
@@ -512,9 +512,9 @@ const pageNumbers = computed(() => {
                     class="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-muted-foreground/25"
                   />
                   <UiSheetHeader class="border-b border-border/70 pt-3 pb-3">
-                    <UiSheetTitle>Filter Attractions</UiSheetTitle>
+                    <UiSheetTitle>{{ $t('explore.filterAttractions') }}</UiSheetTitle>
                     <UiSheetDescription>
-                      Narrow down destinations across Cambodia
+                      {{ $t('explore.filterSubtitle') }}
                     </UiSheetDescription>
                   </UiSheetHeader>
                   <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
@@ -542,19 +542,19 @@ const pageNumbers = computed(() => {
                       class="w-full font-semibold"
                       @click="mobileFiltersOpen = false"
                     >
-                      Show {{ filteredAttractions.length }} Results
+                      {{ $t('common.showResults', { count: filteredAttractions.length }) }}
                     </UiButton>
                   </UiSheetFooter>
                 </UiSheetContent>
               </UiSheet>
 
               <p class="text-sm text-muted-foreground">
-                Showing
+                {{ $t('explore.showing') }}
                 <span class="font-semibold text-foreground">{{ filteredAttractions.length }}</span>
-                attractions
+                {{ $t('explore.attractions') }}
                 <span v-if="paginationMeta" class="hidden sm:inline">
-                  (Page {{ paginationMeta.current_page }} of {{ paginationMeta.last_page }} ·
-                  {{ paginationMeta.total }} total)
+                  ({{ paginationMeta.current_page }} / {{ paginationMeta.last_page }} ·
+                  {{ paginationMeta.total }})
                 </span>
               </p>
             </div>
@@ -572,7 +572,7 @@ const pageNumbers = computed(() => {
                   @click="viewMode = 'grid'"
                 >
                   <LayoutGrid class="size-3.5" />
-                  Grid
+                  {{ $t('common.grid') }}
                 </button>
                 <button
                   type="button"
@@ -585,7 +585,7 @@ const pageNumbers = computed(() => {
                   @click="viewMode = 'map'"
                 >
                   <MapIcon class="size-3.5" />
-                  Map
+                  {{ $t('common.map') }}
                 </button>
               </div>
 
@@ -597,7 +597,7 @@ const pageNumbers = computed(() => {
                 @click="openCreateForm"
               >
                 <Plus class="size-4" />
-                Add Attraction
+                {{ $t('explore.addAttraction') }}
               </UiButton>
             </div>
           </div>
@@ -609,7 +609,7 @@ const pageNumbers = computed(() => {
           >
             <Lock class="size-8 text-muted-foreground" />
             <p class="mt-3 text-base font-semibold text-foreground">
-              You don't have permission to view attractions
+              {{ $t('explore.noViewPermission') }}
             </p>
             <p class="mt-1 max-w-sm text-sm text-muted-foreground">
               Your account role does not currently have the <code class="rounded bg-muted px-1.5 py-0.5 text-xs">view attractions</code> permission.
@@ -628,10 +628,10 @@ const pageNumbers = computed(() => {
             <div class="mt-4 flex flex-wrap items-center gap-2.5">
               <UiButton variant="brand" size="sm" @click="loadAttractions(currentPage)">
                 <RefreshCw class="size-3.5" />
-                Try Again
+                {{ $t('common.tryAgain') }}
               </UiButton>
               <NuxtLink to="/auth/login">
-                <UiButton variant="outline" size="sm">Log in</UiButton>
+                <UiButton variant="outline" size="sm">{{ $t('nav.login') }}</UiButton>
               </NuxtLink>
             </div>
           </div>
@@ -714,13 +714,13 @@ const pageNumbers = computed(() => {
             v-else
             class="mt-5 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center"
           >
-            <p class="text-base font-semibold">No attractions match these filters</p>
+            <p class="text-base font-semibold">{{ $t('explore.emptyTitle') }}</p>
             <p class="mt-1 text-sm text-muted-foreground">
-              Try widening your filters or add a new attraction.
+              {{ $t('explore.emptySubtitle') }}
             </p>
             <div class="mt-4 flex items-center gap-2">
               <UiButton variant="outline" size="sm" @click="resetAll">
-                Reset Filters
+                {{ $t('common.resetFilters') }}
               </UiButton>
               <UiButton
                 v-if="canCreateAttractions"
@@ -729,7 +729,7 @@ const pageNumbers = computed(() => {
                 @click="openCreateForm"
               >
                 <Plus class="size-4" />
-                Add Attraction
+                {{ $t('explore.addAttraction') }}
               </UiButton>
             </div>
           </div>
@@ -747,7 +747,7 @@ const pageNumbers = computed(() => {
               @click="goToPage(currentPage - 1)"
             >
               <ChevronLeft class="size-4" />
-              Previous
+              {{ $t('common.previous') }}
             </UiButton>
 
             <UiButton
@@ -767,7 +767,7 @@ const pageNumbers = computed(() => {
               :disabled="currentPage >= paginationMeta.last_page"
               @click="goToPage(currentPage + 1)"
             >
-              Next
+              {{ $t('common.next') }}
               <ChevronRight class="size-4" />
             </UiButton>
           </nav>
@@ -793,7 +793,7 @@ const pageNumbers = computed(() => {
       >
         <UiAlertDialogContent>
           <UiAlertDialogHeader>
-            <UiAlertDialogTitle>Delete attraction?</UiAlertDialogTitle>
+            <UiAlertDialogTitle>{{ $t('explore.deleteTitle') }}</UiAlertDialogTitle>
             <UiAlertDialogDescription>
               This will permanently delete
               <span class="font-semibold text-foreground">

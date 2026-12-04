@@ -41,7 +41,7 @@ const emit = defineEmits<{
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <h2 class="text-sm font-bold tracking-tight text-foreground">
-          Filters
+          {{ $t('common.filters') }}
         </h2>
         <UiBadge
           v-if="activeFilterCount > 0"
@@ -58,18 +58,18 @@ const emit = defineEmits<{
         @click="emit('reset')"
       >
         <RotateCcw class="size-3" />
-        Reset
+        {{ $t('common.reset') }}
       </UiButton>
     </div>
 
     <!-- Search -->
     <div class="space-y-1.5">
-      <UiLabel>Search</UiLabel>
+      <UiLabel>{{ $t('explore.searchLabel') }}</UiLabel>
       <div class="relative">
         <Search class="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" />
         <UiInput
           v-model="searchQuery"
-          placeholder="Angkor Wat, waterfall..."
+          :placeholder="$t('explore.searchPlaceholder')"
           class="pl-9"
         />
       </div>
@@ -77,12 +77,12 @@ const emit = defineEmits<{
 
     <!-- Province -->
     <div class="space-y-1.5">
-      <UiLabel>Province</UiLabel>
+      <UiLabel>{{ $t('explore.provinceLabel') }}</UiLabel>
       <CommonSearchableSelect
         v-model="selectedProvince"
         :options="provinceOptions"
-        placeholder="Select province..."
-        search-placeholder="Search province..."
+        :placeholder="$t('explore.provincePlaceholder')"
+        :search-placeholder="$t('explore.provincePlaceholder')"
         aria-label="Filter by province"
         clearable
       />
@@ -90,12 +90,12 @@ const emit = defineEmits<{
 
     <!-- Sort -->
     <div class="space-y-1.5">
-      <UiLabel>Sort By</UiLabel>
+      <UiLabel>{{ $t('explore.sortLabel') }}</UiLabel>
       <CommonSearchableSelect
         v-model="sortBy"
         :options="sortOptions"
-        placeholder="Select sort..."
-        search-placeholder="Search sort..."
+        :placeholder="$t('explore.sortPlaceholder')"
+        :search-placeholder="$t('explore.sortPlaceholder')"
         aria-label="Sort attractions"
         clearable
       />
@@ -103,12 +103,12 @@ const emit = defineEmits<{
 
     <!-- Budget -->
     <div class="space-y-1.5">
-      <UiLabel>Budget</UiLabel>
+      <UiLabel>{{ $t('explore.budgetLabel') }}</UiLabel>
       <CommonSearchableSelect
         v-model="budgetFilter"
         :options="budgetOptions"
-        placeholder="Select budget..."
-        search-placeholder="Search budget..."
+        :placeholder="$t('explore.budgetPlaceholder')"
+        :search-placeholder="$t('explore.budgetPlaceholder')"
         aria-label="Filter by budget"
         clearable
       />
@@ -116,12 +116,12 @@ const emit = defineEmits<{
 
     <!-- Minimum Rating -->
     <div class="space-y-1.5">
-      <UiLabel>Minimum Rating</UiLabel>
+      <UiLabel>{{ $t('explore.ratingLabel') }}</UiLabel>
       <CommonSearchableSelect
         v-model="minRating"
         :options="ratingOptions"
-        placeholder="Select rating..."
-        search-placeholder="Search rating..."
+        :placeholder="$t('explore.ratingPlaceholder')"
+        :search-placeholder="$t('explore.ratingPlaceholder')"
         aria-label="Filter by minimum rating"
         clearable
       />
@@ -131,7 +131,7 @@ const emit = defineEmits<{
 
     <!-- Categories -->
     <div class="space-y-1.5">
-      <UiLabel>Category</UiLabel>
+      <UiLabel>{{ $t('explore.categoryLabel') }}</UiLabel>
       <div class="flex flex-wrap gap-1.5">
         <button
           v-for="cat in categoryList"
@@ -154,7 +154,7 @@ const emit = defineEmits<{
 
     <!-- Vibe Tags -->
     <div class="space-y-1.5">
-      <UiLabel>Travel Vibe</UiLabel>
+      <UiLabel>{{ $t('explore.vibeLabel') }}</UiLabel>
       <div class="flex flex-wrap gap-1.5">
         <button
           v-for="tag in VIBE_TAGS"

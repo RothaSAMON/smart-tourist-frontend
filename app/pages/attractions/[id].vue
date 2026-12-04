@@ -151,10 +151,10 @@ const galleryImages = computed(() => {
       <div class="mt-6 flex items-center justify-center gap-3">
         <UiButton variant="brand" size="sm" @click="loadAttraction(attractionId)">
           <RefreshCw class="size-4" />
-          Retry
+          {{ $t('common.retry') }}
         </UiButton>
         <NuxtLink to="/explore">
-          <UiButton variant="outline" size="sm">Back to Explore</UiButton>
+          <UiButton variant="outline" size="sm">{{ $t('explore.backToExplore') }}</UiButton>
         </NuxtLink>
       </div>
     </main>
@@ -167,14 +167,14 @@ const galleryImages = computed(() => {
           class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft class="size-4" />
-          Back to Explore
+          {{ $t('explore.backToExplore') }}
         </NuxtLink>
 
         <div class="flex flex-wrap items-center gap-2.5">
           <NuxtLink :to="`/planner?province=${encodeURIComponent(attraction.province)}`">
             <UiButton variant="brand" size="sm" class="font-semibold">
               <Sparkles class="size-4" />
-              Plan Trip in {{ attraction.province }}
+              {{ $t('explore.planTripIn', { province: attraction.province }) }}
             </UiButton>
           </NuxtLink>
         </div>
@@ -301,14 +301,14 @@ const galleryImages = computed(() => {
         <div class="space-y-6 lg:col-span-7">
           <UiCard>
             <UiCardHeader>
-              <UiCardTitle class="text-xl">About {{ attraction.name }}</UiCardTitle>
+              <UiCardTitle class="text-xl">{{ $t('explore.aboutTitle', { name: attraction.name }) }}</UiCardTitle>
             </UiCardHeader>
             <UiCardContent class="space-y-5 text-sm leading-relaxed text-muted-foreground">
               <p class="text-foreground/90">{{ attraction.description }}</p>
               <UiSeparator />
               <div>
                 <h4 class="mb-1.5 text-base font-semibold text-foreground">
-                  History &amp; Cultural Significance
+                  {{ $t('explore.historyTitle') }}
                 </h4>
                 <p>{{ attraction.history }}</p>
               </div>
@@ -327,13 +327,13 @@ const galleryImages = computed(() => {
           <!-- Essential Info Card -->
           <UiCard>
             <UiCardHeader>
-              <UiCardTitle>Visitor Information</UiCardTitle>
+              <UiCardTitle>{{ $t('explore.visitorInfo') }}</UiCardTitle>
             </UiCardHeader>
             <UiCardContent class="space-y-3.5 text-sm">
               <div class="flex items-start gap-3">
                 <Ticket class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div>
-                  <p class="text-xs text-muted-foreground">Ticket Price</p>
+                  <p class="text-xs text-muted-foreground">{{ $t('explore.ticketPrice') }}</p>
                   <p class="font-semibold text-foreground">{{ attraction.entryFee }}</p>
                 </div>
               </div>
@@ -341,7 +341,7 @@ const galleryImages = computed(() => {
               <div class="flex items-start gap-3">
                 <Clock class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div>
-                  <p class="text-xs text-muted-foreground">Opening Hours</p>
+                  <p class="text-xs text-muted-foreground">{{ $t('explore.openingHours') }}</p>
                   <p class="font-semibold text-foreground">{{ attraction.openingHours }}</p>
                 </div>
               </div>
@@ -349,7 +349,7 @@ const galleryImages = computed(() => {
               <div class="flex items-start gap-3">
                 <Sparkles class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div>
-                  <p class="text-xs text-muted-foreground">Suggested Duration &amp; Best Time</p>
+                  <p class="text-xs text-muted-foreground">{{ $t('explore.durationBestTime') }}</p>
                   <p class="font-semibold text-foreground">
                     {{ attraction.duration }} · {{ attraction.bestTime }}
                   </p>
@@ -362,7 +362,7 @@ const galleryImages = computed(() => {
           <div class="rounded-2xl bg-surface-sky p-5">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-xs font-medium text-muted-foreground">Current Weather</p>
+                <p class="text-xs font-medium text-muted-foreground">{{ $t('explore.currentWeather') }}</p>
                 <p class="mt-1 text-3xl font-bold text-foreground">
                   {{ attraction.weather.tempC }}°C
                 </p>
@@ -392,13 +392,13 @@ const galleryImages = computed(() => {
           <div>
             <UiBadge variant="brand" class="mb-2 font-semibold">
               <Sparkles class="size-3.5" />
-              Related Destinations
+              {{ $t('explore.relatedBadge') }}
             </UiBadge>
             <h2 class="text-2xl font-bold tracking-tight text-foreground">
-              You Might Also Like
+              {{ $t('explore.relatedTitle') }}
             </h2>
             <p class="mt-1 text-sm text-muted-foreground">
-              Recommended attractions ranked by relevance to {{ attraction.name }}.
+              {{ $t('explore.relatedSubtitle', { name: attraction.name }) }}
             </p>
           </div>
 
@@ -406,7 +406,7 @@ const galleryImages = computed(() => {
             to="/explore"
             class="text-sm font-semibold text-foreground transition-colors hover:text-muted-foreground"
           >
-            Explore All →
+            {{ $t('common.exploreAll') }} →
           </NuxtLink>
         </div>
 

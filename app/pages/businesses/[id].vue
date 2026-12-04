@@ -94,7 +94,7 @@ watch(canPreviewBusinesses, (allowed) => {
       class="mx-auto max-w-xl px-4 py-24 text-center"
     >
       <Lock class="mx-auto size-10 text-muted-foreground" />
-      <h1 class="mt-3 text-xl font-bold">Access Restricted</h1>
+      <h1 class="mt-3 text-xl font-bold">{{ $t('common.accessRestricted') }}</h1>
       <p class="mt-2 text-sm text-muted-foreground">
         Your account role does not currently have the
         <code class="rounded bg-muted px-1.5 py-0.5 text-xs">preview businesses</code>
@@ -102,7 +102,7 @@ watch(canPreviewBusinesses, (allowed) => {
       </p>
       <div class="mt-6">
         <NuxtLink to="/">
-          <UiButton variant="outline" size="sm">Back to Home</UiButton>
+          <UiButton variant="outline" size="sm">{{ $t('common.backToHome') }}</UiButton>
         </NuxtLink>
       </div>
     </main>
@@ -145,10 +145,10 @@ watch(canPreviewBusinesses, (allowed) => {
       <div class="mt-6 flex items-center justify-center gap-3">
         <UiButton variant="brand" size="sm" @click="loadBusiness(businessId)">
           <RefreshCw class="size-4" />
-          Retry
+          {{ $t('common.retry') }}
         </UiButton>
         <NuxtLink to="/business">
-          <UiButton variant="outline" size="sm">Back to Businesses</UiButton>
+          <UiButton variant="outline" size="sm">{{ $t('business.backToBusinesses') }}</UiButton>
         </NuxtLink>
       </div>
     </main>
@@ -162,7 +162,7 @@ watch(canPreviewBusinesses, (allowed) => {
         class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft class="size-4" />
-        Back to Businesses
+        {{ $t('business.backToBusinesses') }}
       </NuxtLink>
 
       <!-- Business Header Card -->
@@ -320,13 +320,13 @@ watch(canPreviewBusinesses, (allowed) => {
           <div>
             <UiBadge variant="brand" class="mb-2 font-semibold">
               <Sparkles class="size-3.5" />
-              Related Partners
+              {{ $t('business.similarBadge') }}
             </UiBadge>
             <h2 class="text-2xl font-bold tracking-tight text-foreground">
-              Similar Businesses Nearby
+              {{ $t('business.similarTitle') }}
             </h2>
             <p class="mt-1 text-sm text-muted-foreground">
-              Recommended local businesses related to {{ business.name }}.
+              {{ $t('business.similarSubtitle', { name: business.name }) }}
             </p>
           </div>
 
@@ -334,7 +334,7 @@ watch(canPreviewBusinesses, (allowed) => {
             to="/business"
             class="text-sm font-semibold text-foreground transition-colors hover:text-muted-foreground"
           >
-            View All →
+            {{ $t('common.viewAll') }} →
           </NuxtLink>
         </div>
 
@@ -359,7 +359,7 @@ watch(canPreviewBusinesses, (allowed) => {
                   v-if="getBusinessImages(item).length > 1"
                   class="absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs"
                 >
-                  {{ getBusinessImages(item).length }} photos
+                  {{ getBusinessImages(item).length }} {{ $t('common.photos') }}
                 </span>
               </div>
 
@@ -398,7 +398,7 @@ watch(canPreviewBusinesses, (allowed) => {
     <main v-else class="mx-auto max-w-xl px-4 py-24 text-center">
       <h1 class="text-2xl font-bold">Business Not Found</h1>
       <NuxtLink to="/business" class="mt-6 inline-block">
-        <UiButton variant="brand">Back to Businesses</UiButton>
+        <UiButton variant="brand">{{ $t('business.backToBusinesses') }}</UiButton>
       </NuxtLink>
     </main>
 

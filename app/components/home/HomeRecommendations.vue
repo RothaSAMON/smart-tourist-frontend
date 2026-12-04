@@ -45,10 +45,10 @@ const activeSearchLabel = computed(() => {
     <!-- Section Heading -->
     <div class="mx-auto max-w-2xl text-center">
       <h2 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-        Where Heritage Meets Paradise
+        {{ $t('home.recommendationsTitle') }}
       </h2>
       <p class="mt-3 text-sm text-muted-foreground sm:text-base">
-        Discover handpicked attractions across Cambodia — from ancient Angkor temples to tropical islands.
+        {{ $t('home.recommendationsSubtitle') }}
       </p>
     </div>
 
@@ -79,7 +79,7 @@ const activeSearchLabel = computed(() => {
         to="/explore"
         class="text-sm font-semibold text-foreground transition-colors hover:text-muted-foreground"
       >
-        See All
+        {{ $t('common.seeAll') }}
       </NuxtLink>
     </div>
 
@@ -112,7 +112,7 @@ const activeSearchLabel = computed(() => {
       </p>
       <UiButton variant="brand" size="sm" class="mt-4" @click="emit('retry')">
         <RefreshCw class="size-3.5" />
-        Retry
+        {{ $t('common.retry') }}
       </UiButton>
     </div>
 
@@ -159,13 +159,13 @@ const activeSearchLabel = computed(() => {
       class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center"
     >
       <p class="text-base font-semibold text-foreground">
-        No matching attractions found in Cambodia
+        {{ $t('home.noMatchingAttractions') }}
       </p>
       <p class="mt-1 text-sm text-muted-foreground">
-        Try another attraction name or reset to all provinces.
+        {{ $t('explore.emptySubtitle') }}
       </p>
       <UiButton variant="brand" size="sm" class="mt-5" @click="emit('resetFilters')">
-        Reset Filters
+        {{ $t('common.resetFilters') }}
       </UiButton>
     </div>
   </section>

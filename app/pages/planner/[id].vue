@@ -496,7 +496,7 @@ onMounted(() => {
       class="mx-auto max-w-xl px-4 py-24 text-center"
     >
       <Lock class="mx-auto size-10 text-muted-foreground" />
-      <h1 class="mt-3 text-xl font-bold">Access Restricted</h1>
+      <h1 class="mt-3 text-xl font-bold">{{ $t('common.accessRestricted') }}</h1>
       <p class="mt-2 text-sm text-muted-foreground">
         Your account role does not currently have the
         <code class="rounded bg-muted px-1.5 py-0.5 text-xs">preview itineraries</code>
@@ -511,15 +511,15 @@ onMounted(() => {
 
     <template v-else>
       <CommonPageHeroBanner
-        :title="itinerary?.title || 'Trip Schedule'"
+        :title="itinerary?.title || $t('nav.planner')"
         punctuation=""
         :subtitle="
           itinerary
-            ? `${itinerary.total_days} ${itinerary.total_days === 1 ? 'Day' : 'Days'} · ${formatBudget(itinerary.budget)} Budget · ${totalStopsCount} ${totalStopsCount === 1 ? 'Stop' : 'Stops'}`
-            : 'Organize your day-by-day travel schedule.'
+            ? `${itinerary.total_days} ${itinerary.total_days === 1 ? $t('planner.day') : $t('planner.days')} · ${formatBudget(itinerary.budget)} ${$t('planner.budget')} · ${totalStopsCount} ${totalStopsCount === 1 ? $t('planner.stop') : $t('planner.stops')}`
+            : $t('planner.heroSubtitle')
         "
         back-to="/planner"
-        back-label="All Trips"
+        :back-label="$t('planner.allTrips')"
       />
 
       <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -592,14 +592,14 @@ onMounted(() => {
         >
           <Lock class="size-9 text-muted-foreground" />
           <h2 class="mt-3 text-lg font-bold text-foreground">
-            You don't have access to this itinerary
+            {{ $t('planner.forbiddenTitle') }}
           </h2>
           <p class="mt-1 max-w-sm text-sm text-muted-foreground">
-            Itineraries are private to their creator. You can only view and manage trips you created.
+            {{ $t('planner.forbiddenSubtitle') }}
           </p>
           <NuxtLink to="/planner" class="mt-5">
             <UiButton variant="brand" size="sm" class="font-semibold">
-              Back to My Trips
+              {{ $t('planner.backToMyTrips') }}
             </UiButton>
           </NuxtLink>
         </div>
@@ -620,7 +620,7 @@ onMounted(() => {
             @click="loadItinerary()"
           >
             <RefreshCw class="size-3.5" />
-            Try Again
+            {{ $t('common.tryAgain') }}
           </UiButton>
         </div>
 
@@ -643,7 +643,7 @@ onMounted(() => {
                 class="inline-flex items-center gap-1.5"
               >
                 <User class="size-3.5" />
-                Traveler:
+                {{ $t('planner.traveler') }}:
                 <span class="font-semibold text-foreground">
                   {{ itinerary.traveler?.name || itinerary.user?.name }}
                 </span>
@@ -659,7 +659,7 @@ onMounted(() => {
                 @click="openAddStop(1)"
               >
                 <Plus class="size-4" />
-                Add Stop
+                {{ $t('planner.addStop') }}
               </UiButton>
               <UiButton
                 v-if="canEditThisItinerary"
@@ -668,7 +668,7 @@ onMounted(() => {
                 @click="openEditItinerary"
               >
                 <Pencil class="size-3.5" />
-                Edit
+                {{ $t('common.edit') }}
               </UiButton>
               <UiButton
                 v-if="canDeleteThisItinerary"
@@ -678,7 +678,7 @@ onMounted(() => {
                 @click="deleteDialogOpen = true"
               >
                 <Trash2 class="size-3.5" />
-                Delete
+                {{ $t('common.delete') }}
               </UiButton>
             </div>
           </div>
@@ -695,11 +695,11 @@ onMounted(() => {
                 </span>
                 <div>
                   <UiCardTitle class="text-base">
-                    Day {{ day.day_number }}
+                    {{ $t('planner.day') }} {{ day.day_number }}
                   </UiCardTitle>
                   <UiCardDescription class="text-xs">
                     {{ day.items.length }}
-                    {{ day.items.length === 1 ? 'stop scheduled' : 'stops scheduled' }}
+                    {{ day.items.length === 1 ? $t('planner.stop') : $t('planner.stops') }}
                   </UiCardDescription>
                 </div>
               </div>
@@ -712,7 +712,7 @@ onMounted(() => {
                 @click="openAddStop(day.day_number)"
               >
                 <Plus class="size-3.5" />
-                Add Stop
+                {{ $t('planner.addStop') }}
               </UiButton>
             </UiCardHeader>
 

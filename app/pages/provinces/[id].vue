@@ -22,6 +22,7 @@ import type { ApiPaginationMeta } from '@/types/attraction-api'
 import type { ApiEvent } from '@/types/event-api'
 
 const route = useRoute()
+const { t } = useI18n()
 const { fetchProvinceById } = useProvincesApi()
 const { fetchEvents, fetchEventById } = useEventsApi()
 const {
@@ -213,7 +214,7 @@ function formatTimestamp(value?: string | null): string {
 }
 
 function getEventStatus(item: ApiEvent): {
-  label: 'Upcoming' | 'Ongoing' | 'Past'
+  label: string
   badgeClass: string
 } {
   const now = new Date()
@@ -222,20 +223,20 @@ function getEventStatus(item: ApiEvent): {
 
   if (start && start > now) {
     return {
-      label: 'Upcoming',
+      label: t('provinces.statusUpcoming'),
       badgeClass:
         'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300',
     }
   }
   if (end && end >= now) {
     return {
-      label: 'Ongoing',
+      label: t('provinces.statusOngoing'),
       badgeClass:
         'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300',
     }
   }
   return {
-    label: 'Past',
+    label: t('provinces.statusPast'),
     badgeClass: 'border-border bg-muted text-muted-foreground',
   }
 }
@@ -287,7 +288,7 @@ onUnmounted(() => {
       class="mx-auto max-w-xl px-4 py-24 text-center"
     >
       <Lock class="mx-auto size-10 text-muted-foreground" />
-      <h1 class="mt-3 text-xl font-bold">Access Restricted</h1>
+      <h1 class="mt-3 text-xl font-bold">{{ $t('common.accessRestricted') }}</h1>
       <p class="mt-2 text-sm text-muted-foreground">
         Your account role does not currently have the
         <code class="rounded bg-muted px-1.5 py-0.5 text-xs">preview provinces</code>
@@ -302,15 +303,15 @@ onUnmounted(() => {
 
     <template v-else>
       <CommonPageHeroBanner
-        title="Events In"
-        :accent-word="province?.name || 'Province'"
+        :title="$t('provinces.eventsIn')"
+        :accent-word="province?.name || $t('provinces.province')"
         :subtitle="
           province?.description ||
-          `Browse upcoming and past events scheduled in ${province?.name || 'this province'}, Cambodia.`
+          $t('provinces.eventsSubheading')
         "
         :background-image="province?.image_url || events[0]?.province?.image_url || null"
         back-to="/provinces"
-        back-label="All Provinces"
+        :back-label="$t('provinces.allProvinces')"
       >
         <template v-if="province" #actions>
           <NuxtLink
@@ -318,7 +319,7 @@ onUnmounted(() => {
           >
             <UiButton variant="brand" size="sm" class="font-semibold">
               <Compass class="size-4" />
-              Explore Attractions
+              {{ $t('provinces.exploreAttractions') }}
               <ArrowUpRight class="size-4" />
             </UiButton>
           </NuxtLink>
@@ -351,20 +352,20 @@ onUnmounted(() => {
         <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <h2 class="text-xl font-bold tracking-tight sm:text-2xl">
-              Events in {{ province?.name || 'This Province' }}
+              {{ $t('provinces.eventsHeading', { name: province?.name || $t('provinces.province') }) }}
             </h2>
             <p class="mt-1 text-sm text-muted-foreground">
-              Ordered by start date — filter upcoming events or search by keyword.
+              {{ $t('provinces.eventsSubheading') }}
             </p>
           </div>
 
           <p v-if="canViewEvents" class="text-xs text-muted-foreground">
-            Showing
+            {{ $t('provinces.showing') }}
             <span class="font-semibold text-foreground">{{ events.length }}</span>
-            events
+            {{ $t('provinces.eventPlural') }}
             <span v-if="paginationMeta">
-              (Page {{ paginationMeta.current_page }} of {{ paginationMeta.last_page }} ·
-              {{ paginationMeta.total }} total)
+              ({{ paginationMeta.current_page }} / {{ paginationMeta.last_page }} ·
+              {{ paginationMeta.total }})
             </span>
           </p>
         </div>
@@ -393,7 +394,7 @@ onUnmounted(() => {
                 <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
                 <UiInput
                   v-model="eventSearch"
-                  placeholder="Search events in this province..."
+                  :placeholder="$t('provinces.searchEventsPlaceholder')"
                   class="pl-10"
                 />
               </div>
@@ -405,7 +406,7 @@ onUnmounted(() => {
                     :variant="!upcomingOnly ? 'brand' : 'outline'"
                     @click="upcomingOnly = false"
                   >
-                    All Events
+                    {{ $t('provinces.allEvents') }}
                   </UiButton>
                   <UiButton
                     size="sm"
@@ -413,7 +414,7 @@ onUnmounted(() => {
                     @click="upcomingOnly = true"
                   >
                     <CalendarClock class="size-3.5" />
-                    Upcoming Only
+                    {{ $t('provinces.upcomingOnly') }}
                   </UiButton>
                 </div>
 
@@ -425,7 +426,7 @@ onUnmounted(() => {
                   @click="resetFilters"
                 >
                   <RotateCcw class="size-3" />
-                  Reset
+                  {{ $t('common.reset') }}
                 </UiButton>
               </div>
             </UiCardContent>
@@ -581,7 +582,7 @@ onUnmounted(() => {
                   class="w-full text-xs font-semibold"
                   @click="openEventDetail(eventItem)"
                 >
-                  View Event Details
+                  {{ $t('provinces.viewEventDetails') }}
                 </UiButton>
               </UiCardFooter>
             </UiCard>
@@ -594,10 +595,10 @@ onUnmounted(() => {
           >
             <Calendar class="size-8 text-muted-foreground/70" />
             <p class="mt-3 text-base font-semibold">
-              No events found in {{ province?.name || 'this province' }}
+              {{ $t('provinces.noEventsFound', { name: province?.name || $t('provinces.province') }) }}
             </p>
             <p class="mt-1 max-w-sm text-sm text-muted-foreground">
-              There are currently no matching events scheduled here. Try switching to All Events or explore another province.
+              {{ $t('provinces.eventsSubheading') }}
             </p>
             <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
               <UiButton
@@ -606,11 +607,11 @@ onUnmounted(() => {
                 size="sm"
                 @click="resetFilters"
               >
-                Reset Filters
+                {{ $t('common.resetFilters') }}
               </UiButton>
               <NuxtLink to="/provinces">
                 <UiButton variant="brand" size="sm">
-                  Browse Other Provinces
+                  {{ $t('provinces.browseOtherProvinces') }}
                 </UiButton>
               </NuxtLink>
             </div>
@@ -629,7 +630,7 @@ onUnmounted(() => {
               @click="goToPage(currentPage - 1)"
             >
               <ChevronLeft class="size-4" />
-              Previous
+              {{ $t('common.previous') }}
             </UiButton>
 
             <UiButton
@@ -649,7 +650,7 @@ onUnmounted(() => {
               :disabled="currentPage >= paginationMeta.last_page"
               @click="goToPage(currentPage + 1)"
             >
-              Next
+              {{ $t('common.next') }}
               <ChevronRight class="size-4" />
             </UiButton>
           </nav>
@@ -737,7 +738,7 @@ onUnmounted(() => {
                   <Calendar class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <div>
                     <p class="text-xs font-semibold text-muted-foreground uppercase">
-                      Dates
+                      {{ $t('provinces.dates') }}
                     </p>
                     <p class="mt-0.5 font-medium text-foreground">
                       {{ formatDateRange(selectedEventDetail.start_date, selectedEventDetail.end_date) }}
@@ -752,7 +753,7 @@ onUnmounted(() => {
                   <MapPin class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <div>
                     <p class="text-xs font-semibold text-muted-foreground uppercase">
-                      Location
+                      {{ $t('provinces.location') }}
                     </p>
                     <p class="mt-0.5 font-medium text-foreground">
                       {{ selectedEventDetail.location }}
@@ -767,7 +768,7 @@ onUnmounted(() => {
                   <Compass class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <div>
                     <p class="text-xs font-semibold text-muted-foreground uppercase">
-                      Province
+                      {{ $t('provinces.province') }}
                     </p>
                     <p class="mt-0.5 font-medium text-foreground">
                       {{ selectedEventDetail.province.name }}
@@ -778,7 +779,7 @@ onUnmounted(() => {
 
               <div>
                 <h3 class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                  About This Event
+                  {{ $t('provinces.aboutEvent') }}
                 </h3>
                 <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
                   {{ selectedEventDetail.description || 'No additional description provided for this event.' }}
@@ -790,14 +791,14 @@ onUnmounted(() => {
                 <div class="flex items-start gap-1.5">
                   <Clock class="mt-0.5 size-3.5 shrink-0" />
                   <div>
-                    <p class="font-semibold text-foreground/80">Created</p>
+                    <p class="font-semibold text-foreground/80">{{ $t('provinces.created') }}</p>
                     <p>{{ formatTimestamp(selectedEventDetail.created_at) }}</p>
                   </div>
                 </div>
                 <div class="flex items-start gap-1.5">
                   <Clock class="mt-0.5 size-3.5 shrink-0" />
                   <div>
-                    <p class="font-semibold text-foreground/80">Updated</p>
+                    <p class="font-semibold text-foreground/80">{{ $t('provinces.updated') }}</p>
                     <p>{{ formatTimestamp(selectedEventDetail.updated_at) }}</p>
                   </div>
                 </div>
