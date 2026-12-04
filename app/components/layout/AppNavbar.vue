@@ -192,9 +192,6 @@ function isActive(to: string) {
           <Lock class="size-3" />
         </UiButton>
 
-        <CommonLanguageSwitcher :variant="props.variant" />
-        <CommonThemeToggle :variant="props.variant" />
-
         <UiDropdownMenu v-if="currentUser">
           <UiDropdownMenuTrigger as-child>
             <button
@@ -221,14 +218,25 @@ function isActive(to: string) {
             </button>
           </UiDropdownMenuTrigger>
 
-          <UiDropdownMenuContent align="end" class="w-52">
-            <div class="px-2.5 py-2">
-              <p class="truncate text-sm font-semibold text-foreground">
-                {{ currentUser.name }}
-              </p>
-              <p class="truncate text-xs text-muted-foreground">
-                {{ currentUser.email }}
-              </p>
+          <UiDropdownMenuContent align="end" class="w-64">
+            <div class="flex items-center justify-between gap-2 px-2.5 py-2">
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-semibold text-foreground">
+                  {{ currentUser.name }}
+                </p>
+                <p class="truncate text-xs text-muted-foreground">
+                  {{ currentUser.email }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="flex size-8 shrink-0 items-center justify-center rounded-lg text-destructive transition-colors bg-destructive/10 hover:bg-destructive/20"
+                :title="$t('nav.logout')"
+                :aria-label="$t('nav.logout')"
+                @click="handleNavbarLogout"
+              >
+                <LogOut class="size-4" />
+              </button>
             </div>
             <UiDropdownMenuSeparator />
             <UiDropdownMenuItem as-child>
@@ -244,24 +252,67 @@ function isActive(to: string) {
               </NuxtLink>
             </UiDropdownMenuItem>
             <UiDropdownMenuSeparator />
-            <UiDropdownMenuItem
-              class="cursor-pointer text-destructive focus:text-destructive"
-              @select="handleNavbarLogout"
-            >
-              <LogOut class="size-4" />
-              <span>{{ $t('nav.logout') }}</span>
-            </UiDropdownMenuItem>
+            <div class="space-y-3 px-2 py-2" @click.stop>
+              <div>
+                <p class="mb-1.5 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {{ $t('nav.language') }}
+                </p>
+                <CommonLanguageSwitcher mode="segmented" />
+              </div>
+              <div>
+                <p class="mb-1.5 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {{ $t('nav.appearance') }}
+                </p>
+                <CommonThemeToggle mode="segmented" />
+              </div>
+            </div>
           </UiDropdownMenuContent>
         </UiDropdownMenu>
-        <NuxtLink v-else to="/auth/login">
-          <UiButton
-            :variant="props.variant === 'solid' ? 'outline' : 'secondary'"
-            size="sm"
-            class="rounded-full px-4 font-semibold"
-          >
-            {{ $t('nav.login') }}
-          </UiButton>
-        </NuxtLink>
+
+        <template v-else>
+          <UiDropdownMenu>
+            <UiDropdownMenuTrigger as-child>
+              <button
+                type="button"
+                class="flex size-9 items-center justify-center rounded-full border transition-colors outline-none"
+                :class="
+                  props.variant === 'solid'
+                    ? 'border-border bg-background text-foreground hover:bg-muted'
+                    : 'border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25'
+                "
+                aria-label="Language and theme options"
+              >
+                <Settings class="size-4" />
+              </button>
+            </UiDropdownMenuTrigger>
+            <UiDropdownMenuContent align="end" class="w-64">
+              <div class="space-y-3 p-2" @click.stop>
+                <div>
+                  <p class="mb-1.5 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    {{ $t('nav.language') }}
+                  </p>
+                  <CommonLanguageSwitcher mode="segmented" />
+                </div>
+                <div>
+                  <p class="mb-1.5 px-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    {{ $t('nav.appearance') }}
+                  </p>
+                  <CommonThemeToggle mode="segmented" />
+                </div>
+              </div>
+            </UiDropdownMenuContent>
+          </UiDropdownMenu>
+
+          <NuxtLink to="/auth/login">
+            <UiButton
+              :variant="props.variant === 'solid' ? 'outline' : 'secondary'"
+              size="sm"
+              class="rounded-full px-4 font-semibold"
+            >
+              {{ $t('nav.login') }}
+            </UiButton>
+          </NuxtLink>
+        </template>
       </div>
 
       <!-- Mobile Sidebar Trigger (shadcn-vue Sheet) -->
