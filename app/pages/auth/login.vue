@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { AlertCircle, Eye, EyeOff, Loader2 } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { AlertCircle, Compass, Eye, EyeOff, Loader2 } from '@lucide/vue'
 
 definePageMeta({
   alias: ['/login'],
@@ -16,11 +16,27 @@ const email = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const isSubmitting = ref(false)
+const isSocialSubmitting = ref(false)
 const errorMessage = ref('')
 const fieldErrors = ref<Record<string, string>>({})
 
+const isBusy = computed(() => isSubmitting.value || isSocialSubmitting.value)
+
+function handleSocialError(message: string) {
+  fieldErrors.value = {}
+  errorMessage.value = message
+}
+
+function handleSocialPendingChange(pending: boolean) {
+  isSocialSubmitting.value = pending
+  if (pending) {
+    errorMessage.value = ''
+    fieldErrors.value = {}
+  }
+}
+
 async function handleLogin() {
-  if (isSubmitting.value) return
+  if (isBusy.value) return
 
   errorMessage.value = ''
   fieldErrors.value = {}
@@ -90,6 +106,19 @@ async function handleLogin() {
               <span>{{ errorMessage }}</span>
             </div>
 
+            <AuthSocialAuthButtons
+              action-label="Continue with"
+              :disabled="isBusy"
+              @error="handleSocialError"
+              @pending-change="handleSocialPendingChange"
+            />
+
+            <div class="my-5 flex items-center gap-3">
+              <UiSeparator class="flex-1" />
+              <span class="text-xs text-muted-foreground">or continue with email</span>
+              <UiSeparator class="flex-1" />
+            </div>
+
             <form class="space-y-4" @submit.prevent="handleLogin">
               <div class="space-y-1.5">
                 <UiLabel for="login-email">Email Address</UiLabel>
@@ -99,7 +128,7 @@ async function handleLogin() {
                   type="email"
                   autocomplete="email"
                   required
-                  :disabled="isSubmitting"
+                  :disabled="isBusy"
                   placeholder="test@three.com"
                 />
                 <p v-if="fieldErrors.email" class="text-xs text-destructive">
@@ -116,7 +145,7 @@ async function handleLogin() {
                     :type="showPassword ? 'text' : 'password'"
                     autocomplete="current-password"
                     required
-                    :disabled="isSubmitting"
+                    :disabled="isBusy"
                     placeholder="Enter your password"
                     class="pr-10"
                   />
@@ -140,7 +169,7 @@ async function handleLogin() {
                 variant="brand"
                 size="lg"
                 class="w-full font-semibold"
-                :disabled="isSubmitting"
+                :disabled="isBusy"
               >
                 <Loader2 v-if="isSubmitting" class="size-4 animate-spin" />
                 {{ isSubmitting ? 'Signing in...' : 'Log in' }}

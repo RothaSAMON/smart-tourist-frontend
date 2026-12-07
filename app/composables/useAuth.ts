@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import type { UserPermissions } from '@/enums/permission'
 import { UserType } from '@/enums/role'
+import { parseSafeRedirectUrl } from '@/lib/social-auth'
 import type {
   ApiErrorPayload,
   AuthUser,
@@ -9,6 +10,10 @@ import type {
   MeResponse,
   RegisterRequest,
   RegisterResponse,
+  SocialLoginResponse,
+  SocialProvider,
+  SocialRedirectResponse,
+  SocialTokenLoginRequest,
   UpdateMeRequest,
   UpdatePasswordRequest,
 } from '@/types/auth'
@@ -63,6 +68,24 @@ export function useAuth() {
     return headers
   }
 
+  async function persistAuthSession(
+    response: LoginResponse,
+  ): Promise<LoginResponse> {
+    accessToken.value = response.token.accessToken
+    tokenType.value = response.token.tokenType || 'Bearer'
+    userCookie.value = stripPermissionsForCookie(response.data)
+    store.setAuthUser(response.data)
+
+    if (response.data.permissions) {
+      permissions.value = response.data.permissions
+      permissionsLoaded.value = true
+    } else {
+      await fetchMe()
+    }
+
+    return response
+  }
+
   async function login(payload: LoginRequest): Promise<LoginResponse> {
     const response = await $fetch<LoginResponse>(`${getApiBase()}/auth/login`, {
       method: 'POST',
@@ -80,19 +103,89 @@ export function useAuth() {
       throw new Error(response.message || 'Login failed. Please try again.')
     }
 
-    accessToken.value = response.token.accessToken
-    tokenType.value = response.token.tokenType || 'Bearer'
-    userCookie.value = stripPermissionsForCookie(response.data)
-    store.setAuthUser(response.data)
+    return await persistAuthSession(response)
+  }
 
-    if (response.data.permissions) {
-      permissions.value = response.data.permissions
-      permissionsLoaded.value = true
-    } else {
-      await fetchMe()
+  async function getSocialRedirectUrl(
+    provider: SocialProvider,
+  ): Promise<string> {
+    const response = await $fetch<SocialRedirectResponse>(
+      `${getApiBase()}/auth/social/${provider}/redirect`,
+      {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+        },
+      },
+    )
+
+    const redirectUrl = response.success
+      ? parseSafeRedirectUrl(response.data?.url)
+      : null
+
+    if (!redirectUrl) {
+      throw new Error(response.message || 'Unable to initialize social login.')
     }
 
-    return response
+    return redirectUrl
+  }
+
+  async function startSocialLogin(provider: SocialProvider): Promise<void> {
+    const redirectUrl = await getSocialRedirectUrl(provider)
+    if (import.meta.client) {
+      window.location.assign(redirectUrl)
+    }
+  }
+
+  async function completeSocialLogin(
+    provider: SocialProvider,
+    query: Record<string, string>,
+  ): Promise<SocialLoginResponse> {
+    const response = await $fetch<SocialLoginResponse>(
+      `${getApiBase()}/auth/social/${provider}/callback`,
+      {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+        },
+        query,
+      },
+    )
+
+    if (!response.success || !response.token?.accessToken) {
+      throw new Error(
+        response.message || 'Social login failed. Please try again.',
+      )
+    }
+
+    return await persistAuthSession(response)
+  }
+
+  async function loginWithSocialToken(
+    provider: SocialProvider,
+    payload: SocialTokenLoginRequest,
+  ): Promise<SocialLoginResponse> {
+    const response = await $fetch<SocialLoginResponse>(
+      `${getApiBase()}/auth/social/${provider}/token`,
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: {
+          token: payload.token.trim(),
+        },
+      },
+    )
+
+    if (!response.success || !response.token?.accessToken) {
+      throw new Error(
+        response.message || 'Social login failed. Please try again.',
+      )
+    }
+
+    return await persistAuthSession(response)
   }
 
   async function register(payload: RegisterRequest): Promise<RegisterResponse> {
@@ -283,6 +376,10 @@ export function useAuth() {
     isAuthenticated,
     getAuthHeaders,
     login,
+    getSocialRedirectUrl,
+    startSocialLogin,
+    completeSocialLogin,
+    loginWithSocialToken,
     register,
     fetchMe,
     updateMe,

@@ -1,5 +1,6 @@
 import type { UserPermissions } from '@/enums/permission'
 import type { RegisterUserType } from '@/enums/role'
+import type { SOCIAL_PROVIDERS } from '@/lib/social-auth'
 
 export interface AuthUser {
   id: number
@@ -68,3 +69,28 @@ export interface ApiErrorPayload {
   message?: string
   errors?: Record<string, string[]>
 }
+
+export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number]
+
+export interface SocialRedirectData {
+  provider: SocialProvider
+  url: string
+}
+
+export interface SocialRedirectResponse {
+  status?: string
+  message?: string
+  data: SocialRedirectData
+  success: boolean
+}
+
+export interface SocialTokenLoginRequest {
+  token: string
+}
+
+export type SocialLoginResponse = LoginResponse
+
+export type SocialCallbackParseResult =
+  | { kind: 'valid'; code: string; query: Record<string, string> }
+  | { kind: 'provider_error'; error: string; description?: string }
+  | { kind: 'missing_code' }
