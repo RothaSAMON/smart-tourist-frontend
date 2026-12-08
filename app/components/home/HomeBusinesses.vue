@@ -118,24 +118,36 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
         :key="biz.id"
         class="justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
       >
-        <component
-          :is="canPreview ? NuxtLink : 'div'"
-          :to="canPreview ? `/businesses/${biz.id}` : undefined"
-          class="relative block h-44 w-full overflow-hidden bg-muted"
-        >
-          <img
-            :src="getBusinessCoverImage(biz)"
-            :alt="biz.name"
-            loading="lazy"
-            class="size-full object-cover transition-transform duration-300 hover:scale-105"
-          />
+        <div class="relative h-44 w-full overflow-hidden bg-muted">
+          <component
+            :is="canPreview ? NuxtLink : 'div'"
+            :to="canPreview ? `/businesses/${biz.id}` : undefined"
+            class="block size-full"
+          >
+            <img
+              :src="getBusinessCoverImage(biz)"
+              :alt="biz.name"
+              loading="lazy"
+              class="size-full object-cover transition-transform duration-300 hover:scale-105"
+            />
+          </component>
+          <div class="absolute top-2.5 right-2.5 z-10">
+            <CommonFavoriteButton
+              type="business"
+              :id="biz.id"
+              :initial-favorited="biz.is_favorited"
+              :initial-count="biz.favorites_count"
+              variant="overlay"
+              show-count
+            />
+          </div>
           <span
             v-if="getBusinessImages(biz).length > 1"
-            class="absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs"
+            class="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs"
           >
             {{ getBusinessImages(biz).length }} {{ $t('common.photos') }}
           </span>
-        </component>
+        </div>
 
         <UiCardHeader>
           <div class="flex flex-wrap items-center justify-between gap-2">

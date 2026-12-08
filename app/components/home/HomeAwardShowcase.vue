@@ -162,17 +162,14 @@ const activeItem = computed(() => {
                         {{ activeItem.name }} - {{ activeItem.province }}
                       </h3>
                     </div>
-                    <button
-                      type="button"
-                      class="shrink-0 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted"
-                      :aria-label="`Favorite ${activeItem.name}`"
-                      @click="emit('toggleFavorite', activeItem.id)"
-                    >
-                      <Heart
-                        class="size-4"
-                        :class="isFavorite(activeItem.id) ? 'fill-rose-500 text-rose-500' : ''"
-                      />
-                    </button>
+                    <CommonFavoriteButton
+                      type="attraction"
+                      :id="activeItem.id"
+                      :initial-favorited="activeItem.isFavorited"
+                      :initial-count="activeItem.favoritesCount"
+                      variant="pill"
+                      show-count
+                    />
                   </div>
 
                   <!-- Compact Specs -->

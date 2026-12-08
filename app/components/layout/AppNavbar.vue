@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   Building2,
   ChevronDown,
+  Heart,
   Home,
   Lock,
   LogOut,
@@ -240,6 +241,12 @@ function isActive(to: string) {
               </NuxtLink>
             </UiDropdownMenuItem>
             <UiDropdownMenuItem as-child>
+              <NuxtLink to="/favorites" class="flex cursor-pointer items-center gap-2">
+                <Heart class="size-4" />
+                <span>{{ $t('favorites.title') }}</span>
+              </NuxtLink>
+            </UiDropdownMenuItem>
+            <UiDropdownMenuItem as-child>
               <NuxtLink to="/settings" class="flex cursor-pointer items-center gap-2">
                 <Settings class="size-4" />
                 <span>{{ $t('nav.settings') }}</span>
@@ -455,6 +462,21 @@ function isActive(to: string) {
                     >
                       <User class="size-4 shrink-0" />
                       <span>{{ $t('nav.profile') }}</span>
+                    </NuxtLink>
+                  </li>
+                  <li>
+                    <NuxtLink
+                      to="/favorites"
+                      class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
+                      :class="
+                        isActive('/favorites')
+                          ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
+                          : 'text-foreground/85 hover:bg-muted'
+                      "
+                      @click="sidebarOpen = false"
+                    >
+                      <Heart class="size-4 shrink-0" />
+                      <span>{{ $t('favorites.title') }}</span>
                     </NuxtLink>
                   </li>
                   <li>

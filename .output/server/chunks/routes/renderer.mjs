@@ -379,7 +379,7 @@ async function createInlinedCSSFilter(modules) {
 
 const entryIds = [];
 
-const entryFileName = "C07Qhj8T.js";
+const entryFileName = "DyqbW5ku.js";
 
 // src/runtime/server/renderer/index.ts
 const HAS_APP_TELEPORTS = !!(appTeleportAttrs.id);
@@ -618,5 +618,5 @@ const renderer$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty
 	default: handler
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { baseURL as b, renderer$1 as r };
+export { baseURL as b, publicAssetsURL as p, renderer$1 as r };
 //# sourceMappingURL=renderer.mjs.map

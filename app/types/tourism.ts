@@ -86,6 +86,8 @@ export interface DestinationAttraction {
   nearbyRestaurants: NearbyPlace[]
   nearbyHotels: NearbyPlace[]
   featured?: boolean
+  favoritesCount?: number
+  isFavorited?: boolean
 }
 
 export interface SearchFilters {

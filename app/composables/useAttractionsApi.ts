@@ -110,6 +110,8 @@ export function mapApiAttraction(item: ApiAttraction): DestinationAttraction {
     },
     nearbyRestaurants: [],
     nearbyHotels: [],
+    favoritesCount: Number(item.favorites_count ?? 0),
+    isFavorited: Boolean(item.is_favorited),
   }
 }
 

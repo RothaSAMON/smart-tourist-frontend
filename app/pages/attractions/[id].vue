@@ -171,6 +171,15 @@ const galleryImages = computed(() => {
         </NuxtLink>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <CommonFavoriteButton
+            type="attraction"
+            :id="attraction.id"
+            :initial-favorited="attraction.isFavorited"
+            :initial-count="attraction.favoritesCount"
+            variant="pill"
+            show-label
+            show-count
+          />
           <NuxtLink :to="`/planner?province=${encodeURIComponent(attraction.province)}`">
             <UiButton variant="brand" size="sm" class="font-semibold">
               <Sparkles class="size-4" />

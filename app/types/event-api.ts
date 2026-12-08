@@ -16,6 +16,8 @@ export interface ApiEvent {
   end_date?: string | null
   location?: string | null
   image_url?: string | null
+  favorites_count?: number
+  is_favorited?: boolean
   created_at?: string | null
   updated_at?: string | null
 }

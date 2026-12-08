@@ -34,6 +34,8 @@ export interface ApiBusiness {
   image_url?: string | null
   image_urls?: string[] | null
   images?: ApiBusinessImage[] | null
+  favorites_count?: number
+  is_favorited?: boolean
   created_at?: string
   updated_at?: string
 }

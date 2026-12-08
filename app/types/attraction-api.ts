@@ -35,6 +35,8 @@ export interface ApiAttraction {
   image_url: string | null
   image_urls?: string[] | null
   images?: (string | ApiAttractionImageObject)[] | null
+  favorites_count?: number
+  is_favorited?: boolean
   created_at?: string
   updated_at?: string
 }

@@ -74,11 +74,16 @@ const emit = defineEmits<{
       </div>
     </component>
 
-    <!-- Top-Right Icon Actions (Edit / Delete) -->
-    <div
-      v-if="props.canEdit || props.canDelete"
-      class="absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5"
-    >
+    <!-- Top-Right Icon Actions (Favorite / Edit / Delete) -->
+    <div class="absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5">
+      <CommonFavoriteButton
+        type="attraction"
+        :id="attraction.id"
+        :initial-favorited="attraction.isFavorited"
+        :initial-count="attraction.favoritesCount"
+        variant="overlay"
+        show-count
+      />
       <button
         v-if="props.canEdit"
         type="button"

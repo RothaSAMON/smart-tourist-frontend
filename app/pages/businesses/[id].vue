@@ -157,13 +157,25 @@ watch(canPreviewBusinesses, (allowed) => {
       v-else-if="business"
       class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8"
     >
-      <NuxtLink
-        to="/business"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft class="size-4" />
-        {{ $t('business.backToBusinesses') }}
-      </NuxtLink>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <NuxtLink
+          to="/business"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft class="size-4" />
+          {{ $t('business.backToBusinesses') }}
+        </NuxtLink>
+
+        <CommonFavoriteButton
+          type="business"
+          :id="business.id"
+          :initial-favorited="business.is_favorited"
+          :initial-count="business.favorites_count"
+          variant="pill"
+          show-label
+          show-count
+        />
+      </div>
 
       <!-- Business Header Card -->
       <div class="mt-6 rounded-3xl bg-surface-sky p-6 sm:p-8">

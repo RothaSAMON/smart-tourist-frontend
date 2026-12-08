@@ -524,6 +524,18 @@ onUnmounted(() => {
                   </span>
                 </div>
 
+                <!-- Favorite Toggle Overlay (Top-Left) -->
+                <div class="absolute top-3 left-3 z-10">
+                  <CommonFavoriteButton
+                    type="event"
+                    :id="eventItem.id"
+                    :initial-favorited="eventItem.is_favorited"
+                    :initial-count="eventItem.favorites_count"
+                    variant="overlay"
+                    show-count
+                  />
+                </div>
+
                 <!-- Status Pill Overlay -->
                 <span
                   class="absolute top-3 right-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs"
@@ -680,8 +692,19 @@ onUnmounted(() => {
             <UiSheetTitle class="mt-2 text-lg leading-snug">
               {{ selectedEventDetail?.title || 'Event Details' }}
             </UiSheetTitle>
-            <UiSheetDescription v-if="selectedEventDetail">
-              {{ formatDateRange(selectedEventDetail.start_date, selectedEventDetail.end_date) }}
+            <UiSheetDescription v-if="selectedEventDetail" class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span>
+                {{ formatDateRange(selectedEventDetail.start_date, selectedEventDetail.end_date) }}
+              </span>
+              <CommonFavoriteButton
+                type="event"
+                :id="selectedEventDetail.id"
+                :initial-favorited="selectedEventDetail.is_favorited"
+                :initial-count="selectedEventDetail.favorites_count"
+                variant="pill"
+                show-label
+                show-count
+              />
             </UiSheetDescription>
           </UiSheetHeader>
 

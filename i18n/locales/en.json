@@ -261,5 +261,25 @@
     "publishMoment": "Post Moment",
     "emptyTitle": "No travel moments found",
     "emptySubtitle": "Try clearing your filters or share your own Cambodia travel story."
+  },
+  "favorites": {
+    "heroTitle": "Saved",
+    "heroAccent": "Favorites",
+    "title": "Saved Favorites",
+    "subtitle": "Your saved attractions, local businesses, and upcoming events.",
+    "guestTitle": "Sign in to view your favorites",
+    "guestSubtitle": "Log in to see all the attractions, businesses, and events you have saved.",
+    "save": "Save",
+    "saved": "Saved",
+    "remove": "Remove",
+    "all": "All",
+    "attractions": "Attractions",
+    "businesses": "Businesses",
+    "events": "Events",
+    "typeAttraction": "Attraction",
+    "typeBusiness": "Business",
+    "typeEvent": "Event",
+    "emptyTitle": "No saved favorites yet",
+    "emptySubtitle": "Tap the heart icon on any attraction, business, or event to save it here."
   }
 }
