@@ -7,116 +7,6 @@ import { b as baseURL } from '../routes/renderer.mjs';
 import { RouterView, createMemoryHistory, createRouter, START_LOCATION, isNavigationFailure, NavigationFailureType } from 'vue-router';
 import { ssrRenderSuspense, ssrRenderComponent, ssrRenderVNode } from 'vue/server-renderer';
 
-function _getAsyncLocalStorage() {
-	return globalThis.AsyncLocalStorage || globalThis.process?.getBuiltinModule?.("node:async_hooks")?.AsyncLocalStorage;
-}
-const _WeakRef = globalThis.WeakRef || class StrongRef {
-	#value;
-	constructor(value) {
-		this.#value = value;
-	}
-	deref() {
-		return this.#value;
-	}
-};
-function createContext(opts = {}) {
-	let currentInstance;
-	let isSingleton = false;
-	const checkConflict = (instance) => {
-		if (currentInstance && currentInstance !== instance) throw new Error("Context conflict");
-	};
-	let als;
-	if (opts.asyncContext) {
-		const _AsyncLocalStorage = opts.AsyncLocalStorage || _getAsyncLocalStorage();
-		if (_AsyncLocalStorage) als = new _AsyncLocalStorage();
-		else console.warn("[unctx] `AsyncLocalStorage` is not provided.");
-	}
-	const _wrapInstance = (instance) => als && instance !== null && typeof instance === "object" ? { __unctx_weak: new _WeakRef(instance) } : instance;
-	const _unwrapInstance = (store) => store && store.__unctx_weak ? store.__unctx_weak.deref() : store;
-	const _getCurrentInstance = () => {
-		if (als) {
-			const store = als.getStore();
-			if (store !== void 0) return _unwrapInstance(store);
-		}
-		return currentInstance;
-	};
-	return {
-		use: () => {
-			const _instance = _getCurrentInstance();
-			if (_instance === void 0) throw new Error("Context is not available");
-			return _instance;
-		},
-		tryUse: () => {
-			return _getCurrentInstance() ?? null;
-		},
-		set: (instance, replace) => {
-			if (!replace) checkConflict(instance);
-			currentInstance = instance;
-			isSingleton = true;
-		},
-		unset: () => {
-			currentInstance = void 0;
-			isSingleton = false;
-		},
-		call: (instance, callback) => {
-			checkConflict(instance);
-			currentInstance = instance;
-			try {
-				return als ? als.run(_wrapInstance(instance), callback) : callback();
-			} finally {
-				if (!isSingleton) currentInstance = void 0;
-			}
-		},
-		async callAsync(instance, callback) {
-			currentInstance = instance;
-			const onRestore = () => {
-				currentInstance = instance;
-			};
-			const onLeave = () => currentInstance === instance ? onRestore : void 0;
-			asyncHandlers.add(onLeave);
-			try {
-				const r = als ? als.run(_wrapInstance(instance), callback) : callback();
-				if (!isSingleton) currentInstance = void 0;
-				return await r;
-			} finally {
-				asyncHandlers.delete(onLeave);
-			}
-		}
-	};
-}
-function createNamespace(defaultOpts = {}) {
-	const contexts = {};
-	return { get(key, opts = {}) {
-		if (!contexts[key]) contexts[key] = createContext({
-			...defaultOpts,
-			...opts
-		});
-		return contexts[key];
-	} };
-}
-const _globalThis$1 = typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : {};
-const globalKey = "__unctx__";
-const defaultNamespace = _globalThis$1[globalKey] || (_globalThis$1[globalKey] = createNamespace());
-const getContext = (key, opts = {}) => defaultNamespace.get(key, opts);
-const asyncHandlersKey = "__unctx_async_handlers__";
-const asyncHandlers = _globalThis$1[asyncHandlersKey] || (_globalThis$1[asyncHandlersKey] = /* @__PURE__ */ new Set());
-function executeAsync(function_) {
-	const restores = [];
-	for (const leaveHandler of asyncHandlers) {
-		const restore = leaveHandler();
-		if (restore) restores.push(restore);
-	}
-	const restore = () => {
-		for (const restore of restores) restore();
-	};
-	let awaitable = function_();
-	if (awaitable && typeof awaitable === "object" && "catch" in awaitable) awaitable = awaitable.catch((error) => {
-		restore();
-		throw error;
-	});
-	return [awaitable, restore];
-}
-
 function flatHooks(configHooks, hooks = {}, parentName) {
 	for (const key in configHooks) {
 		const subHook = configHooks[key];
@@ -329,17 +219,127 @@ var appDiagnostics = /* #__PURE__ */ defineProdDiagnostics({
 	docsBase,
 	reporters: prodReporters
 });
+// node_modules/unctx/dist/index.mjs
+function _getAsyncLocalStorage() {
+	return globalThis.AsyncLocalStorage || globalThis.process?.getBuiltinModule?.("node:async_hooks")?.AsyncLocalStorage;
+}
+var _WeakRef = globalThis.WeakRef || class StrongRef {
+	#value;
+	constructor(value) {
+		this.#value = value;
+	}
+	deref() {
+		return this.#value;
+	}
+};
+function createContext(opts = {}) {
+	let currentInstance;
+	let isSingleton = false;
+	const checkConflict = (instance) => {
+		if (currentInstance && currentInstance !== instance) throw new Error("Context conflict");
+	};
+	let als;
+	if (opts.asyncContext) {
+		const _AsyncLocalStorage = opts.AsyncLocalStorage || _getAsyncLocalStorage();
+		if (_AsyncLocalStorage) als = new _AsyncLocalStorage();
+		else console.warn("[unctx] `AsyncLocalStorage` is not provided.");
+	}
+	const _wrapInstance = (instance) => als && instance !== null && typeof instance === "object" ? { __unctx_weak: new _WeakRef(instance) } : instance;
+	const _unwrapInstance = (store) => store && store.__unctx_weak ? store.__unctx_weak.deref() : store;
+	const _getCurrentInstance = () => {
+		if (als) {
+			const store = als.getStore();
+			if (store !== void 0) return _unwrapInstance(store);
+		}
+		return currentInstance;
+	};
+	return {
+		use: () => {
+			const _instance = _getCurrentInstance();
+			if (_instance === void 0) throw new Error("Context is not available");
+			return _instance;
+		},
+		tryUse: () => {
+			return _getCurrentInstance() ?? null;
+		},
+		set: (instance, replace) => {
+			if (!replace) checkConflict(instance);
+			currentInstance = instance;
+			isSingleton = true;
+		},
+		unset: () => {
+			currentInstance = void 0;
+			isSingleton = false;
+		},
+		call: (instance, callback) => {
+			checkConflict(instance);
+			currentInstance = instance;
+			try {
+				return als ? als.run(_wrapInstance(instance), callback) : callback();
+			} finally {
+				if (!isSingleton) currentInstance = void 0;
+			}
+		},
+		async callAsync(instance, callback) {
+			currentInstance = instance;
+			const onRestore = () => {
+				currentInstance = instance;
+			};
+			const onLeave = () => currentInstance === instance ? onRestore : void 0;
+			asyncHandlers.add(onLeave);
+			try {
+				const r = als ? als.run(_wrapInstance(instance), callback) : callback();
+				if (!isSingleton) currentInstance = void 0;
+				return await r;
+			} finally {
+				asyncHandlers.delete(onLeave);
+			}
+		}
+	};
+}
+function createNamespace(defaultOpts = {}) {
+	const contexts = {};
+	return { get(key, opts = {}) {
+		if (!contexts[key]) contexts[key] = createContext({
+			...defaultOpts,
+			...opts
+		});
+		return contexts[key];
+	} };
+}
+var _globalThis$1 = typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : {};
+var globalKey = "__unctx__";
+var defaultNamespace = _globalThis$1[globalKey] || (_globalThis$1[globalKey] = createNamespace());
+var getContext$1 = (key, opts = {}) => defaultNamespace.get(key, opts);
+var asyncHandlersKey = "__unctx_async_handlers__";
+var asyncHandlers = _globalThis$1[asyncHandlersKey] || (_globalThis$1[asyncHandlersKey] = /* @__PURE__ */ new Set());
+function executeAsync(function_) {
+	const restores = [];
+	for (const leaveHandler of asyncHandlers) {
+		const restore = leaveHandler();
+		if (restore) restores.push(restore);
+	}
+	const restore = () => {
+		for (const restore of restores) restore();
+	};
+	let awaitable = function_();
+	if (awaitable && typeof awaitable === "object" && "catch" in awaitable) awaitable = awaitable.catch((error) => {
+		restore();
+		throw error;
+	});
+	return [awaitable, restore];
+}
 // node_modules/nuxt/dist/app/internal/context.js
 globalThis.__nuxt_app_ctx__ ||= {};
-function getContext$2(key, opts) {
-	return getContext(key, opts);
+function getContext(key, opts) {
+	return getContext$1(key, opts);
 }
 // virtual:nuxt:node_modules%2F.cache%2Fnuxt%2F.nuxt%2Fnuxt.config.mjs
 var nuxtLinkDefaults = {
 	"componentName": "NuxtLink"};
 // node_modules/nuxt/dist/app/nuxt.js
 function getNuxtAppCtx(id = "nuxt-app") {
-	return getContext$2(id, { asyncContext: false });
+	return getContext(id, { asyncContext: false });
 }
 var NuxtPluginIndicator = "__nuxt_plugin";
 /** @since 3.0.0 */
@@ -1056,83 +1056,88 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-CwlIUeZj.mjs')
+		component: () => import('../build/login-Ct2zg5Ld.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-CobxPQ--.mjs')
+		component: () => import('../build/register-BOW9PyS9.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-Wc1TqQgW.mjs')
+		component: () => import('../build/_id_-CuJpavtV.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-6xcDsULr.mjs')
+		component: () => import('../build/_id_-CG5p0BBW.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-BMKUEb_Q.mjs')
+		component: () => import('../build/_id_-DLeM1YtS.mjs')
 	},
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-BRbUcD_g.mjs')
+		component: () => import('../build/_id_-hUnqh8Q4.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-CbArW9W_.mjs')
+		component: () => import('../build/_id_-jHzH_x3K.mjs')
+	},
+	{
+		name: "bookings",
+		path: "/bookings",
+		component: () => import('../build/bookings-3P8ycd-b.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-COYJxeZP.mjs')
+		component: () => import('../build/business-BhfAyJYd.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-D3bcariv.mjs')
+		component: () => import('../build/community-D94osuPA.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-Bsy5Mkv1.mjs')
+		component: () => import('../build/explore-DC1iOdeI.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-BKU0NqJR.mjs')
+		component: () => import('../build/favorites-Cyzh3oL-.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-DPituB_J.mjs')
+		component: () => import('../build/planner-CY85SBkH.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-Bv1LspfS.mjs')
+		component: () => import('../build/profile-DZnsvBTW.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-rIrdII77.mjs')
+		component: () => import('../build/provinces-C1Xt2Z0V.mjs')
 	},
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-CV7WtAA8.mjs')
+		component: () => import('../build/settings-V9Tun20l.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-D_kOymCK.mjs')
+		component: () => import('../build/pages-DcDyLD1p.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -6208,8 +6213,8 @@ function createNuxtI18nContext(nuxt, vueI18n, defaultLocale, flatJson = false) {
 		}
 		const headers = getLocaleConfig(locale)?.cacheable ? {} : { "Cache-Control": "no-cache" };
 		const url2 = joinURL(cdnPrefix(), "/_i18n", {
-			"en": "07ff31a0",
-			"km": "07ff31a0"
+			"en": "6631c9ca",
+			"km": "6631c9ca"
 		}[locale], locale, "messages.json");
 		const messages = await $fetch(url2, { headers });
 		for (const k of deliverable(messages)) i18n.mergeLocaleMessage(k, messages[k]);
@@ -6688,8 +6693,8 @@ var i18n_default = defineNuxtPlugin({
 		const localeConfigs = useLocaleConfigs();
 		localeConfigs.value = event.context.nuxtI18n?.localeConfigs || {};
 		prerenderRoutes(localeCodes.filter(isPrerenderable).map((locale) => `/_i18n/${{
-			"en": "07ff31a0",
-			"km": "07ff31a0"
+			"en": "6631c9ca",
+			"km": "6631c9ca"
 		}[locale]}/${locale}/messages.json`));
 		const i18n = createI18n(optionsI18n);
 		const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host);
@@ -8142,8 +8147,8 @@ var _sfc_main$1 = {
 		const statusText = _error.statusMessage ?? (is404 ? "Page Not Found" : "Internal Server Error");
 		const description = _error.message || _error.toString();
 		const stack = void 0;
-		const _Error404 = defineAsyncComponent(() => import('../build/error-404-CbZpuuQi.mjs'));
-		const _Error = defineAsyncComponent(() => import('../build/error-500-Dis3XXhp.mjs'));
+		const _Error404 = defineAsyncComponent(() => import('../build/error-404-CLJfxkf9.mjs'));
+		const _Error = defineAsyncComponent(() => import('../build/error-500-BznnVsu2.mjs'));
 		const ErrorTemplate = is404 ? _Error404 : _Error;
 		return (_ctx, _push, _parent, _attrs) => {
 			_push(ssrRenderComponent(unref(ErrorTemplate), mergeProps({

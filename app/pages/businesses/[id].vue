@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Building2,
+  CalendarCheck2,
   ExternalLink,
   Globe,
   Lock,
@@ -19,8 +20,20 @@ import {
 import type { ApiBusiness } from '@/types/business-api'
 
 const route = useRoute()
+const router = useRouter()
+const { isAuthenticated } = useAuth()
 const { fetchBusinessDetail } = useBusinessesApi()
-const { canPreviewBusinesses } = usePermissions()
+const { canPreviewBusinesses, canCreateBookings } = usePermissions()
+
+const bookingSheetOpen = ref(false)
+
+function openBookingRequest() {
+  if (!isAuthenticated.value) {
+    router.push('/auth/login')
+    return
+  }
+  bookingSheetOpen.value = true
+}
 
 const businessId = computed(() => String(route.params.id ?? ''))
 const business = ref<ApiBusiness | null>(null)
@@ -166,15 +179,27 @@ watch(canPreviewBusinesses, (allowed) => {
           {{ $t('business.backToBusinesses') }}
         </NuxtLink>
 
-        <CommonFavoriteButton
-          type="business"
-          :id="business.id"
-          :initial-favorited="business.is_favorited"
-          :initial-count="business.favorites_count"
-          variant="pill"
-          show-label
-          show-count
-        />
+        <div class="flex flex-wrap items-center gap-2.5">
+          <CommonFavoriteButton
+            type="business"
+            :id="business.id"
+            :initial-favorited="business.is_favorited"
+            :initial-count="business.favorites_count"
+            variant="pill"
+            show-label
+            show-count
+          />
+          <UiButton
+            v-if="!isAuthenticated || canCreateBookings"
+            variant="brand"
+            size="sm"
+            class="gap-1.5 font-semibold"
+            @click="openBookingRequest"
+          >
+            <CalendarCheck2 class="size-4" />
+            {{ $t('bookings.requestBooking') }}
+          </UiButton>
+        </div>
       </div>
 
       <!-- Business Header Card -->
@@ -413,6 +438,12 @@ watch(canPreviewBusinesses, (allowed) => {
         <UiButton variant="brand">{{ $t('business.backToBusinesses') }}</UiButton>
       </NuxtLink>
     </main>
+
+    <!-- Customer Booking Request Sheet -->
+    <BusinessBookingRequestSheet
+      v-model:open="bookingSheetOpen"
+      :business="business"
+    />
 
     <LayoutAppFooter />
   </div>

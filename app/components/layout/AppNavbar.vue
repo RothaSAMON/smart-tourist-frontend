@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   Building2,
+  CalendarCheck2,
   ChevronDown,
   Heart,
   Home,
@@ -247,6 +248,12 @@ function isActive(to: string) {
               </NuxtLink>
             </UiDropdownMenuItem>
             <UiDropdownMenuItem as-child>
+              <NuxtLink to="/bookings" class="flex cursor-pointer items-center gap-2">
+                <CalendarCheck2 class="size-4" />
+                <span>{{ $t('bookings.navLabel') }}</span>
+              </NuxtLink>
+            </UiDropdownMenuItem>
+            <UiDropdownMenuItem as-child>
               <NuxtLink to="/settings" class="flex cursor-pointer items-center gap-2">
                 <Settings class="size-4" />
                 <span>{{ $t('nav.settings') }}</span>
@@ -477,6 +484,21 @@ function isActive(to: string) {
                     >
                       <Heart class="size-4 shrink-0" />
                       <span>{{ $t('favorites.title') }}</span>
+                    </NuxtLink>
+                  </li>
+                  <li>
+                    <NuxtLink
+                      to="/bookings"
+                      class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
+                      :class="
+                        isActive('/bookings')
+                          ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
+                          : 'text-foreground/85 hover:bg-muted'
+                      "
+                      @click="sidebarOpen = false"
+                    >
+                      <CalendarCheck2 class="size-4 shrink-0" />
+                      <span>{{ $t('bookings.navLabel') }}</span>
                     </NuxtLink>
                   </li>
                   <li>

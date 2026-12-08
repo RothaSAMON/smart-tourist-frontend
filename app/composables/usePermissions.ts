@@ -149,6 +149,13 @@ export function usePermissions() {
   const canEditPosts = computed(() => can(Permission.EDIT_POSTS))
   const canDeletePosts = computed(() => can(Permission.DELETE_POSTS))
 
+  // Bookings permissions
+  const canViewBookings = computed(() => can(Permission.VIEW_BOOKINGS))
+  const canPreviewBookings = computed(() => can(Permission.PREVIEW_BOOKINGS))
+  const canCreateBookings = computed(() => can(Permission.CREATE_BOOKINGS))
+  const canEditBookings = computed(() => can(Permission.EDIT_BOOKINGS))
+  const canDeleteBookings = computed(() => can(Permission.DELETE_BOOKINGS))
+
   return {
     permissions,
     permissionsLoaded,
@@ -184,5 +191,10 @@ export function usePermissions() {
     canCreatePosts,
     canEditPosts,
     canDeletePosts,
+    canViewBookings,
+    canPreviewBookings,
+    canCreateBookings,
+    canEditBookings,
+    canDeleteBookings,
   }
 }
