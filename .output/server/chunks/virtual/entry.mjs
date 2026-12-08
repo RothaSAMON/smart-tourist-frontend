@@ -1,10 +1,10 @@
 import { defineProdDiagnostics } from 'nostics';
 import { ansiFormatter } from 'nostics/formatters/ansi';
-import { shallowReactive, reactive, effectScope, getCurrentScope, hasInjectionContext, getCurrentInstance, inject, ref, watchEffect, onScopeDispose, isRef, toValue, createApp, provide, onErrorCaptured, onServerPrefetch, unref, createVNode, resolveDynamicComponent, defineAsyncComponent, mergeProps, defineComponent, computed, toRef, watch, h, customRef, isVNode, createCommentVNode, shallowRef, isReadonly, createElementBlock, cloneVNode, Suspense, Fragment, useSSRContext, isShallow, isReactive, toRaw, resolveComponent, Text } from 'vue';
-import { walkResolver } from 'unhead/utils';
-import { e as createError, B as klona, C as parse, D as getRequestHeader, E as parseSetCookie, F as isEqual, G as splitCookiesString, H as getResponseHeader, I as setCookie, J as getCookie, K as deleteCookie, $ as $fetch, t as joinURL, L as getRequestURL, M as withoutFragment, O as withQuery, P as sanitizeStatusCode, Q as parseURL, R as decodePath, S as hasProtocol, T as withBase, U as parseQuery, V as createDefu, W as parsePath, X as isScriptProtocol, Y as withTrailingSlash, Z as withoutTrailingSlash } from '../nitro/nitro.mjs';
+import { shallowReactive, reactive, effectScope, getCurrentScope, hasInjectionContext, getCurrentInstance, createApp, provide, onErrorCaptured, onServerPrefetch, unref, createVNode, resolveDynamicComponent, inject, defineAsyncComponent, mergeProps, defineComponent, computed, toRef, watch, ref, h, isRef, customRef, watchEffect, onScopeDispose, isVNode, createCommentVNode, toValue, shallowRef, isReadonly, createElementBlock, cloneVNode, Suspense, Fragment, useSSRContext, isShallow, isReactive, toRaw, resolveComponent, Text } from 'vue';
+import { e as createError, B as klona, C as parse, D as getRequestHeader, E as parseSetCookie, F as isEqual, G as splitCookiesString, H as getResponseHeader, I as setCookie, J as getCookie, K as deleteCookie, $ as $fetch, t as joinURL, L as getRequestURL, M as withoutFragment, O as withQuery, P as isScriptProtocol, Q as sanitizeStatusCode, R as parseURL, S as decodePath, T as hasProtocol, U as withBase, V as parseQuery, W as createDefu, X as parsePath, Y as withTrailingSlash, Z as withoutTrailingSlash } from '../nitro/nitro.mjs';
 import { b as baseURL } from '../routes/renderer.mjs';
 import { RouterView, createMemoryHistory, createRouter, START_LOCATION, isNavigationFailure, NavigationFailureType } from 'vue-router';
+import { walkResolver } from 'unhead/utils';
 import { ssrRenderSuspense, ssrRenderComponent, ssrRenderVNode } from 'vue/server-renderer';
 
 function flatHooks(configHooks, hooks = {}, parentName) {
@@ -510,76 +510,6 @@ function useRuntimeConfig(_event) {
 function defineGetter(obj, key, val) {
 	Object.defineProperty(obj, key, { get: () => val });
 }
-// node_modules/nuxt/dist/app/diagnostics/head.js
-/**
-* E6xxx
-* Head / unhead runtime diagnostics.
-*/
-var unheadDiagnostics = /* #__PURE__ */ defineProdDiagnostics({
-	docsBase,
-	reporters: prodReporters
-});
-// node_modules/@unhead/vue/dist/shared/vue.DKb5ZKVl.mjs
-var headSymbol = "usehead";
-// @__NO_SIDE_EFFECTS__
-function injectHead$1() {
-	if (hasInjectionContext()) {
-		const instance = inject(headSymbol);
-		if (instance) return instance;
-	}
-	throw new Error("useHead() was called without provide context, ensure you call it through the setup() function.");
-}
-// node_modules/@unhead/vue/dist/shared/vue.D2XR8FqS.mjs
-var VueResolver = /* @__PURE__ */ Object.assign((_, value) => isRef(value) ? toValue(value) : value, { _static: true });
-// node_modules/@unhead/vue/dist/shared/vue.CXwiCT15.mjs
-function useHead$1(input, options = {}) {
-	const head = options.head || /* @__PURE__ */ injectHead$1();
-	return head.ssr ? head.push(input || {}, options) : clientUseHead(head, input, options);
-}
-function clientUseHead(head, input, options = {}) {
-	const scope = getCurrentScope();
-	if (scope && !scope.active) return {
-		patch() {},
-		dispose() {},
-		_i: -1
-	};
-	const deactivated = ref(false);
-	if (options.onRendered && scope) {
-		const _onRendered = options.onRendered;
-		options = {
-			...options,
-			onRendered: (ctx) => scope.run(() => _onRendered(ctx))
-		};
-	}
-	let entry;
-	watchEffect(() => {
-		const i = deactivated.value ? {} : walkResolver(input, VueResolver);
-		if (entry) entry.patch(i);
-		else entry = head.push(i, options);
-	});
-	if (getCurrentInstance()) ; else if (scope) onScopeDispose(() => entry.dispose());
-	return entry;
-}
-// node_modules/nuxt/dist/head/runtime/composables.js
-/**
-* Injects the head client from the Nuxt context or Vue inject.
-*/
-function injectHead(nuxtApp) {
-	const nuxt = nuxtApp || useNuxtApp();
-	return nuxt.ssrContext?.head || nuxt.runWithContext(() => {
-		if (hasInjectionContext()) {
-			const head = inject("usehead");
-			if (!head) throw unheadDiagnostics.NUXT_E6001();
-			return head;
-		}
-	});
-}
-function useHead(input, options = {}) {
-	return useHead$1(input, {
-		head: options.head || injectHead(options.nuxt),
-		...options
-	});
-}
 
 // node_modules/nuxt/dist/app/error.js
 var NUXT_ERROR_SIGNATURE = "__nuxt_error";
@@ -1055,94 +985,94 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "auth-social-provider-callback",
 		path: "/auth/social/:provider()/callback",
-		component: () => import('../build/callback-3jWvQNWV.mjs')
+		component: () => import('../build/callback-D_munH0J.mjs')
 	},
 	{
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-CXbTMPLd.mjs')
+		component: () => import('../build/login-DOEr4mBB.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-DxmVmzIo.mjs')
+		component: () => import('../build/register-DzFIN_HY.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-DLQ6CIhj.mjs')
+		component: () => import('../build/_id_-CJLmc9-r.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-DeG26rtB.mjs')
+		component: () => import('../build/_id_-BrjnuKxv.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-DgC5mGSf.mjs')
+		component: () => import('../build/_id_-BI6fzZjt.mjs')
 	},
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-BlEGXW_N.mjs')
+		component: () => import('../build/_id_-DWsjlHcj.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-D7wen6kZ.mjs')
+		component: () => import('../build/_id_-YG2kW2cS.mjs')
 	},
 	{
 		name: "bookings",
 		path: "/bookings",
-		component: () => import('../build/bookings-CgmkyYlt.mjs')
+		component: () => import('../build/bookings-DUbKod4q.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-CaAmAl06.mjs')
+		component: () => import('../build/business-DquvWLwB.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-CO2dJrjX.mjs')
+		component: () => import('../build/community-BRl_sw-F.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-BTxOIB3J.mjs')
+		component: () => import('../build/explore-CbJR2LN2.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-CEX1pLOw.mjs')
+		component: () => import('../build/favorites-Bq3fyav5.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-Bc7CkgS2.mjs')
+		component: () => import('../build/planner-_7NeW7DZ.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-BC0JDqoI.mjs')
+		component: () => import('../build/profile-DUB20Ye5.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-7woeOGxn.mjs')
+		component: () => import('../build/provinces-Ce35FH4T.mjs')
 	},
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-DxF1xmnl.mjs')
+		component: () => import('../build/settings-DKNxclaO.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-BeIqwHKZ.mjs')
+		component: () => import('../build/pages-DbrQDl45.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -1322,6 +1252,76 @@ var plugin$1 = defineNuxtPlugin({
 		return { provide: { router } };
 	}
 });
+// node_modules/nuxt/dist/app/diagnostics/head.js
+/**
+* E6xxx
+* Head / unhead runtime diagnostics.
+*/
+var unheadDiagnostics = /* #__PURE__ */ defineProdDiagnostics({
+	docsBase,
+	reporters: prodReporters
+});
+// node_modules/@unhead/vue/dist/shared/vue.DKb5ZKVl.mjs
+var headSymbol = "usehead";
+// @__NO_SIDE_EFFECTS__
+function injectHead$1() {
+	if (hasInjectionContext()) {
+		const instance = inject(headSymbol);
+		if (instance) return instance;
+	}
+	throw new Error("useHead() was called without provide context, ensure you call it through the setup() function.");
+}
+// node_modules/@unhead/vue/dist/shared/vue.D2XR8FqS.mjs
+var VueResolver = /* @__PURE__ */ Object.assign((_, value) => isRef(value) ? toValue(value) : value, { _static: true });
+// node_modules/@unhead/vue/dist/shared/vue.CXwiCT15.mjs
+function useHead$1(input, options = {}) {
+	const head = options.head || /* @__PURE__ */ injectHead$1();
+	return head.ssr ? head.push(input || {}, options) : clientUseHead(head, input, options);
+}
+function clientUseHead(head, input, options = {}) {
+	const scope = getCurrentScope();
+	if (scope && !scope.active) return {
+		patch() {},
+		dispose() {},
+		_i: -1
+	};
+	const deactivated = ref(false);
+	if (options.onRendered && scope) {
+		const _onRendered = options.onRendered;
+		options = {
+			...options,
+			onRendered: (ctx) => scope.run(() => _onRendered(ctx))
+		};
+	}
+	let entry;
+	watchEffect(() => {
+		const i = deactivated.value ? {} : walkResolver(input, VueResolver);
+		if (entry) entry.patch(i);
+		else entry = head.push(i, options);
+	});
+	if (getCurrentInstance()) ; else if (scope) onScopeDispose(() => entry.dispose());
+	return entry;
+}
+// node_modules/nuxt/dist/head/runtime/composables.js
+/**
+* Injects the head client from the Nuxt context or Vue inject.
+*/
+function injectHead(nuxtApp) {
+	const nuxt = nuxtApp || useNuxtApp();
+	return nuxt.ssrContext?.head || nuxt.runWithContext(() => {
+		if (hasInjectionContext()) {
+			const head = inject("usehead");
+			if (!head) throw unheadDiagnostics.NUXT_E6001();
+			return head;
+		}
+	});
+}
+function useHead(input, options = {}) {
+	return useHead$1(input, {
+		head: options.head || injectHead(options.nuxt),
+		...options
+	});
+}
 // node_modules/nuxt/dist/app/diagnostics/state.js
 /**
 * E7xxx
@@ -6218,8 +6218,8 @@ function createNuxtI18nContext(nuxt, vueI18n, defaultLocale, flatJson = false) {
 		}
 		const headers = getLocaleConfig(locale)?.cacheable ? {} : { "Cache-Control": "no-cache" };
 		const url2 = joinURL(cdnPrefix(), "/_i18n", {
-			"en": "6631c9ca",
-			"km": "6631c9ca"
+			"en": "0a2abfbb",
+			"km": "0a2abfbb"
 		}[locale], locale, "messages.json");
 		const messages = await $fetch(url2, { headers });
 		for (const k of deliverable(messages)) i18n.mergeLocaleMessage(k, messages[k]);
@@ -6698,8 +6698,8 @@ var i18n_default = defineNuxtPlugin({
 		const localeConfigs = useLocaleConfigs();
 		localeConfigs.value = event.context.nuxtI18n?.localeConfigs || {};
 		prerenderRoutes(localeCodes.filter(isPrerenderable).map((locale) => `/_i18n/${{
-			"en": "6631c9ca",
-			"km": "6631c9ca"
+			"en": "0a2abfbb",
+			"km": "0a2abfbb"
 		}[locale]}/${locale}/messages.json`));
 		const i18n = createI18n(optionsI18n);
 		const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host);
@@ -8209,8 +8209,8 @@ var _sfc_main$1 = {
 		const statusText = _error.statusMessage ?? (is404 ? "Page Not Found" : "Internal Server Error");
 		const description = _error.message || _error.toString();
 		const stack = void 0;
-		const _Error404 = defineAsyncComponent(() => import('../build/error-404-_h30xrqX.mjs'));
-		const _Error = defineAsyncComponent(() => import('../build/error-500-BznnVsu2.mjs'));
+		const _Error404 = defineAsyncComponent(() => import('../build/error-404-Zmb_NqbS.mjs'));
+		const _Error = defineAsyncComponent(() => import('../build/error-500-Dx2tABz1.mjs'));
 		const ErrorTemplate = is404 ? _Error404 : _Error;
 		return (_ctx, _push, _parent, _attrs) => {
 			_push(ssrRenderComponent(unref(ErrorTemplate), mergeProps({

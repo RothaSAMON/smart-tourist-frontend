@@ -11,7 +11,6 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
-  Pencil,
   Settings,
   Sparkles,
   User,
@@ -170,7 +169,7 @@ function isActive(to: string) {
             class="gap-1.5 rounded-full px-4 font-semibold shadow-xs"
             :class="isActive('/planner') ? 'ring-2 ring-brand-lime/50 ring-offset-2 ring-offset-background' : ''"
           >
-            <Pencil class="size-3.5" />
+            <Sparkles class="size-3.5" />
             {{ $t('nav.planner') }}
           </UiButton>
         </NuxtLink>
@@ -183,7 +182,7 @@ function isActive(to: string) {
           :title="$t('nav.noPermission')"
           class="cursor-not-allowed gap-1.5 rounded-full px-4 font-semibold opacity-45"
         >
-          <Pencil class="size-3.5" />
+          <Sparkles class="size-3.5" />
           {{ $t('nav.planner') }}
           <Lock class="size-3" />
         </UiButton>
@@ -399,7 +398,7 @@ function isActive(to: string) {
                     variant="brand"
                     class="w-full gap-2 rounded-full font-semibold shadow-xs"
                   >
-                    <Pencil class="size-4" />
+                    <Sparkles class="size-4" />
                     {{ $t('nav.planner') }}
                   </UiButton>
                 </NuxtLink>
@@ -411,7 +410,7 @@ function isActive(to: string) {
                   :title="$t('nav.noPermission')"
                   class="w-full cursor-not-allowed gap-2 rounded-full font-semibold opacity-45"
                 >
-                  <Pencil class="size-4" />
+                  <Sparkles class="size-4" />
                   {{ $t('nav.planner') }}
                   <Lock class="size-3.5" />
                 </UiButton>

@@ -1,6 +1,8 @@
 import type { ApiPaginationMeta } from '@/types/attraction-api'
 import type {
   AddItineraryStopPayload,
+  AiGenerateItineraryPayload,
+  AiGenerateItineraryResponse,
   ApiItinerariesListResponse,
   ApiItinerary,
   ApiItineraryDayGroup,
@@ -235,6 +237,36 @@ export function useItinerariesApi() {
     })
   }
 
+  async function generateAiItinerary(
+    payload: AiGenerateItineraryPayload,
+  ): Promise<AiGenerateItineraryResponse> {
+    const body: Record<string, unknown> = {
+      save: payload.save ?? true,
+    }
+
+    if (payload.prompt?.trim()) {
+      body.prompt = payload.prompt.trim()
+    } else {
+      if (payload.province_id !== undefined) body.province_id = payload.province_id
+      if (payload.total_days !== undefined) body.total_days = payload.total_days
+      if (payload.budget !== undefined) body.budget = payload.budget
+      if (Array.isArray(payload.interests) && payload.interests.length > 0) {
+        body.interests = payload.interests.slice(0, 10)
+      }
+      if (payload.travel_style) body.travel_style = payload.travel_style
+      if (payload.notes?.trim()) body.notes = payload.notes.trim().slice(0, 500)
+    }
+
+    return await $fetch<AiGenerateItineraryResponse>(
+      `${getApiBase()}/itineraries/generate`,
+      {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body,
+      },
+    )
+  }
+
   return {
     fetchItineraries,
     fetchItineraryById,
@@ -244,5 +276,6 @@ export function useItinerariesApi() {
     addItineraryStop,
     updateItineraryStop,
     deleteItineraryStop,
+    generateAiItinerary,
   }
 }

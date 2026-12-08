@@ -112,3 +112,55 @@ export interface FetchItinerariesParams {
   search?: string
   per_page?: number
 }
+
+export type AiTravelStyle = 'relaxed' | 'balanced' | 'packed'
+
+export interface AiGenerateItineraryPayload {
+  prompt?: string
+  province_id?: number
+  total_days?: number
+  budget?: number
+  interests?: string[]
+  travel_style?: AiTravelStyle
+  notes?: string
+  save?: boolean
+}
+
+export interface AiPlanDestination {
+  attraction_id: number
+  day_number: number
+  visit_order: number
+  note?: string | null
+  attraction?: {
+    id: number
+    name: string
+    entrance_fee?: number | string | null
+    average_rating?: number | string | null
+    image_url?: string | null
+    image_urls?: string[] | null
+  } | null
+}
+
+export interface AiPlanDay {
+  day_number: number
+  theme?: string | null
+  tip?: string | null
+  destinations: AiPlanDestination[]
+}
+
+export interface AiGeneratedPlan {
+  source: 'gemini' | 'fallback' | string
+  title: string
+  summary?: string | null
+  total_days?: number | null
+  budget?: number | string | null
+  estimated_entrance_cost?: number | string | null
+  days: AiPlanDay[]
+}
+
+export interface AiGenerateItineraryResponse {
+  message?: string
+  saved: boolean
+  data?: ApiItinerary | null
+  plan: AiGeneratedPlan
+}
