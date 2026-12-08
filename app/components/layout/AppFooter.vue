@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Compass } from '@lucide/vue'
 import { Permission } from '@/enums/permission'
 
 const currentYear = new Date().getFullYear()
@@ -38,11 +37,11 @@ const footerLinks = computed(() => [
       class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8"
     >
       <NuxtLink to="/" class="flex items-center gap-2.5">
-        <span
-          class="flex size-8 items-center justify-center rounded-lg bg-brand-lime text-brand-lime-foreground"
-        >
-          <Compass class="size-4" />
-        </span>
+        <img
+          src="/icons/Rokmerl-Logo.png"
+          alt="RokMerl"
+          class="size-8 rounded-lg bg-white/95 object-contain p-0.5 shadow-2xs"
+        />
         <span class="text-base font-semibold tracking-tight text-foreground">
           RokMerl
         </span>

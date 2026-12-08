@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { AlertCircle, Compass, Eye, EyeOff, Loader2 } from '@lucide/vue'
+import { AlertCircle, Eye, EyeOff, Loader2 } from '@lucide/vue'
 
 definePageMeta({
   alias: ['/login'],
@@ -55,8 +55,12 @@ async function handleLogin() {
           class="h-[520px] w-full object-cover opacity-85"
         />
         <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/25 to-transparent p-8 text-white">
-          <UiBadge variant="brand" class="w-fit font-bold">
-            <Compass class="size-3.5" />
+          <UiBadge variant="brand" class="w-fit gap-1.5 font-bold">
+            <img
+              src="/icons/Rokmerl-Logo.png"
+              alt="RokMerl"
+              class="size-4 rounded-sm bg-white object-contain p-0.5"
+            />
             RokMerl
           </UiBadge>
           <h2 class="mt-3 text-2xl font-bold leading-snug">

@@ -3,7 +3,6 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   Building2,
   ChevronDown,
-  Compass,
   Home,
   Lock,
   LogOut,
@@ -116,16 +115,11 @@ function isActive(to: string) {
         class="flex items-center gap-2.5"
         :class="props.variant === 'solid' ? 'text-foreground' : 'text-white'"
       >
-        <span
-          class="flex size-9 items-center justify-center rounded-xl shadow-sm"
-          :class="
-            props.variant === 'solid'
-              ? 'bg-brand-lime text-brand-lime-foreground'
-              : 'bg-white/95 text-neutral-900'
-          "
-        >
-          <Compass class="size-5" />
-        </span>
+        <img
+          src="/icons/Rokmerl-Logo.png"
+          alt="RokMerl"
+          class="size-9 rounded-xl bg-white/95 object-contain p-0.5 shadow-sm"
+        />
         <span class="text-lg font-semibold tracking-tight">RokMerl</span>
       </NuxtLink>
 
@@ -336,11 +330,11 @@ function isActive(to: string) {
           <UiSheetContent side="right">
             <UiSheetHeader class="border-b border-border/70 pb-4">
               <div class="flex items-center gap-2.5">
-                <span
-                  class="flex size-9 items-center justify-center rounded-xl bg-brand-lime text-brand-lime-foreground"
-                >
-                  <Compass class="size-5" />
-                </span>
+                <img
+                  src="/icons/Rokmerl-Logo.png"
+                  alt="RokMerl"
+                  class="size-9 rounded-xl bg-white/95 object-contain p-0.5 shadow-xs"
+                />
                 <div>
                   <UiSheetTitle>RokMerl</UiSheetTitle>
                   <UiSheetDescription>

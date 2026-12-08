@@ -1,6 +1,14 @@
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
+  app: {
+    head: {
+      link: [
+        { rel: 'icon', type: 'image/png', href: '/icons/Rokmerl-Logo.png' },
+        { rel: 'apple-touch-icon', href: '/icons/Rokmerl-Logo.png' },
+      ],
+    },
+  },
   css: ['~/assets/css/tailwind.css'],
   compatibilityDate: '2025-01-01',
   vite: {
