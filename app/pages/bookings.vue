@@ -45,11 +45,18 @@ const {
   cancelBooking,
 } = useBookingsApi()
 
-const isBusinessOwnerOrAdmin = computed(
+// Business owners only manage Incoming Requests; Customers only see My Bookings; Admin/Developer see both
+const isBusinessOwner = computed(
   () =>
-    canCreateBusinesses.value ||
-    canEditBusinesses.value ||
-    isPrivilegedRole.value,
+    !isPrivilegedRole.value &&
+    (canCreateBusinesses.value || canEditBusinesses.value),
+)
+const canSeeIncoming = computed(
+  () => isPrivilegedRole.value || isBusinessOwner.value,
+)
+const canSeeMine = computed(() => !isBusinessOwner.value)
+const showScopeSwitcher = computed(
+  () => canSeeIncoming.value && canSeeMine.value,
 )
 
 const activeScope = ref<BookingScope>('mine')
@@ -61,6 +68,10 @@ const isLoading = ref(true)
 const errorMessage = ref('')
 const actionBanner = ref('')
 const noticeMessage = ref('')
+
+// Detail Sheet
+const detailSheetOpen = ref(false)
+const selectedBooking = ref<ApiBooking | null>(null)
 
 // Confirm modal (Owner / Admin)
 const confirmDialogOpen = ref(false)
@@ -103,6 +114,11 @@ function showNotice(msg: string) {
   }, 4500)
 }
 
+function openDetails(booking: ApiBooking) {
+  selectedBooking.value = booking
+  detailSheetOpen.value = true
+}
+
 async function loadBookings(page = currentPage.value) {
   if (!isAuthenticated.value) {
     bookings.value = []
@@ -130,6 +146,12 @@ async function loadBookings(page = currentPage.value) {
     bookings.value = res.items
     paginationMeta.value = res.meta
     currentPage.value = res.meta?.current_page ?? page
+
+    // Keep detail sheet in sync if open
+    if (selectedBooking.value) {
+      const updated = res.items.find((b) => b.id === selectedBooking.value?.id)
+      if (updated) selectedBooking.value = updated
+    }
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
     errorMessage.value =
@@ -234,7 +256,6 @@ function formatDate(value?: string | null): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
   return date.toLocaleDateString('en-US', {
-    weekday: 'short',
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -283,10 +304,16 @@ watch([activeScope, activeStatus], () => {
   loadBookings(1)
 })
 
-onMounted(() => {
-  if (isBusinessOwnerOrAdmin.value) {
+watch([canSeeIncoming, canSeeMine], () => {
+  if (canSeeIncoming.value && !canSeeMine.value) {
     activeScope.value = 'received'
+  } else if (!canSeeIncoming.value && canSeeMine.value) {
+    activeScope.value = 'mine'
   }
+})
+
+onMounted(() => {
+  activeScope.value = canSeeIncoming.value ? 'received' : 'mine'
   loadBookings(1)
 })
 </script>
@@ -303,7 +330,7 @@ onMounted(() => {
       :back-label="$t('settings.backToProfile')"
     />
 
-    <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       <!-- Guest Prompt -->
       <div
         v-if="!isAuthenticated"
@@ -321,7 +348,7 @@ onMounted(() => {
         </NuxtLink>
       </div>
 
-      <div v-else class="space-y-6">
+      <div v-else class="space-y-5">
         <!-- Banners -->
         <div
           v-if="actionBanner"
@@ -343,7 +370,7 @@ onMounted(() => {
         <!-- Scope Switcher + Status Filters -->
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div
-            v-if="isBusinessOwnerOrAdmin"
+            v-if="showScopeSwitcher"
             class="inline-flex rounded-xl bg-muted/70 p-1"
           >
             <button
@@ -374,7 +401,11 @@ onMounted(() => {
             </button>
           </div>
           <h2 v-else class="text-lg font-bold tracking-tight">
-            {{ $t('bookings.myBookingsTab') }}
+            {{
+              activeScope === 'received'
+                ? $t('bookings.incomingTab')
+                : $t('bookings.myBookingsTab')
+            }}
           </h2>
 
           <!-- Status Filter Pills -->
@@ -407,273 +438,112 @@ onMounted(() => {
           </UiButton>
         </div>
 
-        <!-- Loading Skeleton -->
-        <div v-else-if="isLoading" class="space-y-4">
-          <UiCard v-for="n in 3" :key="n">
-            <UiCardHeader class="space-y-3 pb-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <UiSkeleton class="h-5 w-20 rounded-full" />
-                  <UiSkeleton class="h-5 w-28 rounded-full" />
-                </div>
-                <UiSkeleton class="h-5 w-20 rounded-md" />
+        <!-- Minimal Row Loading Skeleton -->
+        <div v-else-if="isLoading" class="space-y-2.5">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="flex items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card px-4 py-3.5 sm:px-5"
+          >
+            <div class="min-w-0 flex-1 space-y-2">
+              <div class="flex items-center gap-2">
+                <UiSkeleton class="h-5 w-20 rounded-full" />
+                <UiSkeleton class="h-4 w-44 rounded-md" />
               </div>
-              <UiSkeleton class="h-6 w-2/3 rounded-md" />
-            </UiCardHeader>
-            <UiCardContent class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <UiSkeleton class="h-14 rounded-xl" />
-              <UiSkeleton class="h-14 rounded-xl" />
-              <UiSkeleton class="h-14 rounded-xl" />
-            </UiCardContent>
-            <UiCardFooter class="justify-end gap-2 border-t border-border/60 pt-3">
-              <UiSkeleton class="h-8 w-24 rounded-full" />
-              <UiSkeleton class="h-8 w-28 rounded-full" />
-            </UiCardFooter>
-          </UiCard>
+              <UiSkeleton class="h-3.5 w-60 rounded-md" />
+            </div>
+            <div class="flex items-center gap-2">
+              <UiSkeleton class="h-5 w-14 rounded-md" />
+              <UiSkeleton class="h-8 w-20 rounded-full" />
+            </div>
+          </div>
         </div>
 
-        <!-- Bookings List -->
-        <div v-else-if="bookings.length > 0" class="space-y-4">
-          <UiCard v-for="booking in bookings" :key="booking.id">
-            <UiCardHeader class="pb-3">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="space-y-1.5">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span
-                      class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-                      :class="getStatusBadgeClass(booking.status)"
-                    >
-                      {{ getStatusLabel(booking.status) }}
-                    </span>
-                    <span class="text-xs font-medium text-muted-foreground">
-                      #{{ booking.id }}
-                    </span>
-                  </div>
+        <!-- Minimal Clean Booking Rows -->
+        <div v-else-if="bookings.length > 0" class="space-y-2.5">
+          <div
+            v-for="booking in bookings"
+            :key="booking.id"
+            role="button"
+            tabindex="0"
+            class="group flex flex-col justify-between gap-3 rounded-2xl border border-border/80 bg-card px-4 py-3.5 transition-all hover:border-brand-lime/70 hover:shadow-xs sm:flex-row sm:items-center sm:px-5"
+            @click="openDetails(booking)"
+            @keydown.enter.prevent="openDetails(booking)"
+          >
+            <!-- Left: Status + Primary Title + Compact Meta -->
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold"
+                  :class="getStatusBadgeClass(booking.status)"
+                >
+                  {{ getStatusLabel(booking.status) }}
+                </span>
 
-                  <div class="flex flex-wrap items-center gap-2">
-                    <NuxtLink
-                      v-if="booking.business?.id"
-                      :to="`/businesses/${booking.business.id}`"
-                      class="inline-flex items-center gap-1.5 text-lg font-bold tracking-tight text-foreground hover:underline"
-                    >
-                      <span>{{ booking.business.name }}</span>
-                      <ArrowUpRight class="size-4 text-muted-foreground" />
-                    </NuxtLink>
-                    <span v-else class="text-lg font-bold tracking-tight">
-                      Business #{{ booking.business_id }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Agreed Price Pill -->
-                <div class="rounded-2xl bg-muted/60 px-3.5 py-2 text-right">
-                  <p class="text-[11px] font-medium text-muted-foreground">
-                    {{ $t('bookings.agreedPrice') }}
-                  </p>
-                  <p class="text-sm font-bold text-foreground">
-                    {{ formatPrice(booking.total_price) }}
-                  </p>
-                </div>
-              </div>
-            </UiCardHeader>
-
-            <UiCardContent class="space-y-4">
-              <!-- Key Booking Info -->
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div class="flex items-center gap-2.5 rounded-xl bg-muted/40 px-3.5 py-2.5">
-                  <Calendar class="size-4 shrink-0 text-muted-foreground" />
-                  <div class="min-w-0">
-                    <p class="text-[11px] text-muted-foreground">
-                      {{ $t('bookings.bookingDate') }}
-                    </p>
-                    <p class="truncate text-xs font-semibold text-foreground">
-                      {{ formatDate(booking.booking_date) }}
-                    </p>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-2.5 rounded-xl bg-muted/40 px-3.5 py-2.5">
-                  <Users class="size-4 shrink-0 text-muted-foreground" />
-                  <div class="min-w-0">
-                    <p class="text-[11px] text-muted-foreground">
-                      {{ $t('bookings.people') }}
-                    </p>
-                    <p class="truncate text-xs font-semibold text-foreground">
-                      {{ booking.people }}
-                    </p>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-2.5 rounded-xl bg-muted/40 px-3.5 py-2.5">
-                  <DollarSign class="size-4 shrink-0 text-muted-foreground" />
-                  <div class="min-w-0">
-                    <p class="text-[11px] text-muted-foreground">
-                      {{ $t('bookings.totalPrice') }}
-                    </p>
-                    <p class="truncate text-xs font-semibold text-foreground">
-                      {{ formatPrice(booking.total_price) }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Owner View: Customer Contact Box (for phone/email follow-up) -->
-              <div
-                v-if="activeScope === 'received'"
-                class="rounded-2xl border border-border/80 bg-surface-sky/50 p-4"
-              >
-                <p class="mb-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  {{ $t('bookings.customerContact') }}
-                </p>
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-                  <span class="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                    <User class="size-3.5 text-muted-foreground" />
+                <p class="truncate text-sm font-semibold text-foreground sm:text-[15px]">
+                  <template v-if="activeScope === 'received'">
                     {{ getCustomerName(booking) }}
-                  </span>
-                  <a
-                    v-if="getCustomerPhone(booking)"
-                    :href="`tel:${getCustomerPhone(booking)}`"
-                    class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 underline underline-offset-4 hover:text-emerald-800 dark:text-emerald-400"
-                  >
-                    <Phone class="size-3.5" />
-                    {{ getCustomerPhone(booking) }}
-                  </a>
-                  <a
-                    v-if="getCustomerEmail(booking)"
-                    :href="`mailto:${getCustomerEmail(booking)}`"
-                    class="inline-flex items-center gap-1.5 text-foreground/85 underline underline-offset-4 hover:text-foreground"
-                  >
-                    <Mail class="size-3.5 text-muted-foreground" />
-                    {{ getCustomerEmail(booking) }}
-                  </a>
-                </div>
-              </div>
-
-              <!-- Customer View: Business & Owner Contact Box -->
-              <div
-                v-else-if="booking.business"
-                class="rounded-2xl border border-border/80 bg-muted/25 p-4"
-              >
-                <p class="mb-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  {{ $t('bookings.businessContact') }}
+                    <span
+                      v-if="booking.business?.name"
+                      class="font-normal text-muted-foreground"
+                    >
+                      · {{ booking.business.name }}
+                    </span>
+                  </template>
+                  <template v-else>
+                    {{ booking.business?.name || `Business #${booking.business_id}` }}
+                  </template>
                 </p>
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-                  <a
-                    v-if="booking.business.phone"
-                    :href="`tel:${booking.business.phone}`"
-                    class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 underline underline-offset-4 hover:text-emerald-800 dark:text-emerald-400"
-                  >
-                    <Phone class="size-3.5" />
-                    {{ booking.business.phone }}
-                  </a>
-                  <span
-                    v-if="booking.business.address"
-                    class="inline-flex items-center gap-1.5 text-muted-foreground"
-                  >
-                    <MapPin class="size-3.5 shrink-0" />
-                    {{ booking.business.address }}
-                  </span>
-                  <a
-                    v-if="booking.business.website"
-                    :href="booking.business.website"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4"
-                  >
-                    <Globe class="size-3.5" />
-                    {{ $t('home.visitWebsite') }}
-                    <ExternalLink class="size-3" />
-                  </a>
-                  <span
-                    v-if="booking.business.owner?.name"
-                    class="inline-flex items-center gap-1.5 text-muted-foreground"
-                  >
-                    <User class="size-3.5" />
-                    {{ booking.business.owner.name }}
-                    <template v-if="booking.business.owner.phone">
-                      · {{ booking.business.owner.phone }}
-                    </template>
-                  </span>
-                </div>
               </div>
 
-              <!-- Customer Notes & Owner Notes -->
-              <div v-if="booking.notes || booking.owner_notes" class="space-y-2 text-xs">
-                <div
-                  v-if="booking.notes"
-                  class="flex items-start gap-2 rounded-xl bg-muted/35 px-3.5 py-2.5"
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span class="inline-flex items-center gap-1">
+                  <Calendar class="size-3.5" />
+                  {{ formatDate(booking.booking_date) }}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <Users class="size-3.5" />
+                  {{ booking.people }}
+                </span>
+                <span
+                  v-if="activeScope === 'received' && getCustomerPhone(booking)"
+                  class="inline-flex items-center gap-1"
                 >
-                  <MessageSquare class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-                  <div>
-                    <p class="font-semibold text-foreground">
-                      {{ $t('bookings.customerNotes') }}
-                    </p>
-                    <p class="mt-0.5 whitespace-pre-line text-muted-foreground">
-                      {{ booking.notes }}
-                    </p>
-                  </div>
-                </div>
-
-                <div
-                  v-if="booking.owner_notes"
-                  class="flex items-start gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-3.5 py-2.5 dark:border-emerald-800/50 dark:bg-emerald-950/30"
-                >
-                  <CheckCircle2 class="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
-                  <div>
-                    <p class="font-semibold text-foreground">
-                      {{ $t('bookings.ownerNotes') }}
-                    </p>
-                    <p class="mt-0.5 whitespace-pre-line text-muted-foreground">
-                      {{ booking.owner_notes }}
-                    </p>
-                  </div>
-                </div>
+                  <Phone class="size-3" />
+                  {{ getCustomerPhone(booking) }}
+                </span>
               </div>
-            </UiCardContent>
+            </div>
 
-            <!-- Action Footer -->
-            <UiCardFooter
-              v-if="booking.status !== 'cancelled'"
-              class="flex-wrap justify-between gap-2 border-t border-border/60 pt-3"
-            >
-              <a
-                v-if="activeScope === 'received' && getCustomerPhone(booking)"
-                :href="`tel:${getCustomerPhone(booking)}`"
-              >
-                <UiButton variant="outline" size="sm" class="h-8 gap-1.5 text-xs font-semibold">
-                  <Phone class="size-3.5" />
-                  {{ $t('bookings.callCustomer') }}
-                </UiButton>
-              </a>
-              <span v-else />
+            <!-- Right: Price + Quick Confirm (pending owner) + View Details -->
+            <div class="flex shrink-0 items-center justify-between gap-2.5 sm:justify-end">
+              <span class="text-sm font-bold text-foreground">
+                {{ formatPrice(booking.total_price) }}
+              </span>
 
-              <div class="flex items-center gap-2">
-                <!-- Owner Confirm Button (Pending only) -->
+              <div class="flex items-center gap-1.5" @click.stop>
                 <UiButton
                   v-if="activeScope === 'received' && booking.status === 'pending'"
                   variant="brand"
                   size="sm"
-                  class="h-8 gap-1.5 text-xs font-semibold"
+                  class="h-8 px-3 text-xs font-semibold"
                   @click="openConfirmModal(booking)"
                 >
-                  <CheckCircle2 class="size-3.5" />
                   {{ $t('bookings.confirmBooking') }}
                 </UiButton>
 
-                <!-- Cancel Button (Customer while pending, or Owner while pending/confirmed) -->
                 <UiButton
-                  v-if="booking.status === 'pending' || activeScope === 'received'"
                   variant="outline"
                   size="sm"
-                  class="h-8 gap-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  @click="openCancelModal(booking)"
+                  class="h-8 gap-1 px-3 text-xs font-medium"
+                  @click="openDetails(booking)"
                 >
-                  <XCircle class="size-3.5" />
-                  {{ $t('bookings.cancelBooking') }}
+                  {{ $t('common.viewDetails') }}
+                  <ChevronRight class="size-3.5" />
                 </UiButton>
               </div>
-            </UiCardFooter>
-          </UiCard>
+            </div>
+          </div>
 
           <!-- Pagination -->
           <nav
@@ -742,6 +612,205 @@ onMounted(() => {
         </div>
       </div>
     </main>
+
+    <!-- Booking Detail Slide-Over Sheet -->
+    <UiSheet v-model:open="detailSheetOpen">
+      <UiSheetContent side="right" class="w-full sm:max-w-md">
+        <template v-if="selectedBooking">
+          <UiSheetHeader class="border-b border-border/70 pb-4">
+            <div class="flex items-center gap-2 pr-8">
+              <span
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                :class="getStatusBadgeClass(selectedBooking.status)"
+              >
+                {{ getStatusLabel(selectedBooking.status) }}
+              </span>
+              <span class="text-xs text-muted-foreground">
+                #{{ selectedBooking.id }}
+              </span>
+            </div>
+            <UiSheetTitle class="mt-2 text-lg">
+              <NuxtLink
+                v-if="selectedBooking.business?.id"
+                :to="`/businesses/${selectedBooking.business.id}`"
+                class="inline-flex items-center gap-1.5 hover:underline"
+              >
+                <span>{{ selectedBooking.business.name }}</span>
+                <ArrowUpRight class="size-4 text-muted-foreground" />
+              </NuxtLink>
+              <span v-else>Business #{{ selectedBooking.business_id }}</span>
+            </UiSheetTitle>
+            <UiSheetDescription>
+              {{ formatDate(selectedBooking.booking_date) }} · {{ selectedBooking.people }} {{ $t('bookings.people') }}
+            </UiSheetDescription>
+          </UiSheetHeader>
+
+          <div class="flex-1 space-y-5 overflow-y-auto px-5 py-4 text-sm">
+            <!-- Summary Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl bg-muted/40 px-3.5 py-3">
+                <p class="text-[11px] text-muted-foreground">
+                  {{ $t('bookings.bookingDate') }}
+                </p>
+                <p class="mt-0.5 font-semibold text-foreground">
+                  {{ formatDate(selectedBooking.booking_date) }}
+                </p>
+              </div>
+              <div class="rounded-xl bg-muted/40 px-3.5 py-3">
+                <p class="text-[11px] text-muted-foreground">
+                  {{ $t('bookings.agreedPrice') }}
+                </p>
+                <p class="mt-0.5 font-semibold text-foreground">
+                  {{ formatPrice(selectedBooking.total_price) }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Contact Info (Customer for Owner, Business for Customer) -->
+            <div
+              v-if="activeScope === 'received'"
+              class="space-y-2.5 rounded-2xl border border-border/80 bg-surface-sky/50 p-4"
+            >
+              <p class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                {{ $t('bookings.customerContact') }}
+              </p>
+              <div class="space-y-2 text-xs">
+                <p class="flex items-center gap-2 font-semibold text-foreground">
+                  <User class="size-3.5 text-muted-foreground" />
+                  {{ getCustomerName(selectedBooking) }}
+                </p>
+                <a
+                  v-if="getCustomerPhone(selectedBooking)"
+                  :href="`tel:${getCustomerPhone(selectedBooking)}`"
+                  class="flex items-center gap-2 font-semibold text-emerald-700 underline underline-offset-4 dark:text-emerald-400"
+                >
+                  <Phone class="size-3.5" />
+                  {{ getCustomerPhone(selectedBooking) }}
+                </a>
+                <a
+                  v-if="getCustomerEmail(selectedBooking)"
+                  :href="`mailto:${getCustomerEmail(selectedBooking)}`"
+                  class="flex items-center gap-2 text-foreground/85 underline underline-offset-4"
+                >
+                  <Mail class="size-3.5 text-muted-foreground" />
+                  {{ getCustomerEmail(selectedBooking) }}
+                </a>
+              </div>
+            </div>
+
+            <div
+              v-else-if="selectedBooking.business"
+              class="space-y-2.5 rounded-2xl border border-border/80 bg-muted/30 p-4"
+            >
+              <p class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                {{ $t('bookings.businessContact') }}
+              </p>
+              <div class="space-y-2 text-xs">
+                <a
+                  v-if="selectedBooking.business.phone"
+                  :href="`tel:${selectedBooking.business.phone}`"
+                  class="flex items-center gap-2 font-semibold text-emerald-700 underline underline-offset-4 dark:text-emerald-400"
+                >
+                  <Phone class="size-3.5" />
+                  {{ selectedBooking.business.phone }}
+                </a>
+                <p
+                  v-if="selectedBooking.business.address"
+                  class="flex items-start gap-2 text-muted-foreground"
+                >
+                  <MapPin class="mt-0.5 size-3.5 shrink-0" />
+                  <span>{{ selectedBooking.business.address }}</span>
+                </p>
+                <a
+                  v-if="selectedBooking.business.website"
+                  :href="selectedBooking.business.website"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4"
+                >
+                  <Globe class="size-3.5" />
+                  {{ $t('home.visitWebsite') }}
+                  <ExternalLink class="size-3" />
+                </a>
+                <p
+                  v-if="selectedBooking.business.owner?.name"
+                  class="flex items-center gap-2 text-muted-foreground"
+                >
+                  <User class="size-3.5 shrink-0" />
+                  <span>
+                    {{ selectedBooking.business.owner.name }}
+                    <template v-if="selectedBooking.business.owner.phone">
+                      · {{ selectedBooking.business.owner.phone }}
+                    </template>
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div v-if="selectedBooking.notes" class="space-y-1">
+              <p class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <MessageSquare class="size-3.5 text-muted-foreground" />
+                {{ $t('bookings.customerNotes') }}
+              </p>
+              <p class="rounded-xl bg-muted/35 px-3.5 py-2.5 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
+                {{ selectedBooking.notes }}
+              </p>
+            </div>
+
+            <div v-if="selectedBooking.owner_notes" class="space-y-1">
+              <p class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <CheckCircle2 class="size-3.5 text-emerald-600" />
+                {{ $t('bookings.ownerNotes') }}
+              </p>
+              <p class="rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-3.5 py-2.5 whitespace-pre-line text-xs leading-relaxed text-muted-foreground dark:border-emerald-800/50 dark:bg-emerald-950/30">
+                {{ selectedBooking.owner_notes }}
+              </p>
+            </div>
+          </div>
+
+          <UiSheetFooter
+            v-if="selectedBooking.status !== 'cancelled'"
+            class="flex-col gap-2 border-t border-border/70 px-5 py-4 sm:flex-row sm:justify-between"
+          >
+            <a
+              v-if="activeScope === 'received' && getCustomerPhone(selectedBooking)"
+              :href="`tel:${getCustomerPhone(selectedBooking)}`"
+              class="w-full sm:w-auto"
+            >
+              <UiButton variant="outline" size="sm" class="w-full gap-1.5 text-xs font-semibold">
+                <Phone class="size-3.5" />
+                {{ $t('bookings.callCustomer') }}
+              </UiButton>
+            </a>
+
+            <div class="flex w-full items-center justify-end gap-2 sm:w-auto">
+              <UiButton
+                v-if="activeScope === 'received' && selectedBooking.status === 'pending'"
+                variant="brand"
+                size="sm"
+                class="flex-1 gap-1.5 text-xs font-semibold sm:flex-initial"
+                @click="openConfirmModal(selectedBooking)"
+              >
+                <CheckCircle2 class="size-3.5" />
+                {{ $t('bookings.confirmBooking') }}
+              </UiButton>
+
+              <UiButton
+                v-if="selectedBooking.status === 'pending' || activeScope === 'received'"
+                variant="outline"
+                size="sm"
+                class="flex-1 gap-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive sm:flex-initial"
+                @click="openCancelModal(selectedBooking)"
+              >
+                <XCircle class="size-3.5" />
+                {{ $t('bookings.cancelBooking') }}
+              </UiButton>
+            </div>
+          </UiSheetFooter>
+        </template>
+      </UiSheetContent>
+    </UiSheet>
 
     <!-- Owner Confirm Booking Dialog -->
     <UiAlertDialog v-model:open="confirmDialogOpen">

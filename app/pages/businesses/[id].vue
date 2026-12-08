@@ -23,7 +23,22 @@ const route = useRoute()
 const router = useRouter()
 const { isAuthenticated } = useAuth()
 const { fetchBusinessDetail } = useBusinessesApi()
-const { canPreviewBusinesses, canCreateBookings } = usePermissions()
+const {
+  isPrivilegedRole,
+  canPreviewBusinesses,
+  canCreateBusinesses,
+  canEditBusinesses,
+  canCreateBookings,
+} = usePermissions()
+
+const isBusinessOwner = computed(
+  () =>
+    !isPrivilegedRole.value &&
+    (canCreateBusinesses.value || canEditBusinesses.value),
+)
+const canRequestBooking = computed(
+  () => !isAuthenticated.value || (canCreateBookings.value && !isBusinessOwner.value),
+)
 
 const bookingSheetOpen = ref(false)
 
@@ -190,7 +205,7 @@ watch(canPreviewBusinesses, (allowed) => {
             show-count
           />
           <UiButton
-            v-if="!isAuthenticated || canCreateBookings"
+            v-if="canRequestBooking"
             variant="brand"
             size="sm"
             class="gap-1.5 font-semibold"

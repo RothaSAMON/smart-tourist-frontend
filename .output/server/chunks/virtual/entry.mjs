@@ -1053,91 +1053,96 @@ var namedMiddleware = {};
 // virtual:nuxt:node_modules%2F.cache%2Fnuxt%2F.nuxt%2Froutes.mjs
 var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
+		name: "auth-social-provider-callback",
+		path: "/auth/social/:provider()/callback",
+		component: () => import('../build/callback-3jWvQNWV.mjs')
+	},
+	{
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-Ct2zg5Ld.mjs')
+		component: () => import('../build/login-CXbTMPLd.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-BOW9PyS9.mjs')
+		component: () => import('../build/register-DxmVmzIo.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-CuJpavtV.mjs')
+		component: () => import('../build/_id_-DLQ6CIhj.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-CG5p0BBW.mjs')
+		component: () => import('../build/_id_-DeG26rtB.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-DLeM1YtS.mjs')
+		component: () => import('../build/_id_-DgC5mGSf.mjs')
 	},
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-hUnqh8Q4.mjs')
+		component: () => import('../build/_id_-BlEGXW_N.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-jHzH_x3K.mjs')
+		component: () => import('../build/_id_-D7wen6kZ.mjs')
 	},
 	{
 		name: "bookings",
 		path: "/bookings",
-		component: () => import('../build/bookings-3P8ycd-b.mjs')
+		component: () => import('../build/bookings-CgmkyYlt.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-BhfAyJYd.mjs')
+		component: () => import('../build/business-CaAmAl06.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-D94osuPA.mjs')
+		component: () => import('../build/community-CO2dJrjX.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-DC1iOdeI.mjs')
+		component: () => import('../build/explore-BTxOIB3J.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-Cyzh3oL-.mjs')
+		component: () => import('../build/favorites-CEX1pLOw.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-CY85SBkH.mjs')
+		component: () => import('../build/planner-Bc7CkgS2.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-DZnsvBTW.mjs')
+		component: () => import('../build/profile-BC0JDqoI.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-C1Xt2Z0V.mjs')
+		component: () => import('../build/provinces-7woeOGxn.mjs')
 	},
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-V9Tun20l.mjs')
+		component: () => import('../build/settings-DxF1xmnl.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-DcDyLD1p.mjs')
+		component: () => import('../build/pages-BeIqwHKZ.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -7915,6 +7920,23 @@ var UserType = /* @__PURE__ */ function(UserType) {
 	UserType["ADMIN"] = "admin";
 	return UserType;
 }({});
+// app/lib/social-auth.ts
+var SOCIAL_PROVIDERS = ["google"];
+var SOCIAL_PROVIDER_META = { google: { label: "Google" } };
+function isSocialProvider(value) {
+	if (typeof value !== "string") return false;
+	return SOCIAL_PROVIDERS.some((provider) => provider === value);
+}
+function parseSafeRedirectUrl(url) {
+	if (typeof url !== "string" || url.trim().length === 0) return null;
+	try {
+		const parsed = new URL(url);
+		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+		return parsed.toString();
+	} catch {
+		return null;
+	}
+}
 // app/composables/useAuth.ts
 function stripPermissionsForCookie(user) {
 	const { permissions: _, ...cookieSafeUser } = user;
@@ -7950,6 +7972,17 @@ function useAuth() {
 		if (accessToken.value) headers.Authorization = `${tokenType.value || "Bearer"} ${accessToken.value}`;
 		return headers;
 	}
+	async function persistAuthSession(response) {
+		accessToken.value = response.token.accessToken;
+		tokenType.value = response.token.tokenType || "Bearer";
+		userCookie.value = stripPermissionsForCookie(response.data);
+		store.setAuthUser(response.data);
+		if (response.data.permissions) {
+			permissions.value = response.data.permissions;
+			permissionsLoaded.value = true;
+		} else await fetchMe();
+		return response;
+	}
 	async function login(payload) {
 		const response = await $fetch$2(`${getApiBase()}/auth/login`, {
 			method: "POST",
@@ -7963,15 +7996,40 @@ function useAuth() {
 			}
 		});
 		if (!response.success || !response.token?.accessToken) throw new Error(response.message || "Login failed. Please try again.");
-		accessToken.value = response.token.accessToken;
-		tokenType.value = response.token.tokenType || "Bearer";
-		userCookie.value = stripPermissionsForCookie(response.data);
-		store.setAuthUser(response.data);
-		if (response.data.permissions) {
-			permissions.value = response.data.permissions;
-			permissionsLoaded.value = true;
-		} else await fetchMe();
-		return response;
+		return await persistAuthSession(response);
+	}
+	async function getSocialRedirectUrl(provider) {
+		const response = await $fetch$2(`${getApiBase()}/auth/social/${provider}/redirect`, {
+			method: "GET",
+			headers: { Accept: "application/json" }
+		});
+		const redirectUrl = response.success ? parseSafeRedirectUrl(response.data?.url) : null;
+		if (!redirectUrl) throw new Error(response.message || "Unable to initialize social login.");
+		return redirectUrl;
+	}
+	async function startSocialLogin(provider) {
+		await getSocialRedirectUrl(provider);
+	}
+	async function completeSocialLogin(provider, query) {
+		const response = await $fetch$2(`${getApiBase()}/auth/social/${provider}/callback`, {
+			method: "GET",
+			headers: { Accept: "application/json" },
+			query
+		});
+		if (!response.success || !response.token?.accessToken) throw new Error(response.message || "Social login failed. Please try again.");
+		return await persistAuthSession(response);
+	}
+	async function loginWithSocialToken(provider, payload) {
+		const response = await $fetch$2(`${getApiBase()}/auth/social/${provider}/token`, {
+			method: "POST",
+			headers: {
+				Accept: "application/json",
+				"Content-Type": "application/json"
+			},
+			body: { token: payload.token.trim() }
+		});
+		if (!response.success || !response.token?.accessToken) throw new Error(response.message || "Social login failed. Please try again.");
+		return await persistAuthSession(response);
 	}
 	async function register(payload) {
 		const response = await $fetch$2(`${getApiBase()}/auth/register`, {
@@ -8099,6 +8157,10 @@ function useAuth() {
 		isAuthenticated,
 		getAuthHeaders,
 		login,
+		getSocialRedirectUrl,
+		startSocialLogin,
+		completeSocialLogin,
+		loginWithSocialToken,
 		register,
 		fetchMe,
 		updateMe,
@@ -8147,7 +8209,7 @@ var _sfc_main$1 = {
 		const statusText = _error.statusMessage ?? (is404 ? "Page Not Found" : "Internal Server Error");
 		const description = _error.message || _error.toString();
 		const stack = void 0;
-		const _Error404 = defineAsyncComponent(() => import('../build/error-404-CLJfxkf9.mjs'));
+		const _Error404 = defineAsyncComponent(() => import('../build/error-404-_h30xrqX.mjs'));
 		const _Error = defineAsyncComponent(() => import('../build/error-500-BznnVsu2.mjs'));
 		const ErrorTemplate = is404 ? _Error404 : _Error;
 		return (_ctx, _push, _parent, _attrs) => {
@@ -8247,5 +8309,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch$2 as $, BUSINESS_TYPES as B, CUSTOMER_TESTIMONIALS as C, FEATURE_COLLAGE_IMAGES as F, HERO_AVATARS as H, NuxtLink as N, UserType as U, VIBE_TAGS as V, useAuth as a, useRoute$1 as b, useTourismStore as c, useRouter as d, useI18n as e, useRuntimeConfig as f, UNIQUE_FEATURES as g, useState as h, useTheme as i, entry as j, navigateTo as n, tryUseNuxtApp as t, useHead as u, vforBound as v };
+export { $fetch$2 as $, BUSINESS_TYPES as B, CUSTOMER_TESTIMONIALS as C, FEATURE_COLLAGE_IMAGES as F, HERO_AVATARS as H, NuxtLink as N, SOCIAL_PROVIDER_META as S, UserType as U, VIBE_TAGS as V, useRoute$1 as a, useAuth as b, SOCIAL_PROVIDERS as c, useTourismStore as d, useRouter as e, useI18n as f, useRuntimeConfig as g, UNIQUE_FEATURES as h, isSocialProvider as i, useState as j, useTheme as k, entry as l, navigateTo as n, tryUseNuxtApp as t, useHead as u, vforBound as v };
 //# sourceMappingURL=entry.mjs.map
