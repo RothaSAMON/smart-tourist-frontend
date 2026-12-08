@@ -31,6 +31,7 @@ const activeTab = ref<'profile' | 'password'>(
 
 const isSaving = ref(false)
 const errorMessage = ref('')
+const photoError = ref('')
 const fieldErrors = ref<Record<string, string>>({})
 const successMessage = ref('')
 
@@ -39,6 +40,7 @@ const profileForm = reactive({
   name: '',
   email: '',
   phone: '',
+  profile_picture: null as File | null,
   includePassword: false,
   auth_password: '',
   new_password: '',
@@ -59,10 +61,25 @@ function syncProfileForm() {
   profileForm.name = authUser.value.name || ''
   profileForm.email = authUser.value.email || ''
   profileForm.phone = authUser.value.phone || ''
+  profileForm.profile_picture = null
+  photoError.value = ''
   profileForm.includePassword = false
   profileForm.auth_password = ''
   profileForm.new_password = ''
   profileForm.new_password_confirmation = ''
+}
+
+function handleProfilePictureChange(file: File | null) {
+  photoError.value = ''
+  if (fieldErrors.value.profile_picture) {
+    const { profile_picture: _, ...rest } = fieldErrors.value
+    fieldErrors.value = rest
+  }
+  profileForm.profile_picture = file
+}
+
+function handleProfilePictureError(message: string) {
+  photoError.value = message
 }
 
 function showSuccess(msg: string) {
@@ -74,6 +91,7 @@ function showSuccess(msg: string) {
 
 function clearErrors() {
   errorMessage.value = ''
+  photoError.value = ''
   fieldErrors.value = {}
 }
 
@@ -108,6 +126,9 @@ async function handleSaveProfile() {
   }
   if (trimmedPhone !== (authUser.value.phone ?? '').trim()) {
     payload.phone = trimmedPhone
+  }
+  if (profileForm.profile_picture) {
+    payload.profile_picture = profileForm.profile_picture
   }
 
   if (profileForm.includePassword || profileForm.new_password) {
@@ -266,6 +287,21 @@ async function handleSavePassword() {
 
               <form @submit.prevent="handleSaveProfile">
                 <UiCardContent class="space-y-4">
+                  <ProfileAvatarPicker
+                    :model-value="profileForm.profile_picture"
+                    :current-avatar-url="currentUser.avatarUrl"
+                    :display-name="profileForm.name || currentUser.name"
+                    :error="photoError || fieldErrors.profile_picture"
+                    :disabled="isSaving"
+                    :label="$t('settings.profilePhoto')"
+                    :upload-label="$t('settings.uploadPhoto')"
+                    :change-label="$t('settings.changePhoto')"
+                    :remove-label="$t('settings.removePhotoSelection')"
+                    :hint="$t('settings.photoHint')"
+                    @update:model-value="handleProfilePictureChange"
+                    @validation-error="handleProfilePictureError"
+                  />
+
                   <div class="space-y-1.5">
                     <UiLabel for="settings-name">{{ $t('settings.fullName') }}</UiLabel>
                     <UiInput

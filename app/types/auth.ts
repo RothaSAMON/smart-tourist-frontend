@@ -11,6 +11,8 @@ export interface AuthUser {
   user_type?: string
   roles: string[]
   permissions?: UserPermissions
+  profile_path?: string | null
+  profile_url?: string | null
   avatarUrl?: string
 }
 
@@ -54,9 +56,17 @@ export interface UpdateMeRequest {
   name?: string
   email?: string
   phone?: string | null
+  profile_picture?: File | null
   auth_password?: string
   new_password?: string
   new_password_confirmation?: string
+}
+
+export interface UpdateMeResponse {
+  status?: string
+  message?: string
+  data: AuthUser | { user: AuthUser }
+  success?: boolean
 }
 
 export interface UpdatePasswordRequest {

@@ -15,12 +15,44 @@ import type {
   SocialRedirectResponse,
   SocialTokenLoginRequest,
   UpdateMeRequest,
+  UpdateMeResponse,
   UpdatePasswordRequest,
 } from '@/types/auth'
+
+function normalizeAuthUser(user: AuthUser): AuthUser {
+  const avatarUrl =
+    'profile_url' in user
+      ? user.profile_url || undefined
+      : user.avatarUrl || undefined
+
+  return {
+    ...user,
+    avatarUrl,
+  }
+}
 
 function stripPermissionsForCookie(user: AuthUser): AuthUser {
   const { permissions: _, ...cookieSafeUser } = user
   return cookieSafeUser
+}
+
+function extractUpdatedUser(
+  data: UpdateMeResponse['data'] | undefined,
+): AuthUser | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return null
+  }
+  const candidate = 'user' in data ? data.user : data
+  if (
+    candidate &&
+    typeof candidate === 'object' &&
+    !Array.isArray(candidate) &&
+    typeof candidate.name === 'string' &&
+    candidate.name.length > 0
+  ) {
+    return candidate
+  }
+  return null
 }
 
 export function useAuth() {
@@ -47,8 +79,14 @@ export function useAuth() {
   )
 
   // Hydrate store from persisted cookie if present
-  if (userCookie.value && !store.currentUser.value) {
-    store.setAuthUser(userCookie.value)
+  if (userCookie.value) {
+    const normalizedCookieUser = normalizeAuthUser(userCookie.value)
+    if (normalizedCookieUser.avatarUrl !== userCookie.value.avatarUrl) {
+      userCookie.value = stripPermissionsForCookie(normalizedCookieUser)
+      store.setAuthUser(normalizedCookieUser)
+    } else if (!store.currentUser.value) {
+      store.setAuthUser(normalizedCookieUser)
+    }
   }
 
   const isAuthenticated = computed(() => Boolean(accessToken.value))
@@ -68,22 +106,36 @@ export function useAuth() {
     return headers
   }
 
+  function getMultipartAuthHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+    }
+    if (accessToken.value) {
+      headers.Authorization = `${tokenType.value || 'Bearer'} ${accessToken.value}`
+    }
+    return headers
+  }
+
   async function persistAuthSession(
     response: LoginResponse,
   ): Promise<LoginResponse> {
+    const normalizedUser = normalizeAuthUser(response.data)
     accessToken.value = response.token.accessToken
     tokenType.value = response.token.tokenType || 'Bearer'
-    userCookie.value = stripPermissionsForCookie(response.data)
-    store.setAuthUser(response.data)
+    userCookie.value = stripPermissionsForCookie(normalizedUser)
+    store.setAuthUser(normalizedUser)
 
-    if (response.data.permissions) {
-      permissions.value = response.data.permissions
+    if (normalizedUser.permissions) {
+      permissions.value = normalizedUser.permissions
       permissionsLoaded.value = true
     } else {
       await fetchMe()
     }
 
-    return response
+    return {
+      ...response,
+      data: normalizedUser,
+    }
   }
 
   async function login(payload: LoginRequest): Promise<LoginResponse> {
@@ -217,13 +269,18 @@ export function useAuth() {
       tokenType.value = response.token.tokenType || 'Bearer'
     }
     if (response.data) {
-      userCookie.value = stripPermissionsForCookie(response.data)
-      store.setAuthUser(response.data)
-      if (response.data.permissions) {
-        permissions.value = response.data.permissions
+      const normalizedUser = normalizeAuthUser(response.data)
+      userCookie.value = stripPermissionsForCookie(normalizedUser)
+      store.setAuthUser(normalizedUser)
+      if (normalizedUser.permissions) {
+        permissions.value = normalizedUser.permissions
         permissionsLoaded.value = true
       } else if (response.token?.accessToken) {
         await fetchMe()
+      }
+      return {
+        ...response,
+        data: normalizedUser,
       }
     }
 
@@ -240,41 +297,67 @@ export function useAuth() {
       })
 
       if (response?.data) {
-        userCookie.value = stripPermissionsForCookie(response.data)
-        permissions.value = response.data.permissions ?? {}
+        const normalizedUser = normalizeAuthUser(response.data)
+        userCookie.value = stripPermissionsForCookie(normalizedUser)
+        permissions.value = normalizedUser.permissions ?? {}
         permissionsLoaded.value = true
-        store.setAuthUser(response.data)
-        return response.data
+        store.setAuthUser(normalizedUser)
+        return normalizedUser
       }
-      return userCookie.value
+      return userCookie.value ? normalizeAuthUser(userCookie.value) : null
     } catch (err) {
       const status = (err as { statusCode?: number; status?: number })
       if (status?.statusCode === 401 || status?.status === 401) {
         clearSession()
       }
-      return userCookie.value
+      return userCookie.value ? normalizeAuthUser(userCookie.value) : null
     }
   }
 
   async function updateMe(payload: UpdateMeRequest): Promise<AuthUser | null> {
-    const response = await $fetch<MeResponse>(`${getApiBase()}/update-me`, {
-      method: 'PUT',
-      headers: getAuthHeaders(),
-      body: payload,
-    })
+    let response: UpdateMeResponse
 
-    const returnedUser = response?.data
-    if (
-      returnedUser &&
-      typeof returnedUser === 'object' &&
-      !Array.isArray(returnedUser) &&
-      typeof returnedUser.name === 'string' &&
-      returnedUser.name.length > 0
-    ) {
-      const merged: AuthUser = {
+    if (payload.profile_picture instanceof File) {
+      const formData = new FormData()
+      formData.append('_method', 'PUT')
+      formData.append('profile_picture', payload.profile_picture)
+
+      const textFields = [
+        'name',
+        'email',
+        'phone',
+        'auth_password',
+        'new_password',
+        'new_password_confirmation',
+      ] as const
+
+      for (const field of textFields) {
+        const value = payload[field]
+        if (value !== undefined) {
+          formData.append(field, value ?? '')
+        }
+      }
+
+      response = await $fetch<UpdateMeResponse>(`${getApiBase()}/update-me`, {
+        method: 'POST',
+        headers: getMultipartAuthHeaders(),
+        body: formData,
+      })
+    } else {
+      const { profile_picture: _, ...jsonPayload } = payload
+      response = await $fetch<UpdateMeResponse>(`${getApiBase()}/update-me`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: jsonPayload,
+      })
+    }
+
+    const returnedUser = extractUpdatedUser(response?.data)
+    if (returnedUser) {
+      const merged = normalizeAuthUser({
         ...(userCookie.value ?? ({} as AuthUser)),
         ...returnedUser,
-      }
+      })
       userCookie.value = stripPermissionsForCookie(merged)
       if (returnedUser.permissions) {
         permissions.value = returnedUser.permissions
@@ -375,6 +458,7 @@ export function useAuth() {
     permissionsLoaded,
     isAuthenticated,
     getAuthHeaders,
+    getMultipartAuthHeaders,
     login,
     getSocialRedirectUrl,
     startSocialLogin,

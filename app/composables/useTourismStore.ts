@@ -146,7 +146,7 @@ export function useTourismStore() {
       status: user.status,
       role,
       roles: user.roles,
-      avatarUrl: user.avatarUrl || DEFAULT_PROFILE_IMAGE,
+      avatarUrl: user.profile_url || user.avatarUrl || DEFAULT_PROFILE_IMAGE,
     }
   }
 

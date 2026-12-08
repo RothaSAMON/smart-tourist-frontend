@@ -12,6 +12,7 @@ const props = withDefaults(
       name: string
       email: string
       phone?: string | null
+      avatarUrl?: string | null
     }
     isSubmitting: boolean
     errorMessage: string
@@ -29,12 +30,14 @@ const emit = defineEmits<{
 
 const activeTab = ref<'profile' | 'password'>('profile')
 const localError = ref('')
+const photoError = ref('')
 
 // Tab 1: Profile Info (+ optional password)
 const profileForm = reactive({
   name: '',
   email: '',
   phone: '',
+  profile_picture: null as File | null,
   includePassword: false,
   auth_password: '',
   new_password: '',
@@ -50,11 +53,13 @@ const passwordForm = reactive({
 
 function resetForms() {
   localError.value = ''
+  photoError.value = ''
   activeTab.value = props.initialTab
 
   profileForm.name = props.currentProfile.name || ''
   profileForm.email = props.currentProfile.email || ''
   profileForm.phone = props.currentProfile.phone || ''
+  profileForm.profile_picture = null
   profileForm.includePassword = false
   profileForm.auth_password = ''
   profileForm.new_password = ''
@@ -63,6 +68,15 @@ function resetForms() {
   passwordForm.old_password = ''
   passwordForm.new_password = ''
   passwordForm.new_password_confirmation = ''
+}
+
+function handleProfilePictureChange(file: File | null) {
+  photoError.value = ''
+  profileForm.profile_picture = file
+}
+
+function handleProfilePictureError(message: string) {
+  photoError.value = message
 }
 
 watch(
@@ -75,6 +89,7 @@ watch(
 
 function handleProfileSubmit() {
   localError.value = ''
+  photoError.value = ''
 
   const payload: UpdateMeRequest = {}
   const trimmedName = profileForm.name.trim()
@@ -89,6 +104,9 @@ function handleProfileSubmit() {
   }
   if (trimmedPhone !== (props.currentProfile.phone ?? '').trim()) {
     payload.phone = trimmedPhone
+  }
+  if (profileForm.profile_picture) {
+    payload.profile_picture = profileForm.profile_picture
   }
 
   if (profileForm.includePassword || profileForm.new_password) {
@@ -191,6 +209,16 @@ function handlePasswordSubmit() {
               @submit.prevent="handleProfileSubmit"
             >
               <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                <ProfileAvatarPicker
+                  :model-value="profileForm.profile_picture"
+                  :current-avatar-url="props.currentProfile.avatarUrl"
+                  :display-name="profileForm.name || props.currentProfile.name"
+                  :error="photoError || fieldErrors.profile_picture"
+                  :disabled="isSubmitting"
+                  @update:model-value="handleProfilePictureChange"
+                  @validation-error="handleProfilePictureError"
+                />
+
                 <div class="space-y-1.5">
                   <UiLabel for="profile-name">Full Name</UiLabel>
                   <UiInput
