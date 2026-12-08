@@ -673,6 +673,7 @@ const pageNumbers = computed(() => {
           >
             <!-- Cards Grid -->
             <div
+              class="animate-stagger"
               :class="
                 viewMode === 'map'
                   ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:col-span-7'

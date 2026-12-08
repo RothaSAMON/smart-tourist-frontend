@@ -460,7 +460,7 @@ onMounted(() => {
         </div>
 
         <!-- Minimal Clean Booking Rows -->
-        <div v-else-if="bookings.length > 0" class="space-y-2.5">
+        <div v-else-if="bookings.length > 0" class="animate-stagger space-y-2.5">
           <div
             v-for="booking in bookings"
             :key="booking.id"

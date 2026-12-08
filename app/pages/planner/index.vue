@@ -449,7 +449,7 @@ onUnmounted(() => {
         <!-- Clean 3-Column Itineraries Grid -->
         <div
           v-else-if="itineraries.length > 0"
-          class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          class="animate-stagger mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
           <UiCard
             v-for="trip in itineraries"

@@ -147,7 +147,7 @@ onMounted(() => {
         <!-- All Provinces Grid -->
         <div
           v-else-if="filteredProvinces.length > 0"
-          class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          class="animate-stagger mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
           <component
             :is="canPreviewProvinces ? NuxtLink : 'div'"

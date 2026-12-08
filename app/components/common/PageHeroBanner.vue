@@ -26,15 +26,15 @@ withDefaults(
   <section
     class="relative w-full overflow-hidden bg-[#062b22] text-white"
   >
-    <!-- Optional Real Cover Photo Backdrop (e.g. Province image_url) -->
+    <!-- Optional Real Cover Photo Backdrop with Slow Ken Burns Motion -->
     <img
       v-if="backgroundImage"
       :src="backgroundImage"
       :alt="accentWord || title"
-      class="pointer-events-none absolute inset-0 size-full object-cover select-none"
+      class="hero-ken-burns pointer-events-none absolute inset-0 size-full object-cover select-none"
     />
 
-    <!-- Layered Organic Forest-Green Hills SVG Backdrop (default when no photo) -->
+    <!-- Layered Organic Forest-Green Hills SVG Backdrop with Parallax Sway -->
     <svg
       v-else
       aria-hidden="true"
@@ -89,27 +89,31 @@ withDefaults(
 
       <!-- Back Rolling Ridges -->
       <path
-        d="M-40,190 C180,60 420,25 650,120 C880,215 1070,15 1290,55 C1370,70 1425,95 1480,120 L1480,340 L-40,340 Z"
+        class="hero-hill-back"
+        d="M-80,190 C180,60 420,25 650,120 C880,215 1070,15 1290,55 C1370,70 1445,95 1520,120 L1520,340 L-80,340 Z"
         fill="url(#rokmerl-hill-back)"
       />
 
       <!-- Mid Swelling Hills -->
       <path
-        d="M-40,220 C120,105 260,75 450,180 C620,275 730,10 920,120 C1080,210 1240,145 1480,210 L1480,340 L-40,340 Z"
+        class="hero-hill-mid"
+        d="M-80,220 C120,105 260,75 450,180 C620,275 730,10 920,120 C1080,210 1240,145 1520,210 L1520,340 L-80,340 Z"
         fill="url(#rokmerl-hill-mid)"
         opacity="0.92"
       />
 
       <!-- Left Foreground Hill -->
       <path
-        d="M-40,160 C95,65 245,85 375,215 C460,300 540,320 620,340 L-40,340 Z"
+        class="hero-hill-front-l"
+        d="M-80,160 C95,65 245,85 375,215 C460,300 540,320 620,340 L-80,340 Z"
         fill="url(#rokmerl-hill-front-l)"
         opacity="0.9"
       />
 
       <!-- Right Foreground Hill -->
       <path
-        d="M420,340 C580,165 760,120 965,240 C1140,340 1280,175 1480,195 L1480,340 Z"
+        class="hero-hill-front-r"
+        d="M420,340 C580,165 760,120 965,240 C1140,340 1280,175 1520,195 L1520,340 Z"
         fill="url(#rokmerl-hill-front-r)"
         opacity="0.92"
       />
@@ -124,6 +128,16 @@ withDefaults(
       />
     </svg>
 
+    <!-- Soft Floating Atmospheric Glow Orbs -->
+    <div
+      aria-hidden="true"
+      class="hero-orb-1 pointer-events-none absolute -top-16 left-1/4 size-64 rounded-full bg-brand-lime/15 blur-3xl"
+    />
+    <div
+      aria-hidden="true"
+      class="hero-orb-2 pointer-events-none absolute -bottom-20 right-1/4 size-72 rounded-full bg-emerald-400/15 blur-3xl"
+    />
+
     <!-- Soft Contrast Vignette -->
     <div
       aria-hidden="true"
@@ -135,11 +149,14 @@ withDefaults(
       "
     />
 
-    <!-- Minimal Centered Content -->
+    <!-- Minimal Centered Content with Staggered Entrance -->
     <div
       class="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
     >
-      <div v-if="backTo && backLabel" class="mb-4 flex justify-center sm:mb-0 sm:justify-start">
+      <div
+        v-if="backTo && backLabel"
+        class="hero-fade-up mb-4 flex justify-center sm:mb-0 sm:justify-start"
+      >
         <NuxtLink
           :to="backTo"
           class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-xs transition-colors hover:bg-black/40 hover:text-white"
@@ -151,25 +168,25 @@ withDefaults(
 
       <div class="mx-auto max-w-2xl text-center">
         <h1
-          class="text-3xl leading-tight font-bold tracking-tight text-white drop-shadow-xs sm:text-4xl lg:text-[42px]"
+          class="hero-fade-up hero-delay-1 text-3xl leading-tight font-bold tracking-tight text-white drop-shadow-xs sm:text-4xl lg:text-[42px]"
         >
           <span>{{ title }}</span>
           <template v-if="accentWord">
-            {{ ' ' }}<span class="italic text-brand-lime">{{ accentWord }}</span>
+            {{ ' ' }}<span class="hero-accent-shimmer italic text-brand-lime">{{ accentWord }}</span>
           </template>
           <span v-if="punctuation">{{ punctuation }}</span>
         </h1>
 
         <p
           v-if="subtitle"
-          class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base"
+          class="hero-fade-up hero-delay-2 mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base"
         >
           {{ subtitle }}
         </p>
 
         <div
           v-if="$slots.actions"
-          class="mt-5 flex flex-wrap items-center justify-center gap-2.5"
+          class="hero-fade-up hero-delay-3 mt-5 flex flex-wrap items-center justify-center gap-2.5"
         >
           <slot name="actions" />
         </div>
@@ -177,3 +194,136 @@ withDefaults(
     </div>
   </section>
 </template>
+
+<style scoped>
+@keyframes hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-hill-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(22px, 5px, 0);
+  }
+}
+
+@keyframes hero-hill-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-24px, 6px, 0);
+  }
+}
+
+@keyframes hero-orb-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(32px, -16px, 0) scale(1.15);
+    opacity: 0.75;
+  }
+}
+
+@keyframes hero-accent-glow {
+  0%, 100% {
+    text-shadow: 0 0 12px rgba(155, 224, 46, 0.25);
+  }
+  50% {
+    text-shadow: 0 0 26px rgba(155, 224, 46, 0.55);
+  }
+}
+
+.hero-fade-up {
+  animation: hero-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-delay-1 {
+  animation-delay: 60ms;
+}
+
+.hero-delay-2 {
+  animation-delay: 180ms;
+}
+
+.hero-delay-3 {
+  animation-delay: 280ms;
+}
+
+.hero-ken-burns {
+  animation: hero-ken-burns 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-hill-back {
+  animation: hero-hill-drift-a 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-hill-mid {
+  animation: hero-hill-drift-b 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-hill-front-l {
+  animation: hero-hill-drift-a 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-hill-front-r {
+  animation: hero-hill-drift-b 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-orb-1 {
+  animation: hero-orb-float 11s ease-in-out infinite;
+}
+
+.hero-orb-2 {
+  animation: hero-orb-float 14s ease-in-out infinite reverse;
+}
+
+.hero-accent-shimmer {
+  display: inline-block;
+  animation: hero-accent-glow 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fade-up,
+  .hero-ken-burns,
+  .hero-hill-back,
+  .hero-hill-mid,
+  .hero-hill-front-l,
+  .hero-hill-front-r,
+  .hero-orb-1,
+  .hero-orb-2,
+  .hero-accent-shimmer {
+    animation: none;
+  }
+}
+</style>

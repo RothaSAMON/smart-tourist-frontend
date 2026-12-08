@@ -111,7 +111,7 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
     <!-- Businesses Grid -->
     <div
       v-else-if="visibleBusinesses.length > 0"
-      class="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      class="animate-stagger mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
     >
       <UiCard
         v-for="biz in visibleBusinesses"

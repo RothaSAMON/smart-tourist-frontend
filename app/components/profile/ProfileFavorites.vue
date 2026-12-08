@@ -257,7 +257,7 @@ onMounted(() => {
       v-else-if="favorites.length > 0"
       class="space-y-4"
     >
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="animate-stagger grid grid-cols-1 gap-4 sm:grid-cols-2">
         <UiCard
           v-for="fav in favorites"
           :key="fav.id"

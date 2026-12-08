@@ -490,7 +490,7 @@ async function handleConfirmDelete() {
       <!-- Clean 3-Column Business Cards Grid -->
       <div
         v-else-if="filteredBusinesses.length > 0"
-        class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        class="animate-stagger mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
       >
         <UiCard
           v-for="biz in filteredBusinesses"

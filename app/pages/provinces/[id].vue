@@ -485,7 +485,7 @@ onUnmounted(() => {
           <!-- Events Grid -->
           <div
             v-else-if="events.length > 0"
-            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            class="animate-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
             <UiCard
               v-for="eventItem in events"

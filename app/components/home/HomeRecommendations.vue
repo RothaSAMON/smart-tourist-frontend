@@ -141,7 +141,7 @@ const activeSearchLabel = computed(() => {
     <!-- Card Grid -->
     <div
       v-else-if="visibleAttractions.length > 0"
-      class="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      class="animate-stagger mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
     >
       <HomeDestinationCard
         v-for="attraction in visibleAttractions"

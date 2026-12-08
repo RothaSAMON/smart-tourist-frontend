@@ -563,7 +563,7 @@ onUnmounted(() => {
       </div>
 
       <!-- Live Posts Feed -->
-      <section v-else-if="posts.length > 0" class="space-y-6">
+      <section v-else-if="posts.length > 0" class="animate-stagger space-y-6">
         <CommunityMomentCard
           v-for="post in posts"
           :key="post.id"

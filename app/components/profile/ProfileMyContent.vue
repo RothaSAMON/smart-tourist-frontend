@@ -822,7 +822,7 @@ function formatBudget(value: number | string | null | undefined): string {
 
         <div
           v-else-if="myBusinesses.length > 0"
-          class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          class="animate-stagger grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
           <UiCard
             v-for="biz in paginatedBusinesses"
@@ -951,7 +951,7 @@ function formatBudget(value: number | string | null | undefined): string {
 
         <div
           v-else-if="myAttractions.length > 0"
-          class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          class="animate-stagger grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
           <UiCard
             v-for="attr in paginatedAttractions"
@@ -1083,7 +1083,7 @@ function formatBudget(value: number | string | null | undefined): string {
 
         <div
           v-else-if="myPosts.length > 0"
-          class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          class="animate-stagger grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
           <UiCard
             v-for="post in myPosts"
@@ -1218,7 +1218,7 @@ function formatBudget(value: number | string | null | undefined): string {
 
         <div
           v-else-if="myItineraries.length > 0"
-          class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          class="animate-stagger grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
           <UiCard
             v-for="trip in paginatedItineraries"
