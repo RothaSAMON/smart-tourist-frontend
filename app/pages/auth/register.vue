@@ -34,6 +34,7 @@ const errorMessage = ref('')
 const pendingMessage = ref('')
 const fieldErrors = ref<Record<string, string>>({})
 
+const isTourist = computed(() => userType.value === UserType.USER)
 const isBusy = computed(() => isSubmitting.value || isSocialSubmitting.value)
 
 function handleSocialError(message: string) {
@@ -147,48 +148,50 @@ async function handleRegister() {
               <span>{{ errorMessage }}</span>
             </div>
 
+            <!-- Role Tabs -->
             <div class="space-y-1.5">
-              <AuthSocialAuthButtons
-                action-label="Continue with"
-                :disabled="isBusy"
-                @error="handleSocialError"
-                @pending-change="handleSocialPendingChange"
-              />
-              <p class="text-center text-[11px] text-muted-foreground">
-                Social sign-up creates a Tourist account automatically.
+              <UiLabel>Register As</UiLabel>
+              <UiTabs v-model="userType">
+                <UiTabsList class="grid w-full grid-cols-2">
+                  <UiTabsTrigger :value="UserType.USER" :disabled="isBusy">Tourist</UiTabsTrigger>
+                  <UiTabsTrigger :value="UserType.BUSINESS_OWNER" :disabled="isBusy">
+                    Business Owner
+                  </UiTabsTrigger>
+                </UiTabsList>
+              </UiTabs>
+              <p class="text-[11px] text-muted-foreground">
+                {{
+                  isTourist
+                    ? 'Explore attractions, save favorites, and build personalized AI itineraries.'
+                    : 'Business owner accounts start as pending until approved by a RokMerl administrator.'
+                }}
+              </p>
+              <p v-if="fieldErrors.user_type" class="text-xs text-destructive">
+                {{ fieldErrors.user_type }}
               </p>
             </div>
 
-            <div class="flex items-center gap-3 py-1">
-              <UiSeparator class="flex-1" />
-              <span class="text-xs text-muted-foreground">or continue with email</span>
-              <UiSeparator class="flex-1" />
-            </div>
-
-            <form class="space-y-4" @submit.prevent="handleRegister">
-              <!-- Role Tabs -->
+            <template v-if="isTourist">
               <div class="space-y-1.5">
-                <UiLabel>Register As</UiLabel>
-                <UiTabs v-model="userType">
-                  <UiTabsList class="grid w-full grid-cols-2">
-                    <UiTabsTrigger :value="UserType.USER" :disabled="isBusy">Tourist</UiTabsTrigger>
-                    <UiTabsTrigger :value="UserType.BUSINESS_OWNER" :disabled="isBusy">
-                      Business Owner
-                    </UiTabsTrigger>
-                  </UiTabsList>
-                </UiTabs>
-                <p class="text-[11px] text-muted-foreground">
-                  {{
-                    userType === UserType.USER
-                      ? 'Explore attractions, save favorites, and build personalized AI itineraries.'
-                      : 'Business owner accounts start as pending until approved by a RokMerl administrator.'
-                  }}
-                </p>
-                <p v-if="fieldErrors.user_type" class="text-xs text-destructive">
-                  {{ fieldErrors.user_type }}
+                <AuthSocialAuthButtons
+                  action-label="Continue with"
+                  :disabled="isBusy"
+                  @error="handleSocialError"
+                  @pending-change="handleSocialPendingChange"
+                />
+                <p class="text-center text-[11px] text-muted-foreground">
+                  Social sign-up creates a Tourist account automatically.
                 </p>
               </div>
 
+              <div class="flex items-center gap-3 py-1">
+                <UiSeparator class="flex-1" />
+                <span class="text-xs text-muted-foreground">or continue with email</span>
+                <UiSeparator class="flex-1" />
+              </div>
+            </template>
+
+            <form class="space-y-4" @submit.prevent="handleRegister">
               <!-- Full Name -->
               <div class="space-y-1.5">
                 <UiLabel for="reg-name">Full Name</UiLabel>
