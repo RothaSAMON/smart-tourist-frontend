@@ -168,16 +168,14 @@ async function handleConfirmBooking() {
   if (!confirmingTarget.value || isConfirming.value) return
   isConfirming.value = true
   try {
-    const parsedPrice =
-      confirmForm.total_price.trim() !== ''
-        ? Number(confirmForm.total_price)
-        : undefined
+    const rawPrice = String(confirmForm.total_price ?? '').trim()
+    const parsedPrice = rawPrice !== '' ? Number(rawPrice) : undefined
     await confirmBooking(confirmingTarget.value.id, {
       total_price:
         parsedPrice !== undefined && Number.isFinite(parsedPrice)
           ? parsedPrice
           : undefined,
-      owner_notes: confirmForm.owner_notes,
+      owner_notes: String(confirmForm.owner_notes ?? ''),
     })
     confirmDialogOpen.value = false
     confirmingTarget.value = null
