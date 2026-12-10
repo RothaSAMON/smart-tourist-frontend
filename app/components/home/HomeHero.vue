@@ -1,17 +1,54 @@
 <script setup lang="ts">
-import { HERO_AVATARS } from '@/data/home'
+import { computed } from 'vue'
+import { Star } from '@lucide/vue'
+import {
+  getTestimonialInitials,
+  getTestimonialPhoto,
+} from '@/composables/useTestimonialsApi'
+import type { ApiTestimonial } from '@/types/testimonial-api'
 import type { SearchFilters } from '@/types/tourism'
 
 const HERO_FOREST_IMAGE = '/images/hero-cambodia-forest.jpg'
 
-defineProps<{
-  searchFilters: SearchFilters
-  provinces: string[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    searchFilters: SearchFilters
+    provinces: string[]
+    testimonials?: ApiTestimonial[]
+    testimonialsTotal?: number
+  }>(),
+  {
+    testimonials: () => [],
+    testimonialsTotal: 0,
+  },
+)
 
 const emit = defineEmits<{
   search: [filters: SearchFilters]
 }>()
+
+const leftReviewers = computed(() => props.testimonials.slice(0, 2))
+const rightReviewers = computed(() => props.testimonials.slice(2, 4))
+
+const totalReviewsCount = computed(
+  () => props.testimonialsTotal || props.testimonials.length,
+)
+
+const averageRating = computed(() => {
+  if (props.testimonials.length === 0) return 0
+  const sum = props.testimonials.reduce(
+    (acc, item) => acc + (Number(item.rating) || 0),
+    0,
+  )
+  return sum / props.testimonials.length
+})
+
+function scrollToTestimonials() {
+  if (!import.meta.client) return
+  document
+    .getElementById('testimonials')
+    ?.scrollIntoView({ behavior: 'smooth' })
+}
 </script>
 
 <template>
@@ -34,36 +71,61 @@ const emit = defineEmits<{
     <div
       class="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-4 py-12 text-center sm:px-8 sm:py-16"
     >
-        <!-- Social Proof Pill -->
-        <div
-          class="home-hero-enter mb-5 inline-flex items-center gap-3 rounded-full bg-black/25 px-3.5 py-1.5 backdrop-blur-md"
+        <!-- Dynamic Social Proof Pill (from live /api/testimonials) -->
+        <button
+          v-if="testimonials.length > 0"
+          type="button"
+          class="home-hero-enter mb-5 inline-flex items-center gap-3 rounded-full bg-black/30 px-3.5 py-1.5 backdrop-blur-md transition-colors hover:bg-black/45"
+          @click="scrollToTestimonials"
         >
-          <div class="flex -space-x-2">
+          <div v-if="leftReviewers.length > 0" class="flex -space-x-2">
             <UiAvatar
-              v-for="avatar in HERO_AVATARS.slice(0, 2)"
-              :key="avatar.name"
+              v-for="reviewer in leftReviewers"
+              :key="reviewer.id"
               class="size-6 border-2 border-white/90"
             >
-              <UiAvatarImage :src="avatar.src" :alt="avatar.name" />
-              <UiAvatarFallback>{{ avatar.name.slice(0, 2) }}</UiAvatarFallback>
+              <UiAvatarImage
+                v-if="getTestimonialPhoto(reviewer)"
+                :src="getTestimonialPhoto(reviewer)"
+                :alt="reviewer.name"
+              />
+              <UiAvatarFallback
+                class="bg-brand-lime text-[10px] font-bold text-brand-lime-foreground"
+              >
+                {{ getTestimonialInitials(reviewer.name) }}
+              </UiAvatarFallback>
             </UiAvatar>
           </div>
 
-          <span class="text-xs font-semibold tracking-wide text-brand-lime sm:text-sm">
-            {{ $t('home.heroBadge') }}
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-brand-lime sm:text-sm">
+            <Star class="size-3.5 fill-brand-lime text-brand-lime" />
+            <span>{{ averageRating.toFixed(1) }}</span>
+            <span class="text-white/50">·</span>
+            <span>
+              {{ totalReviewsCount.toLocaleString() }}
+              {{ totalReviewsCount === 1 ? 'Happy Traveler' : 'Happy Travelers' }}
+            </span>
           </span>
 
-          <div class="flex -space-x-2">
+          <div v-if="rightReviewers.length > 0" class="flex -space-x-2">
             <UiAvatar
-              v-for="avatar in HERO_AVATARS.slice(2, 4)"
-              :key="avatar.name"
+              v-for="reviewer in rightReviewers"
+              :key="reviewer.id"
               class="size-6 border-2 border-white/90"
             >
-              <UiAvatarImage :src="avatar.src" :alt="avatar.name" />
-              <UiAvatarFallback>{{ avatar.name.slice(0, 2) }}</UiAvatarFallback>
+              <UiAvatarImage
+                v-if="getTestimonialPhoto(reviewer)"
+                :src="getTestimonialPhoto(reviewer)"
+                :alt="reviewer.name"
+              />
+              <UiAvatarFallback
+                class="bg-brand-lime text-[10px] font-bold text-brand-lime-foreground"
+              >
+                {{ getTestimonialInitials(reviewer.name) }}
+              </UiAvatarFallback>
             </UiAvatar>
           </div>
-        </div>
+        </button>
 
         <!-- Headline -->
         <h1

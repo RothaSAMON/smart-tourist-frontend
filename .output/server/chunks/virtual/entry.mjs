@@ -986,94 +986,94 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "auth-social-provider-callback",
 		path: "/auth/social/:provider()/callback",
-		component: () => import('../build/callback-Cs_UBoC-.mjs')
+		component: () => import('../build/callback-CTt2FZ2t.mjs')
 	},
 	{
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-Tm0Fuvja.mjs')
+		component: () => import('../build/login-DupqcHzf.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-BKtajSuG.mjs')
+		component: () => import('../build/register-Dm3EwFhG.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-ja4KtQp-.mjs')
+		component: () => import('../build/_id_-M9kAHEt_.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-C1gsVXC3.mjs')
+		component: () => import('../build/_id_-iBMJ9tdc.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-s7aJR1rc.mjs')
+		component: () => import('../build/_id_-3pTJ3ogE.mjs')
 	},
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-DNyb1Lkv.mjs')
+		component: () => import('../build/_id_-DWsjlHcj.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-i2cLSqel.mjs')
+		component: () => import('../build/_id_-mA5vFbVw.mjs')
 	},
 	{
 		name: "bookings",
 		path: "/bookings",
-		component: () => import('../build/bookings-B9gGJSY-.mjs')
+		component: () => import('../build/bookings-DAlUB7cj.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-BgwUILGg.mjs')
+		component: () => import('../build/business-CGdoZZDt.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-BJQOgcdq.mjs')
+		component: () => import('../build/community-DTLCMHwp.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-BPXD6x-B.mjs')
+		component: () => import('../build/explore-CwB13omV.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-DOFFU5EM.mjs')
+		component: () => import('../build/favorites-DvCgzszT.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-CYoweP52.mjs')
+		component: () => import('../build/planner-CqILqloV.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-Bdops58I.mjs')
+		component: () => import('../build/profile-DEsBH4E9.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-BbAfbaqX.mjs')
+		component: () => import('../build/provinces-CyeBinP6.mjs')
 	},
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-BwQG1Dwn.mjs')
+		component: () => import('../build/settings-C2cGBlvQ.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-2NmHa_QE.mjs')
+		component: () => import('../build/pages-MLx8AYod.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -7796,48 +7796,6 @@ var FEATURE_COLLAGE_IMAGES = {
 	mainCity: "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=1000&q=80",
 	insetTower: "https://images.unsplash.com/photo-1540611025311-01df3cef54b5?auto=format&fit=crop&w=700&q=80"
 };
-var CUSTOMER_TESTIMONIALS = [
-	{
-		id: "t-1",
-		name: "Sophea Kem",
-		location: "Phnom Penh, Cambodia",
-		rating: 5,
-		quote: "RokMerl helped our family plan a weekend in Kampot and Bokor National Park. Every spot recommended was breathtaking and easy to reach.",
-		avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80"
-	},
-	{
-		id: "t-2",
-		name: "Daniel Brooks",
-		location: "United Kingdom",
-		rating: 5,
-		quote: "I typed \"3 days in Siem Reap with $250 for nature and local food\" and got an unforgettable sunrise + Kulen waterfall itinerary in seconds.",
-		avatarUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80"
-	},
-	{
-		id: "t-3",
-		name: "Dara Chan",
-		location: "Siem Reap, Cambodia",
-		rating: 5,
-		quote: "Had an amazing experience discovering Cambodia with RokMerl! From Angkor Wat to Koh Rong Samloem, every recommendation was spot on. Highly recommend!",
-		avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80"
-	},
-	{
-		id: "t-4",
-		name: "Amina Patel",
-		location: "Singapore",
-		rating: 5,
-		quote: "Filtering by province and seeing nearby Khmer restaurants right on the attraction page made planning our 5-day route effortless.",
-		avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
-	},
-	{
-		id: "t-5",
-		name: "Sokha Mean",
-		location: "Battambang, Cambodia",
-		rating: 5,
-		quote: "Love seeing Cambodian destinations showcased so clearly with best visiting times, weather tips, and entry details all in one place.",
-		avatarUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=160&q=80"
-	}
-];
 // app/composables/useTourismStore.ts
 var DEFAULT_PROFILE_IMAGE = "/icons/profile.png";
 function useTourismStore() {
@@ -7985,6 +7943,7 @@ function extractUpdatedUser(data) {
 	if (candidate && typeof candidate === "object" && !Array.isArray(candidate) && typeof candidate.name === "string" && candidate.name.length > 0) return candidate;
 	return null;
 }
+var inFlightFetchMe = null;
 function useAuth() {
 	const config = useRuntimeConfig();
 	const store = useTourismStore();
@@ -8127,25 +8086,31 @@ function useAuth() {
 	}
 	async function fetchMe() {
 		if (!accessToken.value) return null;
-		try {
-			const response = await $fetch$2(`${getApiBase()}/me`, {
-				method: "GET",
-				headers: getAuthHeaders()
-			});
-			if (response?.data) {
-				const normalizedUser = normalizeAuthUser(response.data);
-				userCookie.value = stripPermissionsForCookie(normalizedUser);
-				permissions.value = normalizedUser.permissions ?? {};
-				permissionsLoaded.value = true;
-				store.setAuthUser(normalizedUser);
-				return normalizedUser;
+		if (inFlightFetchMe) return inFlightFetchMe;
+		inFlightFetchMe = (async () => {
+			try {
+				const response = await $fetch$2(`${getApiBase()}/me`, {
+					method: "GET",
+					headers: getAuthHeaders()
+				});
+				if (response?.data) {
+					const normalizedUser = normalizeAuthUser(response.data);
+					userCookie.value = stripPermissionsForCookie(normalizedUser);
+					permissions.value = normalizedUser.permissions ?? {};
+					permissionsLoaded.value = true;
+					store.setAuthUser(normalizedUser);
+					return normalizedUser;
+				}
+				return userCookie.value ? normalizeAuthUser(userCookie.value) : null;
+			} catch (err) {
+				const status = err;
+				if (status?.statusCode === 401 || status?.status === 401) clearSession();
+				return userCookie.value ? normalizeAuthUser(userCookie.value) : null;
+			} finally {
+				inFlightFetchMe = null;
 			}
-			return userCookie.value ? normalizeAuthUser(userCookie.value) : null;
-		} catch (err) {
-			const status = err;
-			if (status?.statusCode === 401 || status?.status === 401) clearSession();
-			return userCookie.value ? normalizeAuthUser(userCookie.value) : null;
-		}
+		})();
+		return inFlightFetchMe;
 	}
 	async function updateMe(payload) {
 		let response;
@@ -8299,8 +8264,8 @@ var _sfc_main$1 = {
 		const statusText = _error.statusMessage ?? (is404 ? "Page Not Found" : "Internal Server Error");
 		const description = _error.message || _error.toString();
 		const stack = void 0;
-		const _Error404 = defineAsyncComponent(() => import('../build/error-404-Zmb_NqbS.mjs'));
-		const _Error = defineAsyncComponent(() => import('../build/error-500-Dx2tABz1.mjs'));
+		const _Error404 = defineAsyncComponent(() => import('../build/error-404-Bt-xOJx_.mjs'));
+		const _Error = defineAsyncComponent(() => import('../build/error-500-an-JlPly.mjs'));
 		const ErrorTemplate = is404 ? _Error404 : _Error;
 		return (_ctx, _push, _parent, _attrs) => {
 			_push(ssrRenderComponent(unref(ErrorTemplate), mergeProps({
@@ -8399,5 +8364,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch$2 as $, BUSINESS_TYPES as B, CUSTOMER_TESTIMONIALS as C, FEATURE_COLLAGE_IMAGES as F, HERO_AVATARS as H, NuxtLink as N, SOCIAL_PROVIDER_META as S, UserType as U, VIBE_TAGS as V, useRoute$1 as a, useAuth as b, SOCIAL_PROVIDERS as c, useTourismStore as d, useRouter as e, useSeoMeta as f, useI18n as g, useRuntimeConfig as h, isSocialProvider as i, UNIQUE_FEATURES as j, useState as k, useTheme as l, entry as m, navigateTo as n, tryUseNuxtApp as t, useHead as u, vforBound as v };
+export { $fetch$2 as $, BUSINESS_TYPES as B, FEATURE_COLLAGE_IMAGES as F, HERO_AVATARS as H, NuxtLink as N, SOCIAL_PROVIDER_META as S, UserType as U, VIBE_TAGS as V, useRoute$1 as a, useAuth as b, SOCIAL_PROVIDERS as c, useTourismStore as d, useRouter as e, useSeoMeta as f, useI18n as g, useRuntimeConfig as h, isSocialProvider as i, UNIQUE_FEATURES as j, useState as k, useTheme as l, entry as m, navigateTo as n, tryUseNuxtApp as t, useHead as u, vforBound as v };
 //# sourceMappingURL=entry.mjs.map

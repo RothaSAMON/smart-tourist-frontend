@@ -15,10 +15,14 @@ useHead({
 
 const {
   businesses,
+  testimonials,
+  testimonialsTotal,
   isLoadingAttractions,
   isLoadingBusinesses,
+  isLoadingTestimonials,
   attractionsError,
   businessesError,
+  testimonialsError,
   provinces,
   categories,
   activeCategory,
@@ -28,6 +32,7 @@ const {
   loadHomeData,
   loadAttractions,
   loadBusinesses,
+  loadTestimonials,
   setCategory,
   applySearch,
   resetFilters,
@@ -65,6 +70,8 @@ function handleHeroSearch(filters: SearchFilters) {
     <HomeHero
       :search-filters="searchFilters"
       :provinces="provinces"
+      :testimonials="testimonials"
+      :testimonials-total="testimonialsTotal"
       @search="handleHeroSearch"
     />
 
@@ -110,8 +117,13 @@ function handleHeroSearch(filters: SearchFilters) {
         @toggle-favorite="toggleFavorite"
       />
 
-      <!-- 6. Customer Testimonials -->
-      <HomeTestimonials />
+      <!-- 6. Live Customer Testimonials (/testimonials) -->
+      <HomeTestimonials
+        :testimonials="testimonials"
+        :is-loading="isLoadingTestimonials"
+        :error-message="testimonialsError"
+        @retry="loadTestimonials"
+      />
     </main>
 
     <LayoutAppFooter />
