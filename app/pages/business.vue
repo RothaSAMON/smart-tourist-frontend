@@ -214,7 +214,6 @@ const pageNumbers = computed(() => {
 
 function openCreateForm() {
   if (!canCreateBusinesses.value) return
-  fetchProvinces()
   editingBusiness.value = null
   formError.value = ''
   formFieldErrors.value = {}
@@ -226,7 +225,6 @@ function openEditForm(item: ApiBusiness) {
     showPermissionNotice("You don't have permission to edit this record.")
     return
   }
-  fetchProvinces()
   editingBusiness.value = item
   formError.value = ''
   formFieldErrors.value = {}

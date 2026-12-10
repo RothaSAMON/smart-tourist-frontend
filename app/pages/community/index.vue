@@ -220,7 +220,6 @@ function openCreateComposer() {
   editingPost.value = null
   composerError.value = ''
   composerOpen.value = true
-  loadOptions()
 }
 
 function openEditComposer(post: ApiPost) {
@@ -362,12 +361,6 @@ watch(canViewPosts, (allowed) => {
   } else {
     posts.value = []
     paginationMeta.value = null
-  }
-})
-
-watch(composerOpen, (isOpen) => {
-  if (isOpen) {
-    loadOptions()
   }
 })
 

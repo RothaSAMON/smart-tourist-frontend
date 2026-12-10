@@ -19,7 +19,50 @@ const emit = defineEmits<{
 }>()
 
 const { canEditStatus } = usePermissions()
+const { fetchProvinces } = useProvincesApi()
+const { fetchAttractions } = useAttractionsApi()
 const isEditMode = computed(() => Boolean(props.editingPost))
+
+const loadedAttractions = ref<{ label: string; value: string }[]>([])
+
+async function loadAttractionOptions() {
+  const res = await fetchAttractions(1)
+  if (Array.isArray(res?.raw)) {
+    loadedAttractions.value = res.raw.map((a) => ({
+      value: String(a.id),
+      label: a.province?.name ? `${a.name} (${a.province.name})` : a.name,
+    }))
+  }
+}
+
+const resolvedProvinceOptions = computed(() => {
+  const list = [...props.provinceOptions]
+  const editingProv = props.editingPost?.province
+  if (
+    editingProv?.id &&
+    editingProv?.name &&
+    !list.some((opt) => opt.value === String(editingProv.id))
+  ) {
+    list.unshift({ value: String(editingProv.id), label: editingProv.name })
+  }
+  return list
+})
+
+const resolvedAttractionOptions = computed(() => {
+  const base =
+    props.attractionOptions.length > 0
+      ? [...props.attractionOptions]
+      : [...loadedAttractions.value]
+  const editingAttr = props.editingPost?.attraction
+  if (
+    editingAttr?.id &&
+    editingAttr?.name &&
+    !base.some((opt) => opt.value === String(editingAttr.id))
+  ) {
+    base.unshift({ value: String(editingAttr.id), label: editingAttr.name })
+  }
+  return base
+})
 
 const postStatusOptions = [
   { label: 'Active', value: 'active' },
@@ -176,7 +219,8 @@ function handleSubmit() {
               <UiLabel>{{ $t('explore.provinceLabel') }}</UiLabel>
               <CommonSearchableSelect
                 v-model="form.provinceId"
-                :options="provinceOptions"
+                :options="resolvedProvinceOptions"
+                :load-options="() => fetchProvinces()"
                 :placeholder="$t('explore.provincePlaceholder')"
                 :search-placeholder="$t('explore.provincePlaceholder')"
                 clearable
@@ -187,7 +231,8 @@ function handleSubmit() {
               <UiLabel>Attraction</UiLabel>
               <CommonSearchableSelect
                 v-model="form.attractionId"
-                :options="attractionOptions"
+                :options="resolvedAttractionOptions"
+                :load-options="loadAttractionOptions"
                 placeholder="Select attraction..."
                 search-placeholder="Search attraction..."
                 clearable

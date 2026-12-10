@@ -55,6 +55,8 @@ function extractUpdatedUser(
   return null
 }
 
+let inFlightFetchMe: Promise<AuthUser | null> | null = null
+
 export function useAuth() {
   const config = useRuntimeConfig()
   const store = useTourismStore()
@@ -289,29 +291,36 @@ export function useAuth() {
 
   async function fetchMe(): Promise<AuthUser | null> {
     if (!accessToken.value) return null
+    if (inFlightFetchMe) return inFlightFetchMe
 
-    try {
-      const response = await $fetch<MeResponse>(`${getApiBase()}/me`, {
-        method: 'GET',
-        headers: getAuthHeaders(),
-      })
+    inFlightFetchMe = (async () => {
+      try {
+        const response = await $fetch<MeResponse>(`${getApiBase()}/me`, {
+          method: 'GET',
+          headers: getAuthHeaders(),
+        })
 
-      if (response?.data) {
-        const normalizedUser = normalizeAuthUser(response.data)
-        userCookie.value = stripPermissionsForCookie(normalizedUser)
-        permissions.value = normalizedUser.permissions ?? {}
-        permissionsLoaded.value = true
-        store.setAuthUser(normalizedUser)
-        return normalizedUser
+        if (response?.data) {
+          const normalizedUser = normalizeAuthUser(response.data)
+          userCookie.value = stripPermissionsForCookie(normalizedUser)
+          permissions.value = normalizedUser.permissions ?? {}
+          permissionsLoaded.value = true
+          store.setAuthUser(normalizedUser)
+          return normalizedUser
+        }
+        return userCookie.value ? normalizeAuthUser(userCookie.value) : null
+      } catch (err) {
+        const status = (err as { statusCode?: number; status?: number })
+        if (status?.statusCode === 401 || status?.status === 401) {
+          clearSession()
+        }
+        return userCookie.value ? normalizeAuthUser(userCookie.value) : null
+      } finally {
+        inFlightFetchMe = null
       }
-      return userCookie.value ? normalizeAuthUser(userCookie.value) : null
-    } catch (err) {
-      const status = (err as { statusCode?: number; status?: number })
-      if (status?.statusCode === 401 || status?.status === 401) {
-        clearSession()
-      }
-      return userCookie.value ? normalizeAuthUser(userCookie.value) : null
-    }
+    })()
+
+    return inFlightFetchMe
   }
 
   async function updateMe(payload: UpdateMeRequest): Promise<AuthUser | null> {

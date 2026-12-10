@@ -21,7 +21,35 @@ const emit = defineEmits<{
   submit: [payload: AttractionMutationPayload]
 }>()
 
+const { fetchProvinces } = useProvincesApi()
+const { fetchCategories } = useCategoriesApi()
 const isEditMode = computed(() => Boolean(props.editingAttraction))
+
+const resolvedProvinceOptions = computed(() => {
+  const list = [...props.provinceOptions]
+  const editingProv = props.editingAttraction?.province
+  if (
+    editingProv?.id &&
+    editingProv?.name &&
+    !list.some((opt) => opt.value === String(editingProv.id))
+  ) {
+    list.unshift({ value: String(editingProv.id), label: editingProv.name })
+  }
+  return list
+})
+
+const resolvedCategoryOptions = computed(() => {
+  const list = [...props.categoryOptions]
+  const editingCat = props.editingAttraction?.category
+  if (
+    editingCat?.id &&
+    editingCat?.name &&
+    !list.some((opt) => opt.value === String(editingCat.id))
+  ) {
+    list.unshift({ value: String(editingCat.id), label: editingCat.name })
+  }
+  return list
+})
 
 const form = reactive({
   province_id: '',
@@ -221,7 +249,8 @@ function handleSubmit() {
               </UiLabel>
               <CommonSearchableSelect
                 v-model="form.province_id"
-                :options="provinceOptions"
+                :options="resolvedProvinceOptions"
+                :load-options="() => fetchProvinces()"
                 placeholder="Select province"
                 search-placeholder="Search province..."
                 aria-label="Select province"
@@ -240,7 +269,8 @@ function handleSubmit() {
               </UiLabel>
               <CommonSearchableSelect
                 v-model="form.category_id"
-                :options="categoryOptions"
+                :options="resolvedCategoryOptions"
+                :load-options="() => fetchCategories()"
                 placeholder="Select category"
                 search-placeholder="Search category..."
                 aria-label="Select category"

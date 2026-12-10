@@ -295,7 +295,7 @@ const attractionOptions = computed(() =>
 // Fetchers
 async function loadMyBusinesses(force = false) {
   if (!isAuthenticated.value || !authUser.value) return
-  if (loadedState.value.businesses && !force) return
+  if ((loadedState.value.businesses || loadingState.value.businesses) && !force) return
   loadingState.value.businesses = true
   errorState.value.businesses = ''
   try {
@@ -328,7 +328,7 @@ async function loadMyBusinesses(force = false) {
 
 async function loadMyAttractions(force = false) {
   if (!isAuthenticated.value || !authUser.value) return
-  if (loadedState.value.attractions && !force) return
+  if ((loadedState.value.attractions || loadingState.value.attractions) && !force) return
   loadingState.value.attractions = true
   errorState.value.attractions = ''
   try {
@@ -359,7 +359,7 @@ async function loadMyAttractions(force = false) {
 
 async function loadMyPosts(force = false, page = pageState.value.posts) {
   if (!isAuthenticated.value || !authUser.value?.id) return
-  if (loadedState.value.posts && !force) return
+  if ((loadedState.value.posts || loadingState.value.posts) && !force) return
   loadingState.value.posts = true
   errorState.value.posts = ''
   try {
@@ -383,7 +383,7 @@ async function loadMyPosts(force = false, page = pageState.value.posts) {
 
 async function loadMyItineraries(force = false) {
   if (!isAuthenticated.value || !authUser.value) return
-  if (loadedState.value.itineraries && !force) return
+  if ((loadedState.value.itineraries || loadingState.value.itineraries) && !force) return
   loadingState.value.itineraries = true
   errorState.value.itineraries = ''
   try {
@@ -436,23 +436,15 @@ watch(activeTab, () => {
   loadActiveTab()
 })
 
-onMounted(() => {
-  if (visibleTabs.value.length > 0) {
-    loadActiveTab()
-  }
-})
-
 // Business handlers
-async function openCreateBusiness() {
-  await ensureCatalogOptions()
+function openCreateBusiness() {
   editingBusiness.value = null
   businessFormError.value = ''
   businessFieldErrors.value = {}
   businessSheetOpen.value = true
 }
 
-async function openEditBusiness(biz: ApiBusiness) {
-  await ensureCatalogOptions()
+function openEditBusiness(biz: ApiBusiness) {
   editingBusiness.value = biz
   businessFormError.value = ''
   businessFieldErrors.value = {}
@@ -498,15 +490,13 @@ async function handleSaveBusiness(payload: BusinessMutationPayload) {
 }
 
 // Attraction handlers
-async function openCreateAttraction() {
-  await ensureCatalogOptions()
+function openCreateAttraction() {
   editingAttraction.value = null
   attractionFormError.value = ''
   attractionSheetOpen.value = true
 }
 
-async function openEditAttraction(attr: ApiAttraction) {
-  await ensureCatalogOptions()
+function openEditAttraction(attr: ApiAttraction) {
   editingAttraction.value = attr
   attractionFormError.value = ''
   attractionSheetOpen.value = true
@@ -536,15 +526,13 @@ async function handleSaveAttraction(payload: AttractionMutationPayload) {
 }
 
 // Post handlers
-async function openCreatePost() {
-  await ensureCatalogOptions()
+function openCreatePost() {
   editingPost.value = null
   postFormError.value = ''
   postSheetOpen.value = true
 }
 
-async function openEditPost(post: ApiPost) {
-  await ensureCatalogOptions()
+function openEditPost(post: ApiPost) {
   editingPost.value = post
   postFormError.value = ''
   postSheetOpen.value = true

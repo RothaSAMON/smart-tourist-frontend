@@ -27,7 +27,21 @@ const emit = defineEmits<{
 
 const { user: authUser } = useAuth()
 const { canEditStatus } = usePermissions()
+const { fetchProvinces } = useProvincesApi()
 const isEditMode = computed(() => Boolean(props.editingBusiness))
+
+const resolvedProvinceOptions = computed(() => {
+  const list = [...props.provinceOptions]
+  const editingProv = props.editingBusiness?.province
+  if (
+    editingProv?.id &&
+    editingProv?.name &&
+    !list.some((opt) => opt.value === String(editingProv.id))
+  ) {
+    list.unshift({ value: String(editingProv.id), label: editingProv.name })
+  }
+  return list
+})
 
 const statusOptions = [
   { label: 'Active', value: 'active' },
@@ -309,7 +323,8 @@ function handleSubmit() {
               </UiLabel>
               <CommonSearchableSelect
                 v-model="form.province_id"
-                :options="provinceOptions"
+                :options="resolvedProvinceOptions"
+                :load-options="() => fetchProvinces()"
                 placeholder="Select province"
                 search-placeholder="Search province..."
                 aria-label="Select business province"

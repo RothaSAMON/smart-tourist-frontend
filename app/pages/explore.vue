@@ -227,7 +227,6 @@ function canDeleteAttractionById(id: string): boolean {
 
 function openCreateForm() {
   if (!canCreateAttractions.value) return
-  fetchProvinces()
   editingAttraction.value = null
   formError.value = ''
   formSheetOpen.value = true
@@ -240,7 +239,6 @@ function openEditFormById(id: string) {
     showPermissionNotice("You don't have permission to edit this record.")
     return
   }
-  fetchProvinces()
   editingAttraction.value = raw
   formError.value = ''
   formSheetOpen.value = true

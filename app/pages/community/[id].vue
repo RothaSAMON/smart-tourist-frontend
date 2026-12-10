@@ -242,12 +242,6 @@ watch(canPreviewPosts, (allowed) => {
   }
 })
 
-watch(editSheetOpen, (isOpen) => {
-  if (isOpen) {
-    loadOptions()
-  }
-})
-
 onMounted(() => {
   loadPost()
 })
