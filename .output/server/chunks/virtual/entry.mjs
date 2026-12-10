@@ -1033,7 +1033,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-CNC76kiv.mjs')
+		component: () => import('../build/business-BgwUILGg.mjs')
 	},
 	{
 		name: "community",
@@ -1043,7 +1043,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-C70wsdc6.mjs')
+		component: () => import('../build/explore-BPXD6x-B.mjs')
 	},
 	{
 		name: "favorites",
@@ -1058,7 +1058,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-BUQy3M9B.mjs')
+		component: () => import('../build/profile-Bdops58I.mjs')
 	},
 	{
 		name: "provinces",

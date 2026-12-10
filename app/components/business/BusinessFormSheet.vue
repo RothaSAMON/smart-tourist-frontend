@@ -41,13 +41,13 @@ const categoryOptions = BUSINESS_TYPES.map((type) => ({
 }))
 
 const form = reactive({
-  user_id: '1',
-  province_id: '1',
-  category: 'Hotel',
+  user_id: '',
+  province_id: '',
+  category: '',
   name: '',
   address: '',
-  latitude: '13.3632533',
-  longitude: '103.856403',
+  latitude: '',
+  longitude: '',
   phone: '',
   website: '',
   status: 'active',
@@ -199,12 +199,12 @@ watch(
       existingImageUrls.value = getBusinessImages(item)
     } else {
       form.user_id = String(props.defaultUserId ?? authUser.value?.id ?? '')
-      form.province_id = props.provinceOptions[0]?.value || '1'
-      form.category = 'Hotel'
+      form.province_id = ''
+      form.category = ''
       form.name = ''
       form.address = ''
-      form.latitude = '13.3632533'
-      form.longitude = '103.856403'
+      form.latitude = ''
+      form.longitude = ''
       form.phone = ''
       form.website = ''
       form.status = 'active'
@@ -391,42 +391,15 @@ function handleSubmit() {
             </p>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1.5">
-              <UiLabel for="biz-form-lat">
-                Latitude <span class="text-destructive">*</span>
-              </UiLabel>
-              <UiInput
-                id="biz-form-lat"
-                v-model="form.latitude"
-                type="number"
-                step="any"
-                :class="getFieldError('latitude') ? 'border-destructive focus-visible:border-destructive' : ''"
-                @input="clearLocalError('latitude')"
-              />
-              <p v-if="getFieldError('latitude')" class="flex items-center gap-1 text-xs font-medium text-destructive">
-                <AlertCircle class="size-3.5 shrink-0" />
-                <span>{{ getFieldError('latitude') }}</span>
-              </p>
-            </div>
-            <div class="space-y-1.5">
-              <UiLabel for="biz-form-lng">
-                Longitude <span class="text-destructive">*</span>
-              </UiLabel>
-              <UiInput
-                id="biz-form-lng"
-                v-model="form.longitude"
-                type="number"
-                step="any"
-                :class="getFieldError('longitude') ? 'border-destructive focus-visible:border-destructive' : ''"
-                @input="clearLocalError('longitude')"
-              />
-              <p v-if="getFieldError('longitude')" class="flex items-center gap-1 text-xs font-medium text-destructive">
-                <AlertCircle class="size-3.5 shrink-0" />
-                <span>{{ getFieldError('longitude') }}</span>
-              </p>
-            </div>
-          </div>
+          <CommonMapLocationPicker
+            v-model:latitude="form.latitude"
+            v-model:longitude="form.longitude"
+            :address="form.address"
+            :lat-error="getFieldError('latitude')"
+            :lng-error="getFieldError('longitude')"
+            @update:address="form.address = $event; clearLocalError('address')"
+            @changed="clearLocalError('latitude'); clearLocalError('longitude')"
+          />
 
           <div class="space-y-1.5">
             <UiLabel for="biz-form-phone">

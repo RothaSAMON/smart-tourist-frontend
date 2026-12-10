@@ -24,17 +24,17 @@ const emit = defineEmits<{
 const isEditMode = computed(() => Boolean(props.editingAttraction))
 
 const form = reactive({
-  province_id: '1',
-  category_id: '1',
+  province_id: '',
+  category_id: '',
   name: '',
   description: '',
-  latitude: '13.4347222',
-  longitude: '103.8891667',
+  latitude: '',
+  longitude: '',
   address: '',
-  opening_hour: '07:30',
-  closing_hour: '17:30',
-  entrance_fee: '0',
-  average_rating: '4.8',
+  opening_hour: '',
+  closing_hour: '',
+  entrance_fee: '',
+  average_rating: '',
 })
 
 interface PendingImagePreview {
@@ -44,6 +44,7 @@ interface PendingImagePreview {
 
 const pendingImages = ref<PendingImagePreview[]>([])
 const existingImages = ref<string[]>([])
+const localErrors = ref<Record<string, string>>({})
 
 function clearPendingImages() {
   for (const item of pendingImages.value) {
@@ -64,8 +65,12 @@ function normalizeHour(hour: string | null | undefined, fallback: string) {
 watch(
   () => [open.value, props.editingAttraction] as const,
   ([isOpen, item]) => {
-    if (!isOpen) return
+    if (!isOpen) {
+      localErrors.value = {}
+      return
+    }
     clearPendingImages()
+    localErrors.value = {}
 
     if (item) {
       form.province_id = String(item.province_id)
@@ -75,23 +80,23 @@ watch(
       form.latitude = String(item.latitude ?? '')
       form.longitude = String(item.longitude ?? '')
       form.address = item.address || ''
-      form.opening_hour = normalizeHour(item.opening_hour, '07:30')
-      form.closing_hour = normalizeHour(item.closing_hour, '17:30')
-      form.entrance_fee = String(item.entrance_fee ?? 0)
-      form.average_rating = String(item.average_rating ?? 4.5)
+      form.opening_hour = normalizeHour(item.opening_hour, '')
+      form.closing_hour = normalizeHour(item.closing_hour, '')
+      form.entrance_fee = String(item.entrance_fee ?? '')
+      form.average_rating = String(item.average_rating ?? '')
       existingImages.value = getAttractionImages(item)
     } else {
-      form.province_id = props.provinceOptions[0]?.value || '1'
-      form.category_id = props.categoryOptions[0]?.value || '1'
+      form.province_id = ''
+      form.category_id = ''
       form.name = ''
       form.description = ''
-      form.latitude = '13.4347222'
-      form.longitude = '103.8891667'
+      form.latitude = ''
+      form.longitude = ''
       form.address = ''
-      form.opening_hour = '07:30'
-      form.closing_hour = '17:30'
-      form.entrance_fee = '0'
-      form.average_rating = '4.8'
+      form.opening_hour = ''
+      form.closing_hour = ''
+      form.entrance_fee = ''
+      form.average_rating = ''
       existingImages.value = []
     }
   },
@@ -117,8 +122,6 @@ function removePendingImage(index: number) {
     pendingImages.value.splice(index, 1)
   }
 }
-
-const localErrors = ref<Record<string, string>>({})
 
 function clearLocalError(field: string) {
   if (localErrors.value[field]) {
@@ -302,42 +305,15 @@ function handleSubmit() {
             </p>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1.5">
-              <UiLabel for="attr-lat">
-                Latitude <span class="text-destructive">*</span>
-              </UiLabel>
-              <UiInput
-                id="attr-lat"
-                v-model="form.latitude"
-                type="number"
-                step="any"
-                :class="localErrors.latitude ? 'border-destructive focus-visible:border-destructive' : ''"
-                @input="clearLocalError('latitude')"
-              />
-              <p v-if="localErrors.latitude" class="flex items-center gap-1 text-xs font-medium text-destructive">
-                <AlertCircle class="size-3.5 shrink-0" />
-                <span>{{ localErrors.latitude }}</span>
-              </p>
-            </div>
-            <div class="space-y-1.5">
-              <UiLabel for="attr-lng">
-                Longitude <span class="text-destructive">*</span>
-              </UiLabel>
-              <UiInput
-                id="attr-lng"
-                v-model="form.longitude"
-                type="number"
-                step="any"
-                :class="localErrors.longitude ? 'border-destructive focus-visible:border-destructive' : ''"
-                @input="clearLocalError('longitude')"
-              />
-              <p v-if="localErrors.longitude" class="flex items-center gap-1 text-xs font-medium text-destructive">
-                <AlertCircle class="size-3.5 shrink-0" />
-                <span>{{ localErrors.longitude }}</span>
-              </p>
-            </div>
-          </div>
+          <CommonMapLocationPicker
+            v-model:latitude="form.latitude"
+            v-model:longitude="form.longitude"
+            :address="form.address"
+            :lat-error="localErrors.latitude"
+            :lng-error="localErrors.longitude"
+            @update:address="form.address = $event; clearLocalError('address')"
+            @changed="clearLocalError('latitude'); clearLocalError('longitude')"
+          />
 
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
