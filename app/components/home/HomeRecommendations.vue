@@ -51,7 +51,7 @@ const activeSearchLabel = computed(() => {
       <div class="max-w-2xl">
         <div class="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
           <span class="size-2 rounded-full bg-brand-lime" />
-          <span>Featured Destinations</span>
+          <span>{{ $t('home.featuredDestinations') }}</span>
         </div>
 
         <h2 class="mt-2.5 text-3xl font-black tracking-tight text-foreground uppercase sm:text-4xl lg:text-5xl">
@@ -94,7 +94,7 @@ const activeSearchLabel = computed(() => {
         "
         @click="emit('selectCategory', category)"
       >
-        {{ category }}
+        {{ category === 'All' ? $t('common.all') : category }}
       </button>
     </div>
 
@@ -104,7 +104,7 @@ const activeSearchLabel = computed(() => {
       class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-muted/40 px-4 py-2.5 text-xs"
     >
       <span class="font-medium text-foreground">
-        Active search: {{ activeSearchLabel }}
+        {{ $t('home.activeSearch') }}: {{ activeSearchLabel }}
       </span>
       <button
         type="button"
@@ -334,7 +334,7 @@ const activeSearchLabel = computed(() => {
         {{ $t('home.noMatchingAttractions') }}
       </p>
       <p class="mt-1 text-sm text-muted-foreground">
-        Try another province, category, or reset your search filters.
+        {{ $t('home.noMatchingAttractionsHint') }}
       </p>
       <UiButton
         variant="brand"

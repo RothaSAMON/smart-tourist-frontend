@@ -1073,7 +1073,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-_rmKvJuK.mjs')
+		component: () => import('../build/pages-jpHuC_qY.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -6248,8 +6248,8 @@ function createNuxtI18nContext(nuxt, vueI18n, defaultLocale, flatJson = false) {
 		}
 		const headers = getLocaleConfig(locale)?.cacheable ? {} : { "Cache-Control": "no-cache" };
 		const url2 = joinURL(cdnPrefix(), "/_i18n", {
-			"en": "8603d1e9",
-			"km": "8603d1e9"
+			"en": "f65ea207",
+			"km": "f65ea207"
 		}[locale], locale, "messages.json");
 		const messages = await $fetch(url2, { headers });
 		for (const k of deliverable(messages)) i18n.mergeLocaleMessage(k, messages[k]);
@@ -6728,8 +6728,8 @@ var i18n_default = defineNuxtPlugin({
 		const localeConfigs = useLocaleConfigs();
 		localeConfigs.value = event.context.nuxtI18n?.localeConfigs || {};
 		prerenderRoutes(localeCodes.filter(isPrerenderable).map((locale) => `/_i18n/${{
-			"en": "8603d1e9",
-			"km": "8603d1e9"
+			"en": "f65ea207",
+			"km": "f65ea207"
 		}[locale]}/${locale}/messages.json`));
 		const i18n = createI18n(optionsI18n);
 		const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host);

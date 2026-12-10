@@ -26,6 +26,7 @@ watch(
   { deep: true },
 )
 
+const { t } = useI18n()
 const { fetchProvinces } = useProvincesApi()
 
 const selectedProvinceModel = computed({
@@ -36,7 +37,7 @@ const selectedProvinceModel = computed({
 })
 
 const provinceOptions = computed(() => [
-  { label: 'All Provinces', value: 'all' },
+  { label: t('home.allProvinces'), value: 'all' },
   ...props.provinces.map((p) => ({ label: p, value: p })),
 ])
 
@@ -55,14 +56,14 @@ function handleSubmit() {
       <div class="flex items-center gap-3 rounded-xl px-4 py-1.5 text-left transition-colors hover:bg-neutral-50 sm:rounded-full">
         <MapPin class="size-4 shrink-0 text-neutral-500" />
         <div class="min-w-0 flex-1">
-          <span class="block text-[11px] font-medium text-neutral-400">Province</span>
+          <span class="block text-[11px] font-medium text-neutral-400">{{ $t('home.searchProvinceLabel') }}</span>
           <CommonSearchableSelect
             v-model="selectedProvinceModel"
             :options="provinceOptions"
             :load-options="() => fetchProvinces()"
-            placeholder="All Provinces"
-            search-placeholder="Search province..."
-            empty-text="No province found."
+            :placeholder="$t('home.allProvinces')"
+            :search-placeholder="$t('home.searchProvincePlaceholder')"
+            :empty-text="$t('home.noProvinceFound')"
             aria-label="Filter by province in Cambodia"
             trigger-class="h-7 border-0 bg-transparent px-0 py-0 text-xs font-semibold text-neutral-900 shadow-none focus-visible:ring-0 sm:text-sm"
           />
@@ -73,11 +74,11 @@ function handleSubmit() {
       <label class="flex items-center gap-3 rounded-xl  px-4 py-1.5 text-left transition-colors bg-neutral-100 sm:rounded-full ">
         <Landmark class="size-4 shrink-0 text-neutral-500" />
         <span class="min-w-0 flex-1">
-          <span class="block text-[11px] font-medium text-neutral-400">Attraction</span>
+          <span class="block text-[11px] font-medium text-neutral-400">{{ $t('home.searchAttractionLabel') }}</span>
           <UiInput
             v-model="form.attraction"
             type="text"
-            placeholder="e.g. Angkor Wat, Koh Rong..."
+            :placeholder="$t('home.searchAttractionPlaceholder')"
             class="h-7 border-0 bg-transparent px-0 py-0 text-xs font-semibold text-neutral-900 shadow-none placeholder:text-neutral-500 focus-visible:ring-0 sm:text-sm"
           />
         </span>

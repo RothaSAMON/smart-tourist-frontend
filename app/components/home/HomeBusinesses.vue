@@ -221,7 +221,7 @@ function getOwnerInitials(biz: ApiBusiness): string {
             <!-- Micro Label + Save Pill -->
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
-                Featured Local Partner
+                {{ $t('home.featuredLocalPartner') }}
               </span>
               <CommonFavoriteButton
                 type="business"
@@ -286,10 +286,10 @@ function getOwnerInitials(biz: ApiBusiness): string {
               </span>
               <div class="min-w-0">
                 <p class="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  Listed By
+                  {{ $t('home.listedBy') }}
                 </p>
                 <p class="truncate text-xs font-bold text-foreground">
-                  {{ featuredBusiness.user?.name || 'RokMerl Local Partner' }}
+                  {{ featuredBusiness.user?.name || $t('home.defaultPartnerName') }}
                 </p>
               </div>
             </div>
@@ -342,7 +342,7 @@ function getOwnerInitials(biz: ApiBusiness): string {
 
             <div class="min-w-0 flex-1">
               <p class="truncate text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-                {{ biz.province?.name || 'Cambodia' }}
+                {{ biz.province?.name || $t('home.cambodia') }}
               </p>
               <p class="mt-0.5 line-clamp-1 text-sm font-bold text-foreground">
                 {{ biz.name }}

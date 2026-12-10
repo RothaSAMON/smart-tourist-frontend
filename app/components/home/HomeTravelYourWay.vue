@@ -7,32 +7,31 @@ import {
   SlidersHorizontal,
 } from '@lucide/vue'
 
-const steps = [
+const { t } = useI18n()
+
+const steps = computed(() => [
   {
     number: '01',
-    title: 'Explore',
-    description:
-      'Start with a province or a travel vibe. Browse live attractions, local businesses, and cultural events across Cambodia.',
+    title: t('home.stepExploreTitle'),
+    description: t('home.stepExploreDesc'),
     icon: Compass,
     to: '/explore',
   },
   {
     number: '02',
-    title: 'Customize',
-    description:
-      'Generate a smart itinerary with AI Planner, then tailor the days, stops, pace, and budget until it fits your trip.',
+    title: t('home.stepCustomizeTitle'),
+    description: t('home.stepCustomizeDesc'),
     icon: SlidersHorizontal,
     to: '/planner',
   },
   {
     number: '03',
-    title: 'Share',
-    description:
-      'Publish your travel moments with photos and tips in the Community so the next traveler starts ahead.',
+    title: t('home.stepShareTitle'),
+    description: t('home.stepShareDesc'),
     icon: Share2,
     to: '/community',
   },
-]
+])
 </script>
 
 <template>
@@ -68,16 +67,16 @@ const steps = [
         <div class="max-w-2xl">
           <div class="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] text-brand-lime uppercase">
             <span class="size-1.5 rounded-full bg-brand-lime" />
-            <span>Plan, Customize, Share</span>
+            <span>{{ $t('home.travelWayEyebrow') }}</span>
           </div>
 
-          <h2 class="mt-4 text-4xl leading-[1.02] font-black tracking-tight uppercase sm:text-5xl lg:text-6xl">
-            <span class="text-white">TRAVEL YOUR </span>
-            <span class="travel-outline-text">WAY.</span>
+          <h2 class="mt-4 text-4xl leading-[1.08] font-black tracking-tight uppercase sm:text-5xl lg:text-6xl">
+            <span class="text-white">{{ $t('home.travelWayTitleSolid') }} </span>
+            <span class="travel-outline-text">{{ $t('home.travelWayTitleOutline') }}</span>
           </h2>
 
           <p class="mt-4 max-w-lg text-sm leading-relaxed text-white/70 sm:text-base">
-            A route is a starting point, not a rule book. Discover real places across Cambodia, shape them around your days, and share your story for the next traveler.
+            {{ $t('home.travelWaySubtitle') }}
           </p>
         </div>
 
@@ -85,7 +84,7 @@ const steps = [
           to="/planner"
           class="inline-flex w-fit items-center gap-2.5 rounded-full bg-brand-lime py-1.5 pr-2 pl-5 text-sm font-bold text-brand-lime-foreground shadow-lg shadow-black/25 transition-all hover:-translate-y-0.5 hover:bg-brand-lime-hover"
         >
-          <span>How it works</span>
+          <span>{{ $t('home.howItWorks') }}</span>
           <span class="flex size-8 items-center justify-center rounded-full bg-[#1a271f] text-brand-lime">
             <ArrowDown class="size-4" />
           </span>
@@ -151,14 +150,14 @@ const steps = [
       <!-- Subtle Bottom Strip -->
       <div class="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/55 sm:flex-row sm:items-center">
         <p class="max-w-md">
-          Every itinerary, business listing, and community moment on RokMerl is powered by live Cambodia tourism data.
+          {{ $t('home.travelWayFooterNote') }}
         </p>
 
         <NuxtLink
           to="/planner"
           class="inline-flex items-center gap-1 font-semibold text-brand-lime transition-colors hover:text-brand-lime-hover"
         >
-          <span>Start from an AI trip plan</span>
+          <span>{{ $t('home.startFromAiPlan') }}</span>
           <ArrowUpRight class="size-3.5" />
         </NuxtLink>
       </div>

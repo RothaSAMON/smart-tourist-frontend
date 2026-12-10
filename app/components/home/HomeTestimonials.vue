@@ -99,10 +99,10 @@ function next() {
 
       <div class="relative z-10 mx-auto max-w-3xl text-center">
         <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
-          What Our Customers Say
+          {{ $t('home.testimonialsTitle') }}
         </h2>
         <p class="mt-2.5 text-sm text-brand-lime-foreground/75 sm:text-base">
-          See why our travelers choose RokMerl for unforgettable travel experiences.
+          {{ $t('home.testimonialsSubtitle') }}
         </p>
 
         <!-- Loading Skeleton -->

@@ -12,16 +12,18 @@ import {
   Waves,
 } from '@lucide/vue'
 
-const moodChips = [
-  { label: 'Temples', query: 'Temples', icon: Landmark },
-  { label: 'Beaches', query: 'Beach', icon: Waves },
-  { label: 'Mountains', query: 'Mountain', icon: Mountain },
-  { label: 'Nature', query: 'Nature', icon: Trees },
-  { label: 'Culture', query: 'Culture', icon: Sparkles },
-  { label: 'Food', query: 'Food', icon: Utensils },
-  { label: 'City', query: 'City', icon: Building2 },
-  { label: 'Adventure', query: 'Adventure', icon: Compass },
-]
+const { t } = useI18n()
+
+const moodChips = computed(() => [
+  { label: t('home.moodTemples'), query: 'Temples', icon: Landmark },
+  { label: t('home.moodBeaches'), query: 'Beach', icon: Waves },
+  { label: t('home.moodMountains'), query: 'Mountain', icon: Mountain },
+  { label: t('home.moodNature'), query: 'Nature', icon: Trees },
+  { label: t('home.moodCulture'), query: 'Culture', icon: Sparkles },
+  { label: t('home.moodFood'), query: 'Food', icon: Utensils },
+  { label: t('home.moodCity'), query: 'City', icon: Building2 },
+  { label: t('home.moodAdventure'), query: 'Adventure', icon: Compass },
+])
 
 const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
 </script>
@@ -33,13 +35,13 @@ const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
       <div>
         <div class="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
           <span class="size-2 rounded-full bg-brand-lime" />
-          <span>Plan By Style</span>
+          <span>{{ $t('home.planByStyle') }}</span>
         </div>
 
-        <h2 class="mt-2.5 text-3xl leading-[0.98] font-black tracking-tight text-foreground uppercase sm:text-4xl lg:text-5xl">
-          PLAN BY PEOPLE
+        <h2 class="mt-2.5 text-3xl leading-[1.08] font-black tracking-tight text-foreground uppercase sm:text-4xl lg:text-5xl">
+          {{ $t('home.planByMoodLine1') }}
           <br />
-          AND MOOD.
+          {{ $t('home.planByMoodLine2') }}
         </h2>
       </div>
 
@@ -47,7 +49,7 @@ const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
         to="/explore"
         class="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pr-1.5 pl-4 text-xs font-semibold text-foreground shadow-2xs transition-all hover:border-foreground/30 hover:shadow-xs sm:text-sm"
       >
-        <span>Find more ideas</span>
+        <span>{{ $t('home.findMoreIdeas') }}</span>
         <span class="flex size-7 items-center justify-center rounded-full bg-foreground text-background">
           <ArrowUpRight class="size-3.5" />
         </span>
@@ -74,21 +76,21 @@ const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
         <div class="relative z-10">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-[#18251d] px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-brand-lime uppercase">
             <Sparkles class="size-3" />
-            Community Picks
+            {{ $t('home.communityPicks') }}
           </span>
 
-          <h3 class="mt-5 text-3xl leading-[0.98] font-black tracking-tight uppercase sm:text-4xl">
-            GO WHERE
+          <h3 class="mt-5 text-3xl leading-[1.08] font-black tracking-tight uppercase sm:text-4xl">
+            {{ $t('home.communityCardLine1') }}
             <br />
-            THE
+            {{ $t('home.communityCardLine2') }}
             <br />
-            COMMUNITY
+            {{ $t('home.communityCardLine3') }}
             <br />
-            WENT.
+            {{ $t('home.communityCardLine4') }}
           </h3>
 
           <p class="mt-4 max-w-xs text-xs leading-relaxed text-brand-lime-foreground/80 sm:text-sm">
-            No guesswork, no filler. Real Cambodian places, smart AI itineraries, and moments travelers saved and shared most.
+            {{ $t('home.communityCardDesc') }}
           </p>
         </div>
 
@@ -96,7 +98,7 @@ const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
           <div>
             <p class="text-3xl leading-none font-black tracking-tight">25</p>
             <p class="mt-1 text-[10px] font-bold tracking-[0.16em] text-brand-lime-foreground/75 uppercase">
-              Provinces &amp; Routes
+              {{ $t('home.provincesAndRoutes') }}
             </p>
           </div>
 
@@ -110,7 +112,7 @@ const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
       <div class="flex flex-col justify-center rounded-3xl border border-border/80 bg-card/85 p-6 shadow-2xs sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] font-bold tracking-[0.16em] text-foreground uppercase">
-            Choose a Mood
+            {{ $t('home.chooseAMood') }}
           </span>
           <span class="text-xs font-medium text-muted-foreground">
             រីករាយក្នុងការធ្វើដំណើរកម្សាន្ត
@@ -118,7 +120,7 @@ const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
         </div>
 
         <p class="mt-3 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          Eight ways into Cambodia. Every mood opens curated attractions, local stays, and trips already filed under it.
+          {{ $t('home.chooseAMoodDesc') }}
         </p>
 
         <div class="mt-6 flex flex-wrap gap-2.5">
@@ -163,10 +165,10 @@ const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
 
           <div class="mt-3.5 px-1">
             <p class="text-sm font-bold tracking-tight text-neutral-900">
-              Take the long way.
+              {{ $t('home.polaroidTitle') }}
             </p>
             <p class="mt-0.5 text-xs text-neutral-500">
-              Cambodia, beyond the temples.
+              {{ $t('home.polaroidSubtitle') }}
             </p>
           </div>
         </NuxtLink>

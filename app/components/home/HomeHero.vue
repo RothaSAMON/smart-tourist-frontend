@@ -103,7 +103,7 @@ function scrollToTestimonials() {
             <span class="text-white/50">·</span>
             <span>
               {{ totalReviewsCount.toLocaleString() }}
-              {{ totalReviewsCount === 1 ? 'Happy Traveler' : 'Happy Travelers' }}
+              {{ totalReviewsCount === 1 ? $t('home.happyTraveler') : $t('home.happyTravelers') }}
             </span>
           </span>
 
