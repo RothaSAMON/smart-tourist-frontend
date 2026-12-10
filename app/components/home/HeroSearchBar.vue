@@ -26,6 +26,8 @@ watch(
   { deep: true },
 )
 
+const { fetchProvinces } = useProvincesApi()
+
 const selectedProvinceModel = computed({
   get: () => form.province || 'all',
   set: (value: string) => {
@@ -57,6 +59,7 @@ function handleSubmit() {
           <CommonSearchableSelect
             v-model="selectedProvinceModel"
             :options="provinceOptions"
+            :load-options="() => fetchProvinces()"
             placeholder="All Provinces"
             search-placeholder="Search province..."
             empty-text="No province found."

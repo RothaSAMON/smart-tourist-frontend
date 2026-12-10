@@ -242,8 +242,14 @@ watch(canPreviewPosts, (allowed) => {
   }
 })
 
+watch(editSheetOpen, (isOpen) => {
+  if (isOpen) {
+    loadOptions()
+  }
+})
+
 onMounted(() => {
-  Promise.allSettled([loadPost(), loadOptions()])
+  loadPost()
 })
 </script>
 

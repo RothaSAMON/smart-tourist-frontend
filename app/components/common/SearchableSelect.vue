@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Check, ChevronsUpDown, X } from '@lucide/vue'
+import { Check, ChevronsUpDown, Loader2, X } from '@lucide/vue'
 import { cn } from '@/lib/utils'
 
 export interface ComboboxOption {
@@ -19,6 +19,8 @@ const props = withDefaults(
     ariaLabel?: string
     triggerClass?: string
     clearable?: boolean
+    loading?: boolean
+    loadOptions?: () => Promise<unknown> | unknown
   }>(),
   {
     placeholder: 'Select option...',
@@ -27,18 +29,43 @@ const props = withDefaults(
     ariaLabel: 'Select option',
     triggerClass: '',
     clearable: false,
+    loading: false,
+    loadOptions: undefined,
   },
 )
 
+const emit = defineEmits<{
+  open: []
+}>()
+
 const open = ref(false)
 const searchTerm = ref('')
+const isLoadingInternal = ref(false)
+const hasLoadedOnce = ref(false)
+
+const isLoading = computed(() => props.loading || isLoadingInternal.value)
+
 const shouldAutoFocusSearch = computed(() => {
   if (!import.meta.client || typeof window === 'undefined') return false
   return window.matchMedia('(pointer: fine)').matches
 })
 
-watch(open, () => {
+watch(open, async (isOpen) => {
   searchTerm.value = ''
+  if (!isOpen) return
+
+  emit('open')
+  if (props.loadOptions && !hasLoadedOnce.value) {
+    isLoadingInternal.value = true
+    try {
+      await props.loadOptions()
+      hasLoadedOnce.value = true
+    } catch {
+      // Allow retry on next open if fetch failed
+    } finally {
+      isLoadingInternal.value = false
+    }
+  }
 })
 
 const selectedOption = computed(() =>
@@ -107,7 +134,14 @@ function handleSelect(val: string) {
         :placeholder="searchPlaceholder"
         :auto-focus="shouldAutoFocusSearch"
       />
-      <UiComboboxEmpty v-if="filteredOptions.length === 0">
+      <div
+        v-if="isLoading"
+        class="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground"
+      >
+        <Loader2 class="size-4 animate-spin" />
+        <span>Loading options...</span>
+      </div>
+      <UiComboboxEmpty v-else-if="filteredOptions.length === 0">
         {{ emptyText }}
       </UiComboboxEmpty>
       <UiComboboxGroup v-else>

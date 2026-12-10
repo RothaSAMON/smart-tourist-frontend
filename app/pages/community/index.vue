@@ -220,6 +220,7 @@ function openCreateComposer() {
   editingPost.value = null
   composerError.value = ''
   composerOpen.value = true
+  loadOptions()
 }
 
 function openEditComposer(post: ApiPost) {
@@ -364,13 +365,19 @@ watch(canViewPosts, (allowed) => {
   }
 })
 
+watch(composerOpen, (isOpen) => {
+  if (isOpen) {
+    loadOptions()
+  }
+})
+
 onMounted(() => {
   const hashMatch = /^#post-(\d+)$/.exec(route.hash || '')
   if (hashMatch?.[1]) {
     router.replace(`/community/${hashMatch[1]}`)
     return
   }
-  Promise.allSettled([loadPosts(1), loadOptions()])
+  loadPosts(1)
 })
 
 onUnmounted(() => {
@@ -466,6 +473,7 @@ onUnmounted(() => {
           <CommonSearchableSelect
             v-model="selectedProvinceId"
             :options="provinceOptions"
+            :load-options="() => fetchProvinces()"
             :placeholder="$t('explore.provincePlaceholder')"
             :search-placeholder="$t('explore.provincePlaceholder')"
             aria-label="Filter posts by province"

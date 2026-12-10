@@ -59,7 +59,6 @@ export function useTourismRecommendations() {
 
   async function loadHomeData() {
     await Promise.allSettled([
-      fetchProvinces(),
       fetchCategories(),
       loadAttractions(),
       loadBusinesses(),

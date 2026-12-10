@@ -154,7 +154,7 @@ async function loadBusinesses(page = currentPage.value) {
 }
 
 onMounted(() => {
-  Promise.allSettled([fetchProvinces(), loadBusinesses(1)])
+  loadBusinesses(1)
 })
 
 watch(canViewBusinesses, (allowed) => {
@@ -214,6 +214,7 @@ const pageNumbers = computed(() => {
 
 function openCreateForm() {
   if (!canCreateBusinesses.value) return
+  fetchProvinces()
   editingBusiness.value = null
   formError.value = ''
   formFieldErrors.value = {}
@@ -225,6 +226,7 @@ function openEditForm(item: ApiBusiness) {
     showPermissionNotice("You don't have permission to edit this record.")
     return
   }
+  fetchProvinces()
   editingBusiness.value = item
   formError.value = ''
   formFieldErrors.value = {}
@@ -384,6 +386,7 @@ async function handleConfirmDelete() {
               <CommonSearchableSelect
                 v-model="selectedProvince"
                 :options="provinceFilterOptions"
+                :load-options="() => fetchProvinces()"
                 :placeholder="$t('business.provincePlaceholder')"
                 :search-placeholder="$t('business.provincePlaceholder')"
                 aria-label="Filter businesses by province"

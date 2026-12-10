@@ -504,8 +504,14 @@ watch([isAuthenticated, canViewItineraries], () => {
   loadItineraries(1)
 })
 
+watch([formSheetOpen, selectedTripId], ([isOpen, tripId]) => {
+  if ((isOpen || tripId !== null) && apiAttractions.value.length === 0) {
+    loadAttractionsCatalog()
+  }
+})
+
 onMounted(() => {
-  Promise.allSettled([loadAttractionsCatalog(), loadItineraries(1)])
+  loadItineraries(1)
   const tripQuery = Number(route.query.trip ?? 0)
   if (tripQuery > 0 && Number.isFinite(tripQuery)) {
     selectedTripId.value = tripQuery

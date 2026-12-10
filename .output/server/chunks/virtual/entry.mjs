@@ -1013,7 +1013,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-DdxhWDeo.mjs')
+		component: () => import('../build/_id_-s7aJR1rc.mjs')
 	},
 	{
 		name: "planner-id",
@@ -1033,17 +1033,17 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-o1kXP09D.mjs')
+		component: () => import('../build/business-CNC76kiv.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-CfT3meEo.mjs')
+		component: () => import('../build/community-BJQOgcdq.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-ZeH9fJgP.mjs')
+		component: () => import('../build/explore-C70wsdc6.mjs')
 	},
 	{
 		name: "favorites",
@@ -1053,12 +1053,12 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-Bbz-J3g6.mjs')
+		component: () => import('../build/planner-CYoweP52.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-DGL80ymo.mjs')
+		component: () => import('../build/profile-BUQy3M9B.mjs')
 	},
 	{
 		name: "provinces",
@@ -1068,12 +1068,12 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-epvVzEKJ.mjs')
+		component: () => import('../build/settings-BwQG1Dwn.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-P-H-meGZ.mjs')
+		component: () => import('../build/pages-2NmHa_QE.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -6248,8 +6248,8 @@ function createNuxtI18nContext(nuxt, vueI18n, defaultLocale, flatJson = false) {
 		}
 		const headers = getLocaleConfig(locale)?.cacheable ? {} : { "Cache-Control": "no-cache" };
 		const url2 = joinURL(cdnPrefix(), "/_i18n", {
-			"en": "21b70d10",
-			"km": "21b70d10"
+			"en": "8603d1e9",
+			"km": "8603d1e9"
 		}[locale], locale, "messages.json");
 		const messages = await $fetch(url2, { headers });
 		for (const k of deliverable(messages)) i18n.mergeLocaleMessage(k, messages[k]);
@@ -6728,8 +6728,8 @@ var i18n_default = defineNuxtPlugin({
 		const localeConfigs = useLocaleConfigs();
 		localeConfigs.value = event.context.nuxtI18n?.localeConfigs || {};
 		prerenderRoutes(localeCodes.filter(isPrerenderable).map((locale) => `/_i18n/${{
-			"en": "21b70d10",
-			"km": "21b70d10"
+			"en": "8603d1e9",
+			"km": "8603d1e9"
 		}[locale]}/${locale}/messages.json`));
 		const i18n = createI18n(optionsI18n);
 		const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host);
@@ -7901,7 +7901,7 @@ function useTourismStore() {
 			status: user.status,
 			role,
 			roles: user.roles,
-			avatarUrl: user.avatarUrl || "/icons/profile.png"
+			avatarUrl: user.profile_url || user.avatarUrl || "/icons/profile.png"
 		};
 	}
 	function setAuthUser(user) {
@@ -7968,9 +7968,22 @@ function parseSafeRedirectUrl(url) {
 	}
 }
 // app/composables/useAuth.ts
+function normalizeAuthUser(user) {
+	const avatarUrl = "profile_url" in user ? user.profile_url || void 0 : user.avatarUrl || void 0;
+	return {
+		...user,
+		avatarUrl
+	};
+}
 function stripPermissionsForCookie(user) {
 	const { permissions: _, ...cookieSafeUser } = user;
 	return cookieSafeUser;
+}
+function extractUpdatedUser(data) {
+	if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+	const candidate = "user" in data ? data.user : data;
+	if (candidate && typeof candidate === "object" && !Array.isArray(candidate) && typeof candidate.name === "string" && candidate.name.length > 0) return candidate;
+	return null;
 }
 function useAuth() {
 	const config = useRuntimeConfig();
@@ -7989,7 +8002,13 @@ function useAuth() {
 	});
 	const permissions = useState("auth_permissions", () => ({}));
 	const permissionsLoaded = useState("auth_permissions_loaded", () => false);
-	if (userCookie.value && !store.currentUser.value) store.setAuthUser(userCookie.value);
+	if (userCookie.value) {
+		const normalizedCookieUser = normalizeAuthUser(userCookie.value);
+		if (normalizedCookieUser.avatarUrl !== userCookie.value.avatarUrl) {
+			userCookie.value = stripPermissionsForCookie(normalizedCookieUser);
+			store.setAuthUser(normalizedCookieUser);
+		} else if (!store.currentUser.value) store.setAuthUser(normalizedCookieUser);
+	}
 	const isAuthenticated = computed(() => Boolean(accessToken.value));
 	function getApiBase() {
 		return String(config.public.apiBase || "").replace(/\/+$/, "");
@@ -8002,16 +8021,25 @@ function useAuth() {
 		if (accessToken.value) headers.Authorization = `${tokenType.value || "Bearer"} ${accessToken.value}`;
 		return headers;
 	}
+	function getMultipartAuthHeaders() {
+		const headers = { Accept: "application/json" };
+		if (accessToken.value) headers.Authorization = `${tokenType.value || "Bearer"} ${accessToken.value}`;
+		return headers;
+	}
 	async function persistAuthSession(response) {
+		const normalizedUser = normalizeAuthUser(response.data);
 		accessToken.value = response.token.accessToken;
 		tokenType.value = response.token.tokenType || "Bearer";
-		userCookie.value = stripPermissionsForCookie(response.data);
-		store.setAuthUser(response.data);
-		if (response.data.permissions) {
-			permissions.value = response.data.permissions;
+		userCookie.value = stripPermissionsForCookie(normalizedUser);
+		store.setAuthUser(normalizedUser);
+		if (normalizedUser.permissions) {
+			permissions.value = normalizedUser.permissions;
 			permissionsLoaded.value = true;
 		} else await fetchMe();
-		return response;
+		return {
+			...response,
+			data: normalizedUser
+		};
 	}
 	async function login(payload) {
 		const response = await $fetch$2(`${getApiBase()}/auth/login`, {
@@ -8083,12 +8111,17 @@ function useAuth() {
 			tokenType.value = response.token.tokenType || "Bearer";
 		}
 		if (response.data) {
-			userCookie.value = stripPermissionsForCookie(response.data);
-			store.setAuthUser(response.data);
-			if (response.data.permissions) {
-				permissions.value = response.data.permissions;
+			const normalizedUser = normalizeAuthUser(response.data);
+			userCookie.value = stripPermissionsForCookie(normalizedUser);
+			store.setAuthUser(normalizedUser);
+			if (normalizedUser.permissions) {
+				permissions.value = normalizedUser.permissions;
 				permissionsLoaded.value = true;
 			} else if (response.token?.accessToken) await fetchMe();
+			return {
+				...response,
+				data: normalizedUser
+			};
 		}
 		return response;
 	}
@@ -8100,30 +8133,56 @@ function useAuth() {
 				headers: getAuthHeaders()
 			});
 			if (response?.data) {
-				userCookie.value = stripPermissionsForCookie(response.data);
-				permissions.value = response.data.permissions ?? {};
+				const normalizedUser = normalizeAuthUser(response.data);
+				userCookie.value = stripPermissionsForCookie(normalizedUser);
+				permissions.value = normalizedUser.permissions ?? {};
 				permissionsLoaded.value = true;
-				store.setAuthUser(response.data);
-				return response.data;
+				store.setAuthUser(normalizedUser);
+				return normalizedUser;
 			}
-			return userCookie.value;
+			return userCookie.value ? normalizeAuthUser(userCookie.value) : null;
 		} catch (err) {
 			const status = err;
 			if (status?.statusCode === 401 || status?.status === 401) clearSession();
-			return userCookie.value;
+			return userCookie.value ? normalizeAuthUser(userCookie.value) : null;
 		}
 	}
 	async function updateMe(payload) {
-		const returnedUser = (await $fetch$2(`${getApiBase()}/update-me`, {
-			method: "PUT",
-			headers: getAuthHeaders(),
-			body: payload
-		}))?.data;
-		if (returnedUser && typeof returnedUser === "object" && !Array.isArray(returnedUser) && typeof returnedUser.name === "string" && returnedUser.name.length > 0) {
-			const merged = {
+		let response;
+		if (payload.profile_picture instanceof File) {
+			const formData = new FormData();
+			formData.append("_method", "PUT");
+			formData.append("profile_picture", payload.profile_picture);
+			for (const field of [
+				"name",
+				"email",
+				"phone",
+				"auth_password",
+				"new_password",
+				"new_password_confirmation"
+			]) {
+				const value = payload[field];
+				if (value !== void 0) formData.append(field, value ?? "");
+			}
+			response = await $fetch$2(`${getApiBase()}/update-me`, {
+				method: "POST",
+				headers: getMultipartAuthHeaders(),
+				body: formData
+			});
+		} else {
+			const { profile_picture: _, ...jsonPayload } = payload;
+			response = await $fetch$2(`${getApiBase()}/update-me`, {
+				method: "PUT",
+				headers: getAuthHeaders(),
+				body: jsonPayload
+			});
+		}
+		const returnedUser = extractUpdatedUser(response?.data);
+		if (returnedUser) {
+			const merged = normalizeAuthUser({
 				...userCookie.value ?? {},
 				...returnedUser
-			};
+			});
 			userCookie.value = stripPermissionsForCookie(merged);
 			if (returnedUser.permissions) {
 				permissions.value = returnedUser.permissions;
@@ -8186,6 +8245,7 @@ function useAuth() {
 		permissionsLoaded,
 		isAuthenticated,
 		getAuthHeaders,
+		getMultipartAuthHeaders,
 		login,
 		getSocialRedirectUrl,
 		startSocialLogin,

@@ -21,6 +21,7 @@ const sortBy = defineModel<'' | 'popularity' | 'rating' | 'price'>('sortBy', {
 
 defineProps<{
   provinceOptions: { label: string; value: string }[]
+  loadProvinces?: () => Promise<unknown> | unknown
   categoryList: string[]
   budgetOptions: { label: string; value: string }[]
   ratingOptions: { label: string; value: string }[]
@@ -81,6 +82,7 @@ const emit = defineEmits<{
       <CommonSearchableSelect
         v-model="selectedProvince"
         :options="provinceOptions"
+        :load-options="loadProvinces"
         :placeholder="$t('explore.provincePlaceholder')"
         :search-placeholder="$t('explore.provincePlaceholder')"
         aria-label="Filter by province"

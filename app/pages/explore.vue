@@ -198,7 +198,6 @@ async function loadAttractions(page = currentPage.value) {
 
 onMounted(() => {
   Promise.allSettled([
-    fetchProvinces(),
     fetchCategories(),
     loadAttractions(currentPage.value),
   ])
@@ -228,6 +227,7 @@ function canDeleteAttractionById(id: string): boolean {
 
 function openCreateForm() {
   if (!canCreateAttractions.value) return
+  fetchProvinces()
   editingAttraction.value = null
   formError.value = ''
   formSheetOpen.value = true
@@ -240,6 +240,7 @@ function openEditFormById(id: string) {
     showPermissionNotice("You don't have permission to edit this record.")
     return
   }
+  fetchProvinces()
   editingAttraction.value = raw
   formError.value = ''
   formSheetOpen.value = true
@@ -467,6 +468,7 @@ const pageNumbers = computed(() => {
                 v-model:min-rating="minRating"
                 v-model:sort-by="sortBy"
                 :province-options="provinceOptions"
+                :load-provinces="() => fetchProvinces()"
                 :category-list="categoryList"
                 :budget-options="budgetOptions"
                 :rating-options="ratingOptions"
@@ -526,6 +528,7 @@ const pageNumbers = computed(() => {
                       v-model:min-rating="minRating"
                       v-model:sort-by="sortBy"
                       :province-options="provinceOptions"
+                      :load-provinces="() => fetchProvinces()"
                       :category-list="categoryList"
                       :budget-options="budgetOptions"
                       :rating-options="ratingOptions"
