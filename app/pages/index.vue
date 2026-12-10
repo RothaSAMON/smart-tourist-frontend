@@ -103,11 +103,16 @@ function handleHeroSearch(filters: SearchFilters) {
         :can-create="canCreateBusinesses"
         @retry="loadBusinesses"
       />
+    </main>
 
-      <!-- 4. What Makes RokMerl Unique -->
+    <!-- 4. Full-Bleed Travel Your Way 3-Step Showcase -->
+    <HomeTravelYourWay />
+
+    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- 5. What Makes RokMerl Unique -->
       <HomeFeatures />
 
-      <!-- 5. Top-Rated Live Spotlight Showcase -->
+      <!-- 6. Top-Rated Live Spotlight Showcase -->
       <HomeAwardShowcase
         v-if="canViewAttractions"
         :attractions="topRatedAttractions"
@@ -117,7 +122,7 @@ function handleHeroSearch(filters: SearchFilters) {
         @toggle-favorite="toggleFavorite"
       />
 
-      <!-- 6. Live Customer Testimonials (/testimonials) -->
+      <!-- 7. Live Customer Testimonials (/testimonials) -->
       <HomeTestimonials
         :testimonials="testimonials"
         :is-loading="isLoadingTestimonials"

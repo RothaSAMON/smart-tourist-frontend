@@ -986,94 +986,94 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "auth-social-provider-callback",
 		path: "/auth/social/:provider()/callback",
-		component: () => import('../build/callback-CTt2FZ2t.mjs')
+		component: () => import('../build/callback-hCEyHGiU.mjs')
 	},
 	{
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-DupqcHzf.mjs')
+		component: () => import('../build/login-B4ir1reA.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-Dm3EwFhG.mjs')
+		component: () => import('../build/register-BLwE6LNp.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-M9kAHEt_.mjs')
+		component: () => import('../build/_id_-BgtWHdfN.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-iBMJ9tdc.mjs')
+		component: () => import('../build/_id_-BXrPfsbu.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-3pTJ3ogE.mjs')
+		component: () => import('../build/_id_-DzV3epne.mjs')
 	},
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-DWsjlHcj.mjs')
+		component: () => import('../build/_id_-C0-B4jc_.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-mA5vFbVw.mjs')
+		component: () => import('../build/_id_-2uEOG6fw.mjs')
 	},
 	{
 		name: "bookings",
 		path: "/bookings",
-		component: () => import('../build/bookings-DAlUB7cj.mjs')
+		component: () => import('../build/bookings-BrttxJHP.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-CGdoZZDt.mjs')
+		component: () => import('../build/business-PYOxb_Rh.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-DTLCMHwp.mjs')
+		component: () => import('../build/community-BfFO4Og0.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-CwB13omV.mjs')
+		component: () => import('../build/explore-Qdskj8W3.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-DvCgzszT.mjs')
+		component: () => import('../build/favorites-AkPmV23s.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-CqILqloV.mjs')
+		component: () => import('../build/planner-uE-oKM7Q.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-DEsBH4E9.mjs')
+		component: () => import('../build/profile-BlQapPnr.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-CyeBinP6.mjs')
+		component: () => import('../build/provinces-BhrFP8ht.mjs')
 	},
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-C2cGBlvQ.mjs')
+		component: () => import('../build/settings-oKqKDM_R.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-MLx8AYod.mjs')
+		component: () => import('../build/pages-_rmKvJuK.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -6993,24 +6993,6 @@ var BUSINESS_TYPES = [
 	"Tour Guide",
 	"Transportation"
 ];
-var HERO_AVATARS = [
-	{
-		name: "Sophea Kem",
-		src: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=96&q=80"
-	},
-	{
-		name: "Dara Chan",
-		src: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=96&q=80"
-	},
-	{
-		name: "Elena Vance",
-		src: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=96&q=80"
-	},
-	{
-		name: "Sokha Mean",
-		src: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=96&q=80"
-	}
-];
 var RECOMMENDED_ATTRACTIONS = [
 	{
 		id: "angkor-wat",
@@ -7770,32 +7752,6 @@ var INITIAL_ADMIN_REPORTS = [
 		status: "resolved"
 	}
 ];
-var UNIQUE_FEATURES = [
-	{
-		id: "smart-local-picks",
-		title: "Smart AI Itinerary Builder",
-		description: "Tell us your budget, days, and travel style — our AI generates a personalized day-by-day Cambodia trip plan in seconds."
-	},
-	{
-		id: "transparent-travel-info",
-		title: "Interactive Map & Local Insights",
-		description: "Explore attractions with live weather, history, ticket prices, opening hours, and nearby restaurants and hotels."
-	},
-	{
-		id: "seasonal-guidance",
-		title: "Best-Time Travel Guidance",
-		description: "Plan around sunrise crowds at Angkor Wat, calm island ferries in Koh Rong, and cool misty mornings on Bokor Mountain."
-	},
-	{
-		id: "multi-province-planning",
-		title: "Verified Local Businesses",
-		description: "Connect directly with Cambodian restaurants, boutique homestays, coffee shops, tour guides, and trusted transport."
-	}
-];
-var FEATURE_COLLAGE_IMAGES = {
-	mainCity: "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=1000&q=80",
-	insetTower: "https://images.unsplash.com/photo-1540611025311-01df3cef54b5?auto=format&fit=crop&w=700&q=80"
-};
 // app/composables/useTourismStore.ts
 var DEFAULT_PROFILE_IMAGE = "/icons/profile.png";
 function useTourismStore() {
@@ -8264,8 +8220,8 @@ var _sfc_main$1 = {
 		const statusText = _error.statusMessage ?? (is404 ? "Page Not Found" : "Internal Server Error");
 		const description = _error.message || _error.toString();
 		const stack = void 0;
-		const _Error404 = defineAsyncComponent(() => import('../build/error-404-Bt-xOJx_.mjs'));
-		const _Error = defineAsyncComponent(() => import('../build/error-500-an-JlPly.mjs'));
+		const _Error404 = defineAsyncComponent(() => import('../build/error-404-CBCwi-OQ.mjs'));
+		const _Error = defineAsyncComponent(() => import('../build/error-500-BQaoMZk8.mjs'));
 		const ErrorTemplate = is404 ? _Error404 : _Error;
 		return (_ctx, _push, _parent, _attrs) => {
 			_push(ssrRenderComponent(unref(ErrorTemplate), mergeProps({
@@ -8364,5 +8320,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch$2 as $, BUSINESS_TYPES as B, FEATURE_COLLAGE_IMAGES as F, HERO_AVATARS as H, NuxtLink as N, SOCIAL_PROVIDER_META as S, UserType as U, VIBE_TAGS as V, useRoute$1 as a, useAuth as b, SOCIAL_PROVIDERS as c, useTourismStore as d, useRouter as e, useSeoMeta as f, useI18n as g, useRuntimeConfig as h, isSocialProvider as i, UNIQUE_FEATURES as j, useState as k, useTheme as l, entry as m, navigateTo as n, tryUseNuxtApp as t, useHead as u, vforBound as v };
+export { $fetch$2 as $, BUSINESS_TYPES as B, NuxtLink as N, SOCIAL_PROVIDER_META as S, UserType as U, VIBE_TAGS as V, useRoute$1 as a, useAuth as b, SOCIAL_PROVIDERS as c, useTourismStore as d, useRouter as e, useSeoMeta as f, useI18n as g, useRuntimeConfig as h, isSocialProvider as i, useState as j, useTheme as k, entry as l, navigateTo as n, tryUseNuxtApp as t, useHead as u, vforBound as v };
 //# sourceMappingURL=entry.mjs.map

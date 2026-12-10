@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   AlertCircle,
-  ArrowRight,
+  ArrowUpRight,
   Building2,
-  ExternalLink,
   Globe,
+  Heart,
   MapPin,
   Phone,
   RefreshCw,
@@ -35,39 +35,77 @@ const emit = defineEmits<{
   retry: []
 }>()
 
-const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
+const selectedBusinessId = ref<number | null>(null)
+
+watch(
+  () => props.businesses,
+  (list) => {
+    if (list.length === 0) {
+      selectedBusinessId.value = null
+      return
+    }
+    if (!list.some((b) => b.id === selectedBusinessId.value)) {
+      selectedBusinessId.value = list[0]!.id
+    }
+  },
+  { immediate: true },
+)
+
+const featuredBusiness = computed<ApiBusiness | null>(() => {
+  if (props.businesses.length === 0) return null
+  return (
+    props.businesses.find((b) => b.id === selectedBusinessId.value) ??
+    props.businesses[0] ??
+    null
+  )
+})
+
+function selectBusiness(biz: ApiBusiness) {
+  selectedBusinessId.value = biz.id
+}
+
+function getOwnerInitials(biz: ApiBusiness): string {
+  const name = biz.user?.name || biz.name || 'RM'
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length <= 1) return name.slice(0, 2).toUpperCase()
+  return `${parts[0]![0] ?? ''}${parts[parts.length - 1]![0] ?? ''}`.toUpperCase()
+}
 </script>
 
 <template>
-  <section id="businesses" class="py-10 sm:py-16">
-    <!-- Section Header -->
+  <section id="businesses" class="py-12 sm:py-16">
+    <!-- Editorial Section Header -->
     <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <UiBadge variant="brand" class="mb-2.5 font-semibold">
-          <Building2 class="size-3.5" />
-          {{ $t('home.businessesBadge') }}
-        </UiBadge>
-        <h2 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-muted-foreground uppercase">
+          <span class="size-2 rounded-full bg-brand-lime" />
+          <span>{{ $t('home.businessesBadge') }}</span>
+        </div>
+
+        <h2 class="mt-2.5 text-3xl font-black tracking-tight text-foreground uppercase sm:text-4xl lg:text-5xl">
           {{ $t('home.businessesTitle') }}
         </h2>
-        <p class="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
+
+        <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {{ $t('home.businessesSubtitle') }}
         </p>
       </div>
 
       <NuxtLink
         to="/business"
-        class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground transition-colors hover:text-muted-foreground"
+        class="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pr-1.5 pl-4 text-xs font-semibold text-foreground shadow-2xs transition-all hover:border-foreground/30 hover:shadow-xs sm:text-sm"
       >
-        {{ $t('home.viewAllBusinesses') }}
-        <ArrowRight class="size-4" />
+        <span>{{ $t('home.viewAllBusinesses') }}</span>
+        <span class="flex size-7 items-center justify-center rounded-full bg-foreground text-background">
+          <ArrowUpRight class="size-3.5" />
+        </span>
       </NuxtLink>
     </div>
 
     <!-- Error State -->
     <div
       v-if="errorMessage"
-      class="mt-7 flex flex-col items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
+      class="mt-8 flex flex-col items-center justify-center rounded-3xl border border-destructive/30 bg-destructive/10 px-6 py-10 text-center"
     >
       <AlertCircle class="size-7 text-destructive" />
       <p class="mt-2.5 text-sm font-semibold text-destructive">
@@ -79,143 +117,280 @@ const visibleBusinesses = computed(() => props.businesses.slice(0, 6))
       </UiButton>
     </div>
 
-    <!-- Loading Skeleton -->
+    <!-- Loading Skeleton (Matches 2-Column Editorial Split) -->
     <div
       v-else-if="isLoading"
-      class="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
     >
-      <UiCard
-        v-for="n in 3"
-        :key="n"
-        class="overflow-hidden pt-0"
-      >
-        <UiSkeleton class="h-44 w-full rounded-none" />
-        <UiCardHeader class="space-y-2.5">
-          <div class="flex items-center gap-2">
-            <UiSkeleton class="h-5 w-20 rounded-full" />
-            <UiSkeleton class="h-5 w-24 rounded-full" />
+      <div class="grid overflow-hidden rounded-3xl border border-border/80 bg-card sm:grid-cols-2 lg:h-[430px]">
+        <UiSkeleton class="h-64 w-full rounded-none sm:h-full" />
+        <div class="flex flex-col justify-between p-6">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <UiSkeleton class="h-3.5 w-32 rounded-md" />
+              <UiSkeleton class="h-8 w-20 rounded-full" />
+            </div>
+            <UiSkeleton class="h-3.5 w-40 rounded-md" />
+            <UiSkeleton class="h-8 w-4/5 rounded-lg" />
+            <UiSkeleton class="h-4 w-full rounded-md" />
+            <UiSkeleton class="h-4 w-3/4 rounded-md" />
           </div>
-          <UiSkeleton class="h-5 w-3/4 rounded-lg" />
-          <UiSkeleton class="h-3.5 w-5/6 rounded-md" />
-        </UiCardHeader>
-        <UiCardContent class="space-y-2">
-          <UiSkeleton class="h-3.5 w-1/2 rounded-md" />
-          <UiSkeleton class="h-3.5 w-1/3 rounded-md" />
-        </UiCardContent>
-        <UiCardFooter class="border-t border-border/60 pt-3">
-          <UiSkeleton class="h-8 w-full rounded-full" />
-        </UiCardFooter>
-      </UiCard>
+          <div class="mt-6 flex items-center justify-between border-t border-border/60 pt-4">
+            <div class="flex items-center gap-2.5">
+              <UiSkeleton class="size-9 rounded-full" />
+              <div class="space-y-1">
+                <UiSkeleton class="h-2.5 w-14 rounded-md" />
+                <UiSkeleton class="h-3.5 w-24 rounded-md" />
+              </div>
+            </div>
+            <UiSkeleton class="size-10 rounded-full" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 lg:h-[430px]">
+        <div class="flex-1 space-y-3 overflow-hidden">
+          <div
+            v-for="n in 3"
+            :key="n"
+            class="flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-3"
+          >
+            <UiSkeleton class="size-16 shrink-0 rounded-2xl" />
+            <div class="flex-1 space-y-1.5">
+              <UiSkeleton class="h-3 w-20 rounded-md" />
+              <UiSkeleton class="h-4 w-3/4 rounded-md" />
+              <UiSkeleton class="h-3 w-1/2 rounded-md" />
+            </div>
+            <UiSkeleton class="size-9 rounded-full" />
+          </div>
+        </div>
+        <UiSkeleton class="h-12 w-full rounded-full" />
+      </div>
     </div>
 
-    <!-- Businesses Grid -->
+    <!-- Main Split Showcase: Featured Card (Left) + Scrollable List (Right) -->
     <div
-      v-else-if="visibleBusinesses.length > 0"
-      class="animate-stagger mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      v-else-if="featuredBusiness"
+      class="animate-reveal mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
     >
-      <UiCard
-        v-for="biz in visibleBusinesses"
-        :key="biz.id"
-        class="justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      <!-- LEFT: Featured Business Spotlight Card -->
+      <article
+        :key="featuredBusiness.id"
+        class="animate-reveal grid grid-cols-1 overflow-hidden rounded-3xl border border-border/80 bg-card shadow-xs sm:grid-cols-2 lg:h-[430px]"
       >
-        <div class="relative h-44 w-full overflow-hidden bg-muted">
+        <!-- Photo Half -->
+        <div class="relative h-64 overflow-hidden bg-muted sm:h-full">
           <component
             :is="canPreview ? NuxtLink : 'div'"
-            :to="canPreview ? `/businesses/${biz.id}` : undefined"
+            :to="canPreview ? `/businesses/${featuredBusiness.id}` : undefined"
             class="block size-full"
+          >
+            <img
+              :src="getBusinessCoverImage(featuredBusiness)"
+              :alt="featuredBusiness.name"
+              class="size-full object-cover transition-transform duration-500 hover:scale-105"
+            />
+          </component>
+
+          <!-- Top-left Category Pill -->
+          <span class="pointer-events-none absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold tracking-wider text-neutral-900 uppercase shadow-xs">
+            {{ featuredBusiness.category }}
+          </span>
+
+          <!-- Bottom-left Province Pill -->
+          <span
+            v-if="featuredBusiness.province?.name"
+            class="pointer-events-none absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-xs font-medium text-white backdrop-blur-md"
+          >
+            <MapPin class="size-3.5 text-brand-lime" />
+            {{ featuredBusiness.province.name }}
+          </span>
+
+          <!-- Photo Count Pill -->
+          <span
+            v-if="getBusinessImages(featuredBusiness).length > 1"
+            class="pointer-events-none absolute right-4 bottom-4 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
+          >
+            {{ getBusinessImages(featuredBusiness).length }} {{ $t('common.photos') }}
+          </span>
+        </div>
+
+        <!-- Details Half -->
+        <div class="flex flex-col justify-between p-6 sm:p-7">
+          <div>
+            <!-- Micro Label + Save Pill -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+                Featured Local Partner
+              </span>
+              <CommonFavoriteButton
+                type="business"
+                :id="featuredBusiness.id"
+                :initial-favorited="featuredBusiness.is_favorited"
+                :initial-count="featuredBusiness.favorites_count"
+                variant="pill"
+                show-label
+              />
+            </div>
+
+            <!-- Compact Meta Strip -->
+            <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <span
+                v-if="featuredBusiness.phone"
+                class="inline-flex items-center gap-1"
+              >
+                <Phone class="size-3.5" />
+                {{ featuredBusiness.phone }}
+              </span>
+              <span
+                v-if="featuredBusiness.website"
+                class="inline-flex items-center gap-1 truncate"
+              >
+                <Globe class="size-3.5 shrink-0" />
+                <a
+                  :href="featuredBusiness.website"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="truncate hover:underline"
+                >
+                  {{ featuredBusiness.website.replace(/^https?:\/\//, '') }}
+                </a>
+              </span>
+            </div>
+
+            <!-- Business Title -->
+            <component
+              :is="canPreview ? NuxtLink : 'div'"
+              :to="canPreview ? `/businesses/${featuredBusiness.id}` : undefined"
+              class="mt-3 block"
+            >
+              <h3 class="line-clamp-2 text-2xl leading-tight font-bold tracking-tight text-foreground transition-colors hover:text-foreground/80 sm:text-3xl">
+                {{ featuredBusiness.name }}
+              </h3>
+            </component>
+
+            <!-- Address / Description -->
+            <p
+              v-if="featuredBusiness.address"
+              class="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground"
+            >
+              {{ featuredBusiness.address }}
+            </p>
+          </div>
+
+          <!-- Footer: Partner Info + Action Arrow -->
+          <div class="mt-6 flex items-center justify-between gap-3 border-t border-border/60 pt-4">
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-lime/25 text-xs font-bold text-foreground">
+                {{ getOwnerInitials(featuredBusiness) }}
+              </span>
+              <div class="min-w-0">
+                <p class="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Listed By
+                </p>
+                <p class="truncate text-xs font-bold text-foreground">
+                  {{ featuredBusiness.user?.name || 'RokMerl Local Partner' }}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-3">
+              <span
+                v-if="Number(featuredBusiness.favorites_count ?? 0) > 0"
+                class="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground"
+              >
+                <Heart class="size-3.5 text-rose-500" />
+                {{ featuredBusiness.favorites_count }}
+              </span>
+
+              <NuxtLink
+                v-if="canPreview"
+                :to="`/businesses/${featuredBusiness.id}`"
+                class="flex size-10 items-center justify-center rounded-full bg-foreground text-background shadow-xs transition-transform hover:scale-105"
+                :aria-label="`Explore ${featuredBusiness.name}`"
+              >
+                <ArrowUpRight class="size-4" />
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- RIGHT: Scrollable Compact Business Cards + Bottom Pill -->
+      <div class="flex flex-col gap-3 lg:h-[430px]">
+        <div class="max-h-[340px] flex-1 space-y-3 overflow-y-auto pr-1 [scrollbar-width:thin] lg:max-h-none">
+          <div
+            v-for="biz in businesses"
+            :key="biz.id"
+            role="button"
+            tabindex="0"
+            class="group flex cursor-pointer items-center gap-3.5 rounded-2xl border bg-card p-3 transition-all hover:shadow-xs"
+            :class="
+              featuredBusiness.id === biz.id
+                ? 'border-brand-lime bg-brand-lime/5 ring-1 ring-brand-lime/40'
+                : 'border-border/80 hover:border-foreground/25'
+            "
+            @click="selectBusiness(biz)"
+            @keydown.enter.prevent="selectBusiness(biz)"
           >
             <img
               :src="getBusinessCoverImage(biz)"
               :alt="biz.name"
               loading="lazy"
-              class="size-full object-cover transition-transform duration-300 hover:scale-105"
+              class="size-16 shrink-0 rounded-2xl bg-muted object-cover transition-transform duration-300 group-hover:scale-105"
             />
-          </component>
-          <div class="absolute top-2.5 right-2.5 z-10">
-            <CommonFavoriteButton
-              type="business"
-              :id="biz.id"
-              :initial-favorited="biz.is_favorited"
-              :initial-count="biz.favorites_count"
-              variant="overlay"
-              show-count
-            />
+
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                {{ biz.province?.name || 'Cambodia' }}
+              </p>
+              <p class="mt-0.5 line-clamp-1 text-sm font-bold text-foreground">
+                {{ biz.name }}
+              </p>
+              <p class="mt-0.5 truncate text-xs text-muted-foreground">
+                {{ biz.category }}
+                <template v-if="biz.phone"> · {{ biz.phone }}</template>
+              </p>
+            </div>
+
+            <div class="shrink-0" @click.stop>
+              <CommonFavoriteButton
+                type="business"
+                :id="biz.id"
+                :initial-favorited="biz.is_favorited"
+                :initial-count="biz.favorites_count"
+                variant="icon"
+              />
+            </div>
           </div>
-          <span
-            v-if="getBusinessImages(biz).length > 1"
-            class="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs"
-          >
-            {{ getBusinessImages(biz).length }} {{ $t('common.photos') }}
-          </span>
         </div>
 
-        <UiCardHeader>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <UiBadge variant="brand" class="font-semibold">
-                {{ biz.category }}
-              </UiBadge>
-              <UiBadge v-if="biz.province?.name" variant="secondary">
-                {{ biz.province.name }}
-              </UiBadge>
-            </div>
-            <UiBadge v-if="biz.status" variant="outline" class="capitalize">
-              {{ biz.status }}
-            </UiBadge>
-          </div>
-          <UiCardTitle class="mt-2 text-lg">
-            {{ biz.name }}
-          </UiCardTitle>
-          <UiCardDescription
-            v-if="biz.address"
-            class="flex items-start gap-1.5 text-xs"
-          >
-            <MapPin class="mt-0.5 size-3.5 shrink-0" />
-            <span>{{ biz.address }}</span>
-          </UiCardDescription>
-        </UiCardHeader>
-
-        <UiCardContent class="space-y-2 text-xs text-muted-foreground">
-          <p v-if="biz.phone" class="flex items-center gap-1.5">
-            <Phone class="size-3.5 shrink-0" />
-            <span>{{ biz.phone }}</span>
-          </p>
-          <a
-            v-if="biz.website"
-            :href="biz.website"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
-          >
-            <Globe class="size-3.5 shrink-0" />
-            <span class="truncate">{{ $t('home.visitWebsite') }}</span>
-            <ExternalLink class="size-3 shrink-0" />
-          </a>
-        </UiCardContent>
-
-        <UiCardFooter
-          v-if="canPreview"
-          class="justify-end border-t border-border/60 pt-3"
+        <!-- Bottom Browse All Pill -->
+        <NuxtLink
+          to="/business"
+          class="flex shrink-0 items-center justify-between gap-3 rounded-full border border-border bg-card py-2 pr-2 pl-5 text-xs font-semibold text-foreground shadow-2xs transition-all hover:border-foreground/30 hover:shadow-xs sm:text-sm"
         >
-          <NuxtLink :to="`/businesses/${biz.id}`" class="w-full">
-            <UiButton variant="outline" size="sm" class="w-full font-semibold">
-              {{ $t('home.exploreBusiness') }}
-            </UiButton>
-          </NuxtLink>
-        </UiCardFooter>
-      </UiCard>
+          <span>{{ $t('home.viewAllBusinesses') }}</span>
+          <span class="flex size-8 items-center justify-center rounded-full bg-foreground text-background">
+            <ArrowUpRight class="size-4" />
+          </span>
+        </NuxtLink>
+      </div>
     </div>
 
     <!-- Empty State -->
     <div
       v-else
-      class="mt-7 rounded-2xl border border-dashed border-border py-12 text-center"
+      class="mt-8 flex flex-col items-center rounded-3xl border border-border bg-muted/40 px-6 py-12 text-center"
     >
-      <p class="text-sm font-semibold text-foreground">
+      <Building2 class="size-8 text-muted-foreground" />
+      <p class="mt-3 text-base font-semibold text-foreground">
         {{ $t('home.noBusinessesYet') }}
       </p>
-      <NuxtLink v-if="canCreate" to="/business" class="mt-3 inline-block">
-        <UiButton variant="brand" size="sm">{{ $t('home.registerBusiness') }}</UiButton>
+      <NuxtLink v-if="canCreate" to="/business" class="mt-4">
+        <UiButton variant="brand" size="sm" class="font-semibold">
+          {{ $t('home.registerBusiness') }}
+        </UiButton>
       </NuxtLink>
     </div>
   </section>
