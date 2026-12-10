@@ -93,5 +93,6 @@ export interface PostMutationPayload {
   hashtags?: string[]
   province_id?: number | string | null
   attraction_id?: number | string | null
+  status?: string
   images?: File[]
 }

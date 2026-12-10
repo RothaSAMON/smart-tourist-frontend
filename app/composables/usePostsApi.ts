@@ -72,6 +72,10 @@ export function usePostsApi() {
       fd.append('attraction_id', String(payload.attraction_id))
     }
 
+    if (payload.status && payload.status.trim() !== '') {
+      fd.append('status', payload.status.trim())
+    }
+
     if (Array.isArray(payload.hashtags) && payload.hashtags.length > 0) {
       for (const rawTag of payload.hashtags) {
         const cleaned = rawTag.trim().replace(/^#/, '')

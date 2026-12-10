@@ -87,6 +87,9 @@ export function useBusinessesApi() {
     }
     fd.append('phone', payload.phone.trim())
     fd.append('website', payload.website.trim())
+    if (payload.status && payload.status.trim() !== '') {
+      fd.append('status', payload.status.trim())
+    }
 
     if (payload.images && payload.images.length > 0) {
       for (const file of payload.images) {
@@ -107,16 +110,28 @@ export function useBusinessesApi() {
       longitude: Number(payload.longitude),
       phone: payload.phone.trim(),
       website: payload.website.trim(),
+      ...(payload.status?.trim() ? { status: payload.status.trim() } : {}),
     }
   }
 
-  async function fetchBusinesses(page = 1) {
+  async function fetchBusinesses(
+    page = 1,
+    filters?: { user_id?: number | string; status?: string },
+  ) {
+    const query: Record<string, string | number> = { page }
+    if (filters?.user_id !== undefined && String(filters.user_id).trim() !== '') {
+      query.user_id = filters.user_id
+    }
+    if (filters?.status && filters.status.trim() !== '') {
+      query.status = filters.status.trim()
+    }
+
     const response = await $fetch<ApiBusinessesListResponse>(
       `${getApiBase()}/businesses`,
       {
         method: 'GET',
-        headers: getJsonHeaders(),
-        query: { page },
+        headers: getAuthHeaders(),
+        query,
       },
     )
 
@@ -153,7 +168,7 @@ export function useBusinessesApi() {
       `${getApiBase()}/businesses/${id}`,
       {
         method: 'GET',
-        headers: getJsonHeaders(),
+        headers: getAuthHeaders(),
         query,
       },
     )

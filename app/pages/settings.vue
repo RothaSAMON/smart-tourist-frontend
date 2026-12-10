@@ -132,17 +132,18 @@ async function handleSaveProfile() {
   }
 
   if (profileForm.includePassword || profileForm.new_password) {
+    const pwdErrors: Record<string, string> = {}
     if (!profileForm.auth_password) {
-      errorMessage.value =
-        'Current password is required when setting a new password.'
-      return
+      pwdErrors.auth_password = 'Current password is required when setting a new password.'
     }
     if (!profileForm.new_password) {
-      errorMessage.value = 'Please enter a new password.'
-      return
+      pwdErrors.new_password = 'Please enter a new password.'
     }
-    if (profileForm.new_password !== profileForm.new_password_confirmation) {
-      errorMessage.value = 'New password confirmation does not match.'
+    if (profileForm.new_password && profileForm.new_password !== profileForm.new_password_confirmation) {
+      pwdErrors.new_password_confirmation = 'New password confirmation does not match.'
+    }
+    if (Object.keys(pwdErrors).length > 0) {
+      fieldErrors.value = pwdErrors
       return
     }
     payload.auth_password = profileForm.auth_password
@@ -173,16 +174,20 @@ async function handleSavePassword() {
   if (isSaving.value) return
   clearErrors()
 
+  const pwdErrors: Record<string, string> = {}
   if (!passwordForm.old_password) {
-    errorMessage.value = 'Please enter your current password.'
-    return
+    pwdErrors.old_password = 'Please enter your current password.'
   }
   if (!passwordForm.new_password) {
-    errorMessage.value = 'Please enter a new password.'
-    return
+    pwdErrors.new_password = 'Please enter a new password.'
   }
-  if (passwordForm.new_password !== passwordForm.new_password_confirmation) {
-    errorMessage.value = 'New password confirmation does not match.'
+  if (!passwordForm.new_password_confirmation) {
+    pwdErrors.new_password_confirmation = 'Please confirm your new password.'
+  } else if (passwordForm.new_password !== passwordForm.new_password_confirmation) {
+    pwdErrors.new_password_confirmation = 'New password confirmation does not match.'
+  }
+  if (Object.keys(pwdErrors).length > 0) {
+    fieldErrors.value = pwdErrors
     return
   }
 
@@ -285,7 +290,7 @@ async function handleSavePassword() {
                 </UiCardDescription>
               </UiCardHeader>
 
-              <form @submit.prevent="handleSaveProfile">
+              <form novalidate @submit.prevent="handleSaveProfile">
                 <UiCardContent class="space-y-4">
                   <ProfileAvatarPicker
                     :model-value="profileForm.profile_picture"
@@ -308,9 +313,11 @@ async function handleSavePassword() {
                       id="settings-name"
                       v-model="profileForm.name"
                       placeholder="e.g. Sokha Chan"
+                      :class="fieldErrors.name ? 'border-destructive focus-visible:border-destructive' : ''"
                     />
-                    <p v-if="fieldErrors.name" class="text-xs text-destructive">
-                      {{ fieldErrors.name }}
+                    <p v-if="fieldErrors.name" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                      <AlertCircle class="size-3.5 shrink-0" />
+                      <span>{{ fieldErrors.name }}</span>
                     </p>
                   </div>
 
@@ -322,9 +329,11 @@ async function handleSavePassword() {
                         v-model="profileForm.email"
                         type="email"
                         placeholder="you@example.com"
+                        :class="fieldErrors.email ? 'border-destructive focus-visible:border-destructive' : ''"
                       />
-                      <p v-if="fieldErrors.email" class="text-xs text-destructive">
-                        {{ fieldErrors.email }}
+                      <p v-if="fieldErrors.email" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                        <AlertCircle class="size-3.5 shrink-0" />
+                        <span>{{ fieldErrors.email }}</span>
                       </p>
                     </div>
 
@@ -335,9 +344,11 @@ async function handleSavePassword() {
                         v-model="profileForm.phone"
                         type="tel"
                         placeholder="+855 12 999 888"
+                        :class="fieldErrors.phone ? 'border-destructive focus-visible:border-destructive' : ''"
                       />
-                      <p v-if="fieldErrors.phone" class="text-xs text-destructive">
-                        {{ fieldErrors.phone }}
+                      <p v-if="fieldErrors.phone" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                        <AlertCircle class="size-3.5 shrink-0" />
+                        <span>{{ fieldErrors.phone }}</span>
                       </p>
                     </div>
                   </div>
@@ -359,43 +370,51 @@ async function handleSavePassword() {
                     class="space-y-3 rounded-2xl border border-border/80 bg-muted/25 p-4"
                   >
                     <div class="space-y-1.5">
-                      <UiLabel for="settings-auth-pwd">{{ $t('settings.currentPassword') }}</UiLabel>
+                      <UiLabel for="settings-auth-pwd">
+                        {{ $t('settings.currentPassword') }} <span class="text-destructive">*</span>
+                      </UiLabel>
                       <UiInput
                         id="settings-auth-pwd"
                         v-model="profileForm.auth_password"
                         type="password"
                         autocomplete="current-password"
                         placeholder="••••••••"
+                        :class="fieldErrors.auth_password ? 'border-destructive focus-visible:border-destructive' : ''"
                       />
                       <p
                         v-if="fieldErrors.auth_password"
-                        class="text-xs text-destructive"
+                        class="flex items-center gap-1 text-xs font-medium text-destructive"
                       >
-                        {{ fieldErrors.auth_password }}
+                        <AlertCircle class="size-3.5 shrink-0" />
+                        <span>{{ fieldErrors.auth_password }}</span>
                       </p>
                     </div>
 
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div class="space-y-1.5">
-                        <UiLabel for="settings-new-pwd">{{ $t('settings.newPassword') }}</UiLabel>
+                        <UiLabel for="settings-new-pwd">
+                          {{ $t('settings.newPassword') }} <span class="text-destructive">*</span>
+                        </UiLabel>
                         <UiInput
                           id="settings-new-pwd"
                           v-model="profileForm.new_password"
                           type="password"
                           autocomplete="new-password"
                           placeholder="••••••••"
+                          :class="fieldErrors.new_password ? 'border-destructive focus-visible:border-destructive' : ''"
                         />
                         <p
                           v-if="fieldErrors.new_password"
-                          class="text-xs text-destructive"
+                          class="flex items-center gap-1 text-xs font-medium text-destructive"
                         >
-                          {{ fieldErrors.new_password }}
+                          <AlertCircle class="size-3.5 shrink-0" />
+                          <span>{{ fieldErrors.new_password }}</span>
                         </p>
                       </div>
 
                       <div class="space-y-1.5">
                         <UiLabel for="settings-new-pwd-confirm">
-                          {{ $t('settings.confirmNewPassword') }}
+                          {{ $t('settings.confirmNewPassword') }} <span class="text-destructive">*</span>
                         </UiLabel>
                         <UiInput
                           id="settings-new-pwd-confirm"
@@ -403,7 +422,15 @@ async function handleSavePassword() {
                           type="password"
                           autocomplete="new-password"
                           placeholder="••••••••"
+                          :class="fieldErrors.new_password_confirmation ? 'border-destructive focus-visible:border-destructive' : ''"
                         />
+                        <p
+                          v-if="fieldErrors.new_password_confirmation"
+                          class="flex items-center gap-1 text-xs font-medium text-destructive"
+                        >
+                          <AlertCircle class="size-3.5 shrink-0" />
+                          <span>{{ fieldErrors.new_password_confirmation }}</span>
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -440,55 +467,70 @@ async function handleSavePassword() {
                 </UiCardDescription>
               </UiCardHeader>
 
-              <form @submit.prevent="handleSavePassword">
+              <form novalidate @submit.prevent="handleSavePassword">
                 <UiCardContent class="space-y-4">
                   <div class="space-y-1.5">
-                    <UiLabel for="pwd-old">{{ $t('settings.currentPassword') }}</UiLabel>
+                    <UiLabel for="pwd-old">
+                      {{ $t('settings.currentPassword') }} <span class="text-destructive">*</span>
+                    </UiLabel>
                     <UiInput
                       id="pwd-old"
                       v-model="passwordForm.old_password"
                       type="password"
                       autocomplete="current-password"
                       placeholder="••••••••"
-                      required
+                      :class="fieldErrors.old_password ? 'border-destructive focus-visible:border-destructive' : ''"
                     />
                     <p
                       v-if="fieldErrors.old_password"
-                      class="text-xs text-destructive"
+                      class="flex items-center gap-1 text-xs font-medium text-destructive"
                     >
-                      {{ fieldErrors.old_password }}
+                      <AlertCircle class="size-3.5 shrink-0" />
+                      <span>{{ fieldErrors.old_password }}</span>
                     </p>
                   </div>
 
                   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="space-y-1.5">
-                      <UiLabel for="pwd-new">{{ $t('settings.newPassword') }}</UiLabel>
+                      <UiLabel for="pwd-new">
+                        {{ $t('settings.newPassword') }} <span class="text-destructive">*</span>
+                      </UiLabel>
                       <UiInput
                         id="pwd-new"
                         v-model="passwordForm.new_password"
                         type="password"
                         autocomplete="new-password"
                         placeholder="••••••••"
-                        required
+                        :class="fieldErrors.new_password ? 'border-destructive focus-visible:border-destructive' : ''"
                       />
                       <p
                         v-if="fieldErrors.new_password"
-                        class="text-xs text-destructive"
+                        class="flex items-center gap-1 text-xs font-medium text-destructive"
                       >
-                        {{ fieldErrors.new_password }}
+                        <AlertCircle class="size-3.5 shrink-0" />
+                        <span>{{ fieldErrors.new_password }}</span>
                       </p>
                     </div>
 
                     <div class="space-y-1.5">
-                      <UiLabel for="pwd-confirm">{{ $t('settings.confirmNewPassword') }}</UiLabel>
+                      <UiLabel for="pwd-confirm">
+                        {{ $t('settings.confirmNewPassword') }} <span class="text-destructive">*</span>
+                      </UiLabel>
                       <UiInput
                         id="pwd-confirm"
                         v-model="passwordForm.new_password_confirmation"
                         type="password"
                         autocomplete="new-password"
                         placeholder="••••••••"
-                        required
+                        :class="fieldErrors.new_password_confirmation ? 'border-destructive focus-visible:border-destructive' : ''"
                       />
+                      <p
+                        v-if="fieldErrors.new_password_confirmation"
+                        class="flex items-center gap-1 text-xs font-medium text-destructive"
+                      >
+                        <AlertCircle class="size-3.5 shrink-0" />
+                        <span>{{ fieldErrors.new_password_confirmation }}</span>
+                      </p>
                     </div>
                   </div>
                 </UiCardContent>

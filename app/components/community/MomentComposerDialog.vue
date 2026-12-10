@@ -18,13 +18,20 @@ const emit = defineEmits<{
   submit: [payload: PostMutationPayload]
 }>()
 
+const { canEditStatus } = usePermissions()
 const isEditMode = computed(() => Boolean(props.editingPost))
+
+const postStatusOptions = [
+  { label: 'Active', value: 'active' },
+  { label: 'Hidden', value: 'hidden' },
+]
 
 const form = reactive({
   caption: '',
   provinceId: '',
   attractionId: '',
   tagsInput: '',
+  status: 'active',
 })
 
 const selectedFiles = ref<File[]>([])
@@ -49,12 +56,14 @@ function resetForm() {
     form.tagsInput = Array.isArray(props.editingPost.hashtags)
       ? props.editingPost.hashtags.join(', ')
       : ''
+    form.status = props.editingPost.status || 'active'
     existingImages.value = getPostImages(props.editingPost)
   } else {
     form.caption = ''
     form.provinceId = ''
     form.attractionId = ''
     form.tagsInput = ''
+    form.status = 'active'
     existingImages.value = []
   }
 }
@@ -110,6 +119,7 @@ function handleSubmit() {
     hashtags: parsedTags,
     province_id: form.provinceId || null,
     attraction_id: form.attractionId || null,
+    ...(canEditStatus.value ? { status: form.status } : {}),
     images: selectedFiles.value.length > 0 ? selectedFiles.value : undefined,
   })
 }
@@ -129,25 +139,33 @@ function handleSubmit() {
 
       <form
         class="flex flex-1 flex-col overflow-hidden"
+        novalidate
         @submit.prevent="handleSubmit"
       >
-        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <div
-            v-if="localError || errorMessage"
-            class="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
-          >
-            {{ localError || errorMessage }}
-          </div>
+        <div
+          v-if="errorMessage"
+          role="alert"
+          class="mx-5 mt-3 shrink-0 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200"
+        >
+          {{ errorMessage }}
+        </div>
 
+        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           <div class="space-y-1.5">
-            <UiLabel for="moment-caption">{{ $t('community.storyBodyLabel') }}</UiLabel>
+            <UiLabel for="moment-caption">
+              {{ $t('community.storyBodyLabel') }} <span class="text-destructive">*</span>
+            </UiLabel>
             <UiTextarea
               id="moment-caption"
               v-model="form.caption"
               rows="4"
               :placeholder="$t('community.storyBodyPlaceholder')"
-              required
+              :class="localError ? 'border-destructive focus-visible:border-destructive' : ''"
+              @input="localError = ''"
             />
+            <p v-if="localError" class="text-xs font-medium text-destructive">
+              {{ localError }}
+            </p>
             <p class="text-[11px] text-muted-foreground">
               Tip: Inline #hashtags written in your story are automatically extracted.
             </p>
@@ -175,6 +193,17 @@ function handleSubmit() {
                 clearable
               />
             </div>
+          </div>
+
+          <div v-if="canEditStatus && isEditMode" class="space-y-1.5">
+            <UiLabel>Status</UiLabel>
+            <CommonSearchableSelect
+              v-model="form.status"
+              :options="postStatusOptions"
+              placeholder="Select status"
+              search-placeholder="Search status..."
+              aria-label="Select post status"
+            />
           </div>
 
           <div class="space-y-1.5">

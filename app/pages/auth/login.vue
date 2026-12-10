@@ -35,10 +35,34 @@ function handleSocialPendingChange(pending: boolean) {
   }
 }
 
+function clearFieldError(field: string) {
+  if (fieldErrors.value[field]) {
+    const next = { ...fieldErrors.value }
+    delete next[field]
+    fieldErrors.value = next
+  }
+}
+
 async function handleLogin() {
   if (isBusy.value) return
 
   errorMessage.value = ''
+  const errors: Record<string, string> = {}
+  const trimmedEmail = email.value.trim()
+  if (!trimmedEmail) {
+    errors.email = 'Email address is required.'
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    errors.email = 'Please enter a valid email address.'
+  }
+  if (!password.value) {
+    errors.password = 'Password is required.'
+  }
+
+  if (Object.keys(errors).length > 0) {
+    fieldErrors.value = errors
+    return
+  }
+
   fieldErrors.value = {}
   isSubmitting.value = true
 
@@ -119,35 +143,42 @@ async function handleLogin() {
               <UiSeparator class="flex-1" />
             </div>
 
-            <form class="space-y-4" @submit.prevent="handleLogin">
+            <form class="space-y-4" novalidate @submit.prevent="handleLogin">
               <div class="space-y-1.5">
-                <UiLabel for="login-email">Email Address</UiLabel>
+                <UiLabel for="login-email">
+                  Email Address <span class="text-destructive">*</span>
+                </UiLabel>
                 <UiInput
                   id="login-email"
                   v-model="email"
                   type="email"
                   autocomplete="email"
-                  required
                   :disabled="isBusy"
                   placeholder="test@three.com"
+                  :class="fieldErrors.email ? 'border-destructive focus-visible:border-destructive' : ''"
+                  @input="clearFieldError('email')"
                 />
-                <p v-if="fieldErrors.email" class="text-xs text-destructive">
-                  {{ fieldErrors.email }}
+                <p v-if="fieldErrors.email" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                  <AlertCircle class="size-3.5 shrink-0" />
+                  <span>{{ fieldErrors.email }}</span>
                 </p>
               </div>
 
               <div class="space-y-1.5">
-                <UiLabel for="login-password">Password</UiLabel>
+                <UiLabel for="login-password">
+                  Password <span class="text-destructive">*</span>
+                </UiLabel>
                 <div class="relative">
                   <UiInput
                     id="login-password"
                     v-model="password"
                     :type="showPassword ? 'text' : 'password'"
                     autocomplete="current-password"
-                    required
                     :disabled="isBusy"
                     placeholder="Enter your password"
                     class="pr-10"
+                    :class="fieldErrors.password ? 'border-destructive focus-visible:border-destructive' : ''"
+                    @input="clearFieldError('password')"
                   />
                   <button
                     type="button"
@@ -159,8 +190,9 @@ async function handleLogin() {
                     <Eye v-else class="size-4" />
                   </button>
                 </div>
-                <p v-if="fieldErrors.password" class="text-xs text-destructive">
-                  {{ fieldErrors.password }}
+                <p v-if="fieldErrors.password" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                  <AlertCircle class="size-3.5 shrink-0" />
+                  <span>{{ fieldErrors.password }}</span>
                 </p>
               </div>
 

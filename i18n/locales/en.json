@@ -27,6 +27,7 @@
     "community": "Moments & Community"
   },
   "common": {
+    "all": "All",
     "search": "Search",
     "reset": "Reset",
     "resetFilters": "Reset Filters",

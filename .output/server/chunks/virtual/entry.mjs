@@ -4,7 +4,8 @@ import { shallowReactive, reactive, effectScope, getCurrentScope, hasInjectionCo
 import { e as createError, B as klona, C as parse, D as getRequestHeader, E as parseSetCookie, F as isEqual, G as splitCookiesString, H as getResponseHeader, I as setCookie, J as getCookie, K as deleteCookie, $ as $fetch, t as joinURL, L as getRequestURL, M as withoutFragment, O as withQuery, P as isScriptProtocol, Q as sanitizeStatusCode, R as parseURL, S as decodePath, T as hasProtocol, U as withBase, V as parseQuery, W as createDefu, X as parsePath, Y as withTrailingSlash, Z as withoutTrailingSlash } from '../nitro/nitro.mjs';
 import { b as baseURL } from '../routes/renderer.mjs';
 import { RouterView, createMemoryHistory, createRouter, START_LOCATION, isNavigationFailure, NavigationFailureType } from 'vue-router';
-import { walkResolver } from 'unhead/utils';
+import { FlatMetaPlugin } from 'unhead/plugins';
+import { walkResolver, hasOwn } from 'unhead/utils';
 import { ssrRenderSuspense, ssrRenderComponent, ssrRenderVNode } from 'vue/server-renderer';
 
 function flatHooks(configHooks, hooks = {}, parentName) {
@@ -985,94 +986,94 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "auth-social-provider-callback",
 		path: "/auth/social/:provider()/callback",
-		component: () => import('../build/callback-D_munH0J.mjs')
+		component: () => import('../build/callback-Cs_UBoC-.mjs')
 	},
 	{
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-DOEr4mBB.mjs')
+		component: () => import('../build/login-Tm0Fuvja.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-DzFIN_HY.mjs')
+		component: () => import('../build/register-BKtajSuG.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-CJLmc9-r.mjs')
+		component: () => import('../build/_id_-ja4KtQp-.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-BrjnuKxv.mjs')
+		component: () => import('../build/_id_-C1gsVXC3.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-BI6fzZjt.mjs')
+		component: () => import('../build/_id_-DdxhWDeo.mjs')
 	},
 	{
 		name: "planner-id",
 		path: "/planner/:id()",
-		component: () => import('../build/_id_-DWsjlHcj.mjs')
+		component: () => import('../build/_id_-DNyb1Lkv.mjs')
 	},
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-YG2kW2cS.mjs')
+		component: () => import('../build/_id_-i2cLSqel.mjs')
 	},
 	{
 		name: "bookings",
 		path: "/bookings",
-		component: () => import('../build/bookings-DUbKod4q.mjs')
+		component: () => import('../build/bookings-B9gGJSY-.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-DquvWLwB.mjs')
+		component: () => import('../build/business-o1kXP09D.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-BRl_sw-F.mjs')
+		component: () => import('../build/community-CfT3meEo.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-CbJR2LN2.mjs')
+		component: () => import('../build/explore-ZeH9fJgP.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-Bq3fyav5.mjs')
+		component: () => import('../build/favorites-DOFFU5EM.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-_7NeW7DZ.mjs')
+		component: () => import('../build/planner-Bbz-J3g6.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-DUB20Ye5.mjs')
+		component: () => import('../build/profile-DGL80ymo.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
-		component: () => import('../build/provinces-Ce35FH4T.mjs')
+		component: () => import('../build/provinces-BbAfbaqX.mjs')
 	},
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-DKNxclaO.mjs')
+		component: () => import('../build/settings-epvVzEKJ.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-DbrQDl45.mjs')
+		component: () => import('../build/pages-P-H-meGZ.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -1302,6 +1303,29 @@ function clientUseHead(head, input, options = {}) {
 	if (getCurrentInstance()) ; else if (scope) onScopeDispose(() => entry.dispose());
 	return entry;
 }
+function normalizeSeoMetaInput(input) {
+	if (input._flatMeta) return input;
+	const meta = {};
+	for (const key in input) {
+		if (!hasOwn(input, key) || key === "title" || key === "titleTemplate") continue;
+		meta[key] = input[key];
+	}
+	return {
+		title: input.title,
+		titleTemplate: input.titleTemplate,
+		_flatMeta: meta
+	};
+}
+function useSeoMeta$1(input = {}, options = {}) {
+	(options.head || /* @__PURE__ */ injectHead$1()).use(FlatMetaPlugin);
+	const entry = useHead$1(normalizeSeoMetaInput(input), options);
+	const corePatch = entry.patch;
+	if (!entry.__patched) {
+		entry.patch = (input2) => corePatch(normalizeSeoMetaInput(input2));
+		entry.__patched = true;
+	}
+	return entry;
+}
 // node_modules/nuxt/dist/head/runtime/composables.js
 /**
 * Injects the head client from the Nuxt context or Vue inject.
@@ -1318,6 +1342,12 @@ function injectHead(nuxtApp) {
 }
 function useHead(input, options = {}) {
 	return useHead$1(input, {
+		head: options.head || injectHead(options.nuxt),
+		...options
+	});
+}
+function useSeoMeta(input, options = {}) {
+	return useSeoMeta$1(input, {
 		head: options.head || injectHead(options.nuxt),
 		...options
 	});
@@ -1402,7 +1432,7 @@ var getGlobalThis = () => {
 	return _globalThis || (_globalThis = typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : create());
 };
 var hasOwnProperty = Object.prototype.hasOwnProperty;
-function hasOwn(obj, key) {
+function hasOwn$1(obj, key) {
 	return hasOwnProperty.call(obj, key);
 }
 /**
@@ -1414,7 +1444,7 @@ function hasOwn(obj, key) {
 */
 function getOwn(obj, key) {
 	const value = obj[key];
-	return hasOwn(obj, key) ? value : void 0;
+	return hasOwn$1(obj, key) ? value : void 0;
 }
 /**
 * Whether `key` is a property name of `Object.prototype`, such as `__proto__`,
@@ -1423,7 +1453,7 @@ function getOwn(obj, key) {
 * replaces the prototype.
 */
 function isObjectPrototypeKey(key) {
-	return hasOwn(Object.prototype, key);
+	return hasOwn$1(Object.prototype, key);
 }
 /**
 * Useful Utilities By Evan you
@@ -2982,7 +3012,7 @@ function baseCompile$1(source, options = {}) {
 * Released under the MIT License.
 */
 function isMessageAST(val) {
-	return isObject(val) && resolveType(val) === 0 && (hasOwn(val, "b") || hasOwn(val, "body"));
+	return isObject(val) && resolveType(val) === 0 && (hasOwn$1(val, "b") || hasOwn$1(val, "body"));
 }
 var PROPS_BODY = ["b", "body"];
 function resolveBody(node) {
@@ -3023,7 +3053,7 @@ function resolveLinkedKey(node) {
 function resolveProps(node, props, defaultValue) {
 	for (let i = 0; i < props.length; i++) {
 		const prop = props[i];
-		if (hasOwn(node, prop) && node[prop] != null) return node[prop];
+		if (hasOwn$1(node, prop) && node[prop] != null) return node[prop];
 	}
 	return defaultValue;
 }
@@ -3067,14 +3097,14 @@ function formatMessagePart(ctx, node) {
 		case 9: return resolveValue$1(node, type);
 		case 4: {
 			const named = node;
-			if (hasOwn(named, "k") && named.k) return ctx.interpolate(ctx.named(named.k));
-			if (hasOwn(named, "key") && named.key) return ctx.interpolate(ctx.named(named.key));
+			if (hasOwn$1(named, "k") && named.k) return ctx.interpolate(ctx.named(named.k));
+			if (hasOwn$1(named, "key") && named.key) return ctx.interpolate(ctx.named(named.key));
 			throw createUnhandleNodeError(type);
 		}
 		case 5: {
 			const list = node;
-			if (hasOwn(list, "i") && isNumber(list.i)) return ctx.interpolate(ctx.list(list.i));
-			if (hasOwn(list, "index") && isNumber(list.index)) return ctx.interpolate(ctx.list(list.index));
+			if (hasOwn$1(list, "i") && isNumber(list.i)) return ctx.interpolate(ctx.list(list.i));
+			if (hasOwn$1(list, "index") && isNumber(list.index)) return ctx.interpolate(ctx.list(list.index));
 			throw createUnhandleNodeError(type);
 		}
 		case 6: {
@@ -4100,7 +4130,7 @@ function handleFlatJson(obj) {
 	if (!isObject(obj)) return obj;
 	if (isMessageAST(obj)) return obj;
 	for (const key in obj) {
-		if (!hasOwn(obj, key)) continue;
+		if (!hasOwn$1(obj, key)) continue;
 		if (!key.includes(".")) {
 			if (isObject(obj[key])) handleFlatJson(obj[key]);
 		} else {
@@ -4145,7 +4175,7 @@ function getLocaleMessages$1(locale, options) {
 		} else isString(custom) && deepCopy(JSON.parse(custom), ret);
 	});
 	if (messageResolver == null && flatJson) {
-		for (const key in ret) if (hasOwn(ret, key)) handleFlatJson(ret[key]);
+		for (const key in ret) if (hasOwn$1(ret, key)) handleFlatJson(ret[key]);
 	}
 	return ret;
 }
@@ -6218,8 +6248,8 @@ function createNuxtI18nContext(nuxt, vueI18n, defaultLocale, flatJson = false) {
 		}
 		const headers = getLocaleConfig(locale)?.cacheable ? {} : { "Cache-Control": "no-cache" };
 		const url2 = joinURL(cdnPrefix(), "/_i18n", {
-			"en": "0a2abfbb",
-			"km": "0a2abfbb"
+			"en": "21b70d10",
+			"km": "21b70d10"
 		}[locale], locale, "messages.json");
 		const messages = await $fetch(url2, { headers });
 		for (const k of deliverable(messages)) i18n.mergeLocaleMessage(k, messages[k]);
@@ -6698,8 +6728,8 @@ var i18n_default = defineNuxtPlugin({
 		const localeConfigs = useLocaleConfigs();
 		localeConfigs.value = event.context.nuxtI18n?.localeConfigs || {};
 		prerenderRoutes(localeCodes.filter(isPrerenderable).map((locale) => `/_i18n/${{
-			"en": "0a2abfbb",
-			"km": "0a2abfbb"
+			"en": "21b70d10",
+			"km": "21b70d10"
 		}[locale]}/${locale}/messages.json`));
 		const i18n = createI18n(optionsI18n);
 		const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host);
@@ -8309,5 +8339,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch$2 as $, BUSINESS_TYPES as B, CUSTOMER_TESTIMONIALS as C, FEATURE_COLLAGE_IMAGES as F, HERO_AVATARS as H, NuxtLink as N, SOCIAL_PROVIDER_META as S, UserType as U, VIBE_TAGS as V, useRoute$1 as a, useAuth as b, SOCIAL_PROVIDERS as c, useTourismStore as d, useRouter as e, useI18n as f, useRuntimeConfig as g, UNIQUE_FEATURES as h, isSocialProvider as i, useState as j, useTheme as k, entry as l, navigateTo as n, tryUseNuxtApp as t, useHead as u, vforBound as v };
+export { $fetch$2 as $, BUSINESS_TYPES as B, CUSTOMER_TESTIMONIALS as C, FEATURE_COLLAGE_IMAGES as F, HERO_AVATARS as H, NuxtLink as N, SOCIAL_PROVIDER_META as S, UserType as U, VIBE_TAGS as V, useRoute$1 as a, useAuth as b, SOCIAL_PROVIDERS as c, useTourismStore as d, useRouter as e, useSeoMeta as f, useI18n as g, useRuntimeConfig as h, isSocialProvider as i, UNIQUE_FEATURES as j, useState as k, useTheme as l, entry as m, navigateTo as n, tryUseNuxtApp as t, useHead as u, vforBound as v };
 //# sourceMappingURL=entry.mjs.map

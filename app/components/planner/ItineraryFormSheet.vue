@@ -189,36 +189,44 @@ function handleSubmit() {
 
       <form
         class="flex min-h-0 flex-1 flex-col"
+        novalidate
         @submit.prevent="handleSubmit"
       >
-        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <div
-            v-if="localError || errorMessage"
-            class="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
-          >
-            {{ localError || errorMessage }}
-          </div>
+        <div
+          v-if="localError || errorMessage"
+          role="alert"
+          class="mx-5 mt-3 shrink-0 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200"
+        >
+          {{ localError || errorMessage }}
+        </div>
 
+        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           <div class="space-y-1.5">
-            <UiLabel for="itinerary-title">Trip Title</UiLabel>
+            <UiLabel for="itinerary-title">
+              Trip Title <span class="text-destructive">*</span>
+            </UiLabel>
             <UiInput
               id="itinerary-title"
               v-model="form.title"
               placeholder="e.g. My Siem Reap Vacation"
-              required
+              :class="localError && !form.title.trim() ? 'border-destructive focus-visible:border-destructive' : ''"
+              @input="localError = ''"
             />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <UiLabel for="itinerary-days">Total Days</UiLabel>
+              <UiLabel for="itinerary-days">
+                Total Days <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="itinerary-days"
                 v-model.number="form.total_days"
                 type="number"
                 min="1"
                 max="30"
-                required
+                :class="localError && Number(form.total_days) < 1 ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="localError = ''"
               />
             </div>
 

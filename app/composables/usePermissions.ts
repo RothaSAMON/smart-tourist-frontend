@@ -156,6 +156,9 @@ export function usePermissions() {
   const canEditBookings = computed(() => can(Permission.EDIT_BOOKINGS))
   const canDeleteBookings = computed(() => can(Permission.DELETE_BOOKINGS))
 
+  // Global Status permission
+  const canEditStatus = computed(() => can(Permission.EDIT_STATUS))
+
   return {
     permissions,
     permissionsLoaded,
@@ -196,5 +199,6 @@ export function usePermissions() {
     canCreateBookings,
     canEditBookings,
     canDeleteBookings,
+    canEditStatus,
   }
 }

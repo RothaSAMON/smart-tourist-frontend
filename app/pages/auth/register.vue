@@ -50,18 +50,50 @@ function handleSocialPendingChange(pending: boolean) {
   }
 }
 
+function clearFieldError(field: string) {
+  if (fieldErrors.value[field]) {
+    const next = { ...fieldErrors.value }
+    delete next[field]
+    fieldErrors.value = next
+  }
+}
+
 async function handleRegister() {
   if (isBusy.value) return
 
   errorMessage.value = ''
   pendingMessage.value = ''
-  fieldErrors.value = {}
+  const errors: Record<string, string> = {}
 
-  if (password.value !== passwordConfirmation.value) {
-    fieldErrors.value.password_confirmation = 'Passwords do not match.'
+  if (!name.value.trim()) {
+    errors.name = 'Full name is required.'
+  }
+  const trimmedEmail = email.value.trim()
+  if (!trimmedEmail) {
+    errors.email = 'Email address is required.'
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    errors.email = 'Please enter a valid email address.'
+  }
+  if (!phone.value.trim()) {
+    errors.phone = 'Phone number is required.'
+  }
+  if (!password.value) {
+    errors.password = 'Password is required.'
+  } else if (password.value.length < 6) {
+    errors.password = 'Password must be at least 6 characters.'
+  }
+  if (!passwordConfirmation.value) {
+    errors.password_confirmation = 'Please confirm your password.'
+  } else if (password.value !== passwordConfirmation.value) {
+    errors.password_confirmation = 'Passwords do not match.'
+  }
+
+  if (Object.keys(errors).length > 0) {
+    fieldErrors.value = errors
     return
   }
 
+  fieldErrors.value = {}
   isSubmitting.value = true
 
   try {
@@ -191,70 +223,85 @@ async function handleRegister() {
               </div>
             </template>
 
-            <form class="space-y-4" @submit.prevent="handleRegister">
+            <form class="space-y-4" novalidate @submit.prevent="handleRegister">
               <!-- Full Name -->
               <div class="space-y-1.5">
-                <UiLabel for="reg-name">Full Name</UiLabel>
+                <UiLabel for="reg-name">
+                  Full Name <span class="text-destructive">*</span>
+                </UiLabel>
                 <UiInput
                   id="reg-name"
                   v-model="name"
                   autocomplete="name"
-                  required
                   :disabled="isBusy"
                   placeholder="e.g. Business Two"
+                  :class="fieldErrors.name ? 'border-destructive focus-visible:border-destructive' : ''"
+                  @input="clearFieldError('name')"
                 />
-                <p v-if="fieldErrors.name" class="text-xs text-destructive">
-                  {{ fieldErrors.name }}
+                <p v-if="fieldErrors.name" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                  <AlertCircle class="size-3.5 shrink-0" />
+                  <span>{{ fieldErrors.name }}</span>
                 </p>
               </div>
 
               <!-- Email -->
               <div class="space-y-1.5">
-                <UiLabel for="reg-email">Email Address</UiLabel>
+                <UiLabel for="reg-email">
+                  Email Address <span class="text-destructive">*</span>
+                </UiLabel>
                 <UiInput
                   id="reg-email"
                   v-model="email"
                   type="email"
                   autocomplete="email"
-                  required
                   :disabled="isBusy"
                   placeholder="you@example.com"
+                  :class="fieldErrors.email ? 'border-destructive focus-visible:border-destructive' : ''"
+                  @input="clearFieldError('email')"
                 />
-                <p v-if="fieldErrors.email" class="text-xs text-destructive">
-                  {{ fieldErrors.email }}
+                <p v-if="fieldErrors.email" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                  <AlertCircle class="size-3.5 shrink-0" />
+                  <span>{{ fieldErrors.email }}</span>
                 </p>
               </div>
 
               <!-- Phone -->
               <div class="space-y-1.5">
-                <UiLabel for="reg-phone">Phone Number</UiLabel>
+                <UiLabel for="reg-phone">
+                  Phone Number <span class="text-destructive">*</span>
+                </UiLabel>
                 <UiInput
                   id="reg-phone"
                   v-model="phone"
                   type="tel"
                   autocomplete="tel"
-                  required
                   :disabled="isBusy"
                   placeholder="+855 12 345 678"
+                  :class="fieldErrors.phone ? 'border-destructive focus-visible:border-destructive' : ''"
+                  @input="clearFieldError('phone')"
                 />
-                <p v-if="fieldErrors.phone" class="text-xs text-destructive">
-                  {{ fieldErrors.phone }}
+                <p v-if="fieldErrors.phone" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                  <AlertCircle class="size-3.5 shrink-0" />
+                  <span>{{ fieldErrors.phone }}</span>
                 </p>
               </div>
 
               <!-- Password -->
               <div class="space-y-1.5">
-                <UiLabel for="reg-password">Password</UiLabel>
+                <UiLabel for="reg-password">
+                  Password <span class="text-destructive">*</span>
+                </UiLabel>
                 <div class="relative">
                   <UiInput
                     id="reg-password"
                     v-model="password"
                     :type="showPassword ? 'text' : 'password'"
                     autocomplete="new-password"
-                    required
                     :disabled="isBusy"
                     placeholder="Create a password"
                     class="pr-10"
+                    :class="fieldErrors.password ? 'border-destructive focus-visible:border-destructive' : ''"
+                    @input="clearFieldError('password')"
                   />
                   <button
                     type="button"
@@ -266,24 +313,28 @@ async function handleRegister() {
                     <Eye v-else class="size-4" />
                   </button>
                 </div>
-                <p v-if="fieldErrors.password" class="text-xs text-destructive">
-                  {{ fieldErrors.password }}
+                <p v-if="fieldErrors.password" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                  <AlertCircle class="size-3.5 shrink-0" />
+                  <span>{{ fieldErrors.password }}</span>
                 </p>
               </div>
 
               <!-- Confirm Password -->
               <div class="space-y-1.5">
-                <UiLabel for="reg-password-confirm">Confirm Password</UiLabel>
+                <UiLabel for="reg-password-confirm">
+                  Confirm Password <span class="text-destructive">*</span>
+                </UiLabel>
                 <div class="relative">
                   <UiInput
                     id="reg-password-confirm"
                     v-model="passwordConfirmation"
                     :type="showPasswordConfirmation ? 'text' : 'password'"
                     autocomplete="new-password"
-                    required
                     :disabled="isBusy"
                     placeholder="Re-enter your password"
                     class="pr-10"
+                    :class="fieldErrors.password_confirmation ? 'border-destructive focus-visible:border-destructive' : ''"
+                    @input="clearFieldError('password_confirmation')"
                   />
                   <button
                     type="button"
@@ -301,9 +352,10 @@ async function handleRegister() {
                 </div>
                 <p
                   v-if="fieldErrors.password_confirmation"
-                  class="text-xs text-destructive"
+                  class="flex items-center gap-1 text-xs font-medium text-destructive"
                 >
-                  {{ fieldErrors.password_confirmation }}
+                  <AlertCircle class="size-3.5 shrink-0" />
+                  <span>{{ fieldErrors.password_confirmation }}</span>
                 </p>
               </div>
 

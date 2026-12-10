@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Search,
   Trash2,
+  X,
 } from '@lucide/vue'
 import { NuxtLink } from '#components'
 import {
@@ -65,6 +66,7 @@ const formSheetOpen = ref(false)
 const editingBusiness = ref<ApiBusiness | null>(null)
 const isSavingBusiness = ref(false)
 const formError = ref('')
+const formFieldErrors = ref<Record<string, string[]>>({})
 const actionBanner = ref('')
 const permissionNotice = ref('')
 
@@ -91,8 +93,8 @@ const allCategories = computed(() => {
   return unique
 })
 
-const categoryOptions = computed(() =>
-  allCategories.value.map((c) => ({ label: c, value: c })),
+const hasActiveFilters = computed(
+  () => Boolean(searchQuery.value.trim() || selectedProvince.value || selectedCategory.value),
 )
 
 const provinceFilterOptions = computed(() => {
@@ -214,6 +216,7 @@ function openCreateForm() {
   if (!canCreateBusinesses.value) return
   editingBusiness.value = null
   formError.value = ''
+  formFieldErrors.value = {}
   formSheetOpen.value = true
 }
 
@@ -224,6 +227,7 @@ function openEditForm(item: ApiBusiness) {
   }
   editingBusiness.value = item
   formError.value = ''
+  formFieldErrors.value = {}
   formSheetOpen.value = true
 }
 
@@ -245,6 +249,7 @@ async function handleSaveBusiness(payload: BusinessMutationPayload) {
   if (!editingBusiness.value && !canCreateBusinesses.value) return
   isSavingBusiness.value = true
   formError.value = ''
+  formFieldErrors.value = {}
   try {
     if (editingBusiness.value) {
       await updateBusiness(editingBusiness.value.id, payload)
@@ -264,9 +269,21 @@ async function handleSaveBusiness(payload: BusinessMutationPayload) {
       formError.value = msg
       showPermissionNotice(msg)
     } else {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
+      const fetchErr = err as {
+        data?: { message?: string; errors?: Record<string, string[]> }
+        response?: { _data?: { message?: string; errors?: Record<string, string[]> } }
+        message?: string
+      }
+      const responseData = fetchErr?.data ?? fetchErr?.response?._data
+      if (responseData?.errors && typeof responseData.errors === 'object') {
+        formFieldErrors.value = responseData.errors
+      }
+      const firstFieldErr = responseData?.errors
+        ? Object.values(responseData.errors).flat()[0]
+        : ''
       formError.value =
-        fetchErr?.data?.message ||
+        responseData?.message ||
+        firstFieldErr ||
         fetchErr?.message ||
         'Failed to save business. Make sure you are logged in.'
     }
@@ -340,62 +357,90 @@ async function handleConfirmDelete() {
         <span>{{ permissionNotice }}</span>
       </div>
 
-      <!-- Clean Filter Bar -->
-      <UiCard>
-        <UiCardContent class="space-y-4">
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="relative sm:col-span-2">
-              <Search class="pointer-events-none absolute top-3 left-3.5 size-4 text-muted-foreground" />
-              <UiInput
-                v-model="searchQuery"
-                :placeholder="$t('business.searchPlaceholder')"
-                class="pl-10"
+      <!-- Compact Filter Bar -->
+      <div class="space-y-3">
+        <!-- Row 1: Search + Province + Reset -->
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div class="relative flex-1">
+            <Search class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <UiInput
+              v-model="searchQuery"
+              :placeholder="$t('business.searchPlaceholder')"
+              class="h-10 rounded-full bg-card pr-9 pl-10"
+            />
+            <button
+              v-if="searchQuery"
+              type="button"
+              class="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Clear search"
+              @click="searchQuery = ''"
+            >
+              <X class="size-3.5" />
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex-1 sm:w-52 sm:flex-none">
+              <CommonSearchableSelect
+                v-model="selectedProvince"
+                :options="provinceFilterOptions"
+                :placeholder="$t('business.provincePlaceholder')"
+                :search-placeholder="$t('business.provincePlaceholder')"
+                aria-label="Filter businesses by province"
+                clearable
               />
             </div>
 
-            <CommonSearchableSelect
-              v-model="selectedProvince"
-              :options="provinceFilterOptions"
-              :placeholder="$t('business.provincePlaceholder')"
-              :search-placeholder="$t('business.provincePlaceholder')"
-              aria-label="Filter businesses by province"
-              clearable
-            />
-
-            <CommonSearchableSelect
-              v-model="selectedCategory"
-              :options="categoryOptions"
-              :placeholder="$t('business.categoryPlaceholder')"
-              :search-placeholder="$t('business.categoryPlaceholder')"
-              aria-label="Filter businesses by category"
-              clearable
-            />
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
-            <div class="flex flex-wrap items-center gap-2">
-              <UiButton
-                v-for="cat in allCategories"
-                :key="cat"
-                size="sm"
-                :variant="selectedCategory === cat ? 'brand' : 'outline'"
-                @click="selectedCategory = selectedCategory === cat ? '' : cat"
-              >
-                {{ cat }}
-              </UiButton>
-            </div>
-
-            <UiButton variant="ghost" size="sm" @click="resetFilters">
+            <UiButton
+              v-if="hasActiveFilters"
+              variant="ghost"
+              size="sm"
+              class="h-10 shrink-0 gap-1.5 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
+              @click="resetFilters"
+            >
               <RotateCcw class="size-3.5" />
               {{ $t('common.reset') }}
             </UiButton>
           </div>
-        </UiCardContent>
-      </UiCard>
+        </div>
+
+        <!-- Row 2: Single-line Category Pills -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              class="h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition-colors"
+              :class="
+                !selectedCategory
+                  ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
+                  : 'border border-border/80 bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+              "
+              @click="selectedCategory = ''"
+            >
+              {{ $t('common.all') }}
+            </button>
+
+            <button
+              v-for="cat in allCategories"
+              :key="cat"
+              type="button"
+              class="h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition-colors"
+              :class="
+                selectedCategory === cat
+                  ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
+                  : 'border border-border/80 bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+              "
+              @click="selectedCategory = selectedCategory === cat ? '' : cat"
+            >
+              {{ cat }}
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- Results Toolbar -->
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-muted-foreground">
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
+        <p class="text-xs text-muted-foreground sm:text-sm">
           {{ $t('business.showing') }}
           <span class="font-semibold text-foreground">{{ filteredBusinesses.length }}</span>
           {{ $t('business.businesses') }}
@@ -409,10 +454,10 @@ async function handleConfirmDelete() {
           v-if="canCreateBusinesses"
           variant="brand"
           size="sm"
-          class="font-semibold"
+          class="h-8 rounded-full px-3.5 text-xs font-semibold"
           @click="openCreateForm"
         >
-          <Plus class="size-4" />
+          <Plus class="size-3.5" />
           {{ $t('business.addBusiness') }}
         </UiButton>
       </div>
@@ -539,9 +584,19 @@ async function handleConfirmDelete() {
                   {{ biz.province.name }}
                 </UiBadge>
               </div>
-              <UiBadge v-if="biz.status" variant="outline" class="capitalize">
+              <span
+                v-if="biz.status"
+                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize"
+                :class="
+                  biz.status.toLowerCase() === 'active'
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    : biz.status.toLowerCase() === 'pending'
+                      ? 'border border-amber-300/80 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300'
+                      : 'border border-border bg-muted text-muted-foreground'
+                "
+              >
                 {{ biz.status }}
-              </UiBadge>
+              </span>
             </div>
 
             <UiCardTitle class="mt-2 text-lg">
@@ -687,6 +742,7 @@ async function handleConfirmDelete() {
         :default-user-id="authUser?.id ?? 1"
         :is-submitting="isSavingBusiness"
         :error-message="formError"
+        :field-errors="formFieldErrors"
         @submit="handleSaveBusiness"
       />
 

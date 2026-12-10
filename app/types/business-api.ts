@@ -50,6 +50,7 @@ export interface BusinessMutationPayload {
   longitude: number | string
   phone: string
   website: string
+  status?: string
   images?: File[]
 }
 

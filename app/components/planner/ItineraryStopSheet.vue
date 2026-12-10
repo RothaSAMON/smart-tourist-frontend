@@ -130,48 +130,59 @@ function handleSubmit() {
 
       <form
         class="flex min-h-0 flex-1 flex-col"
+        novalidate
         @submit.prevent="handleSubmit"
       >
-        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <div
-            v-if="localError || errorMessage"
-            class="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
-          >
-            {{ localError || errorMessage }}
-          </div>
+        <div
+          v-if="localError || errorMessage"
+          role="alert"
+          class="mx-5 mt-3 shrink-0 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200"
+        >
+          {{ localError || errorMessage }}
+        </div>
 
+        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           <div class="space-y-1.5">
-            <UiLabel>Attraction</UiLabel>
+            <UiLabel>
+              Attraction <span class="text-destructive">*</span>
+            </UiLabel>
             <CommonSearchableSelect
               v-model="form.attraction_id"
               :options="attractionOptions"
               placeholder="Choose an attraction"
               search-placeholder="Search attraction..."
               aria-label="Choose attraction"
+              :trigger-class="localError && !form.attraction_id ? 'border-destructive' : ''"
+              @update:model-value="localError = ''"
             />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <UiLabel>Day</UiLabel>
+              <UiLabel>
+                Day <span class="text-destructive">*</span>
+              </UiLabel>
               <CommonSearchableSelect
                 :model-value="String(form.day_number)"
                 :options="dayOptions"
                 placeholder="Day 1"
                 search-placeholder="Search day..."
                 aria-label="Select day"
-                @update:model-value="form.day_number = Number($event) || 1"
+                @update:model-value="form.day_number = Number($event) || 1; localError = ''"
               />
             </div>
 
             <div class="space-y-1.5">
-              <UiLabel for="stop-visit-order">Visit Order</UiLabel>
+              <UiLabel for="stop-visit-order">
+                Visit Order <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="stop-visit-order"
                 v-model.number="form.visit_order"
                 type="number"
                 min="1"
-                required
+                :class="localError && Number(form.visit_order) < 1 ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="localError = ''"
               />
             </div>
           </div>

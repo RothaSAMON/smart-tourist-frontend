@@ -206,6 +206,7 @@ function handlePasswordSubmit() {
           >
             <form
               class="flex min-h-0 flex-1 flex-col"
+              novalidate
               @submit.prevent="handleProfileSubmit"
             >
               <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
@@ -353,54 +354,62 @@ function handlePasswordSubmit() {
           >
             <form
               class="flex min-h-0 flex-1 flex-col"
+              novalidate
               @submit.prevent="handlePasswordSubmit"
             >
               <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
                 <div class="space-y-1.5">
-                  <UiLabel for="pwd-old">Current Password</UiLabel>
+                  <UiLabel for="pwd-old">
+                    Current Password <span class="text-destructive">*</span>
+                  </UiLabel>
                   <UiInput
                     id="pwd-old"
                     v-model="passwordForm.old_password"
                     type="password"
                     autocomplete="current-password"
                     placeholder="Enter current password"
-                    required
+                    :class="fieldErrors.old_password ? 'border-destructive focus-visible:border-destructive' : ''"
                   />
                   <p
                     v-if="fieldErrors.old_password"
-                    class="text-xs text-destructive"
+                    class="flex items-center gap-1 text-xs font-medium text-destructive"
                   >
-                    {{ fieldErrors.old_password }}
+                    <AlertCircle class="size-3.5 shrink-0" />
+                    <span>{{ fieldErrors.old_password }}</span>
                   </p>
                 </div>
 
                 <div class="space-y-1.5">
-                  <UiLabel for="pwd-new">New Password</UiLabel>
+                  <UiLabel for="pwd-new">
+                    New Password <span class="text-destructive">*</span>
+                  </UiLabel>
                   <UiInput
                     id="pwd-new"
                     v-model="passwordForm.new_password"
                     type="password"
                     autocomplete="new-password"
                     placeholder="Enter new password"
-                    required
+                    :class="fieldErrors.new_password ? 'border-destructive focus-visible:border-destructive' : ''"
                   />
                   <p
                     v-if="fieldErrors.new_password"
-                    class="text-xs text-destructive"
+                    class="flex items-center gap-1 text-xs font-medium text-destructive"
                   >
-                    {{ fieldErrors.new_password }}
+                    <AlertCircle class="size-3.5 shrink-0" />
+                    <span>{{ fieldErrors.new_password }}</span>
                   </p>
                 </div>
 
                 <div class="space-y-1.5">
-                  <UiLabel for="pwd-confirm">Confirm New Password</UiLabel>
+                  <UiLabel for="pwd-confirm">
+                    Confirm New Password <span class="text-destructive">*</span>
+                  </UiLabel>
                   <UiInput
                     id="pwd-confirm"
                     v-model="passwordForm.new_password_confirmation"
                     type="password"
                     autocomplete="new-password"
                     placeholder="Re-enter new password"
-                    required
                   />
                 </div>
               </div>

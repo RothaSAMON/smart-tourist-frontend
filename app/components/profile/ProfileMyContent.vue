@@ -252,6 +252,7 @@ const businessSheetOpen = ref(false)
 const editingBusiness = ref<ApiBusiness | null>(null)
 const isSavingBusiness = ref(false)
 const businessFormError = ref('')
+const businessFieldErrors = ref<Record<string, string[]>>({})
 
 const attractionSheetOpen = ref(false)
 const editingAttraction = ref<ApiAttraction | null>(null)
@@ -298,12 +299,15 @@ async function loadMyBusinesses(force = false) {
   loadingState.value.businesses = true
   errorState.value.businesses = ''
   try {
-    const first = await fetchBusinesses(1)
+    const userId = authUser.value.id
+    const first = await fetchBusinesses(1, { user_id: userId })
     const all: ApiBusiness[] = Array.isArray(first?.items) ? [...first.items] : []
     const lastPage = Math.min(first?.meta?.last_page ?? 1, 5)
     if (lastPage > 1) {
       const rest = await Promise.allSettled(
-        Array.from({ length: lastPage - 1 }, (_, i) => fetchBusinesses(i + 2)),
+        Array.from({ length: lastPage - 1 }, (_, i) =>
+          fetchBusinesses(i + 2, { user_id: userId }),
+        ),
       )
       for (const r of rest) {
         if (r.status === 'fulfilled' && Array.isArray(r.value?.items)) {
@@ -443,6 +447,7 @@ async function openCreateBusiness() {
   await ensureCatalogOptions()
   editingBusiness.value = null
   businessFormError.value = ''
+  businessFieldErrors.value = {}
   businessSheetOpen.value = true
 }
 
@@ -450,6 +455,7 @@ async function openEditBusiness(biz: ApiBusiness) {
   await ensureCatalogOptions()
   editingBusiness.value = biz
   businessFormError.value = ''
+  businessFieldErrors.value = {}
   businessSheetOpen.value = true
 }
 
@@ -457,6 +463,7 @@ async function handleSaveBusiness(payload: BusinessMutationPayload) {
   if (isSavingBusiness.value) return
   isSavingBusiness.value = true
   businessFormError.value = ''
+  businessFieldErrors.value = {}
   try {
     if (editingBusiness.value) {
       await updateBusiness(editingBusiness.value.id, payload)
@@ -468,9 +475,23 @@ async function handleSaveBusiness(payload: BusinessMutationPayload) {
     businessSheetOpen.value = false
     await loadMyBusinesses(true)
   } catch (err) {
-    const fetchErr = err as { data?: { message?: string }; message?: string }
+    const fetchErr = err as {
+      data?: { message?: string; errors?: Record<string, string[]> }
+      response?: { _data?: { message?: string; errors?: Record<string, string[]> } }
+      message?: string
+    }
+    const responseData = fetchErr?.data ?? fetchErr?.response?._data
+    if (responseData?.errors && typeof responseData.errors === 'object') {
+      businessFieldErrors.value = responseData.errors
+    }
+    const firstFieldErr = responseData?.errors
+      ? Object.values(responseData.errors).flat()[0]
+      : ''
     businessFormError.value =
-      fetchErr?.data?.message || fetchErr?.message || 'Failed to save business.'
+      responseData?.message ||
+      firstFieldErr ||
+      fetchErr?.message ||
+      'Failed to save business.'
   } finally {
     isSavingBusiness.value = false
   }
@@ -841,13 +862,28 @@ function formatBudget(value: number | string | null | undefined): string {
               />
             </NuxtLink>
             <UiCardHeader class="pb-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <UiBadge variant="brand" class="text-[11px] font-semibold">
-                  {{ biz.category }}
-                </UiBadge>
-                <UiBadge v-if="biz.province?.name" variant="secondary" class="text-[11px]">
-                  {{ biz.province.name }}
-                </UiBadge>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <UiBadge variant="brand" class="text-[11px] font-semibold">
+                    {{ biz.category }}
+                  </UiBadge>
+                  <UiBadge v-if="biz.province?.name" variant="secondary" class="text-[11px]">
+                    {{ biz.province.name }}
+                  </UiBadge>
+                </div>
+                <span
+                  v-if="biz.status"
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize"
+                  :class="
+                    biz.status.toLowerCase() === 'active'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                      : biz.status.toLowerCase() === 'pending'
+                        ? 'border border-amber-300/80 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300'
+                        : 'border border-border bg-muted text-muted-foreground'
+                  "
+                >
+                  {{ biz.status }}
+                </span>
               </div>
               <UiCardTitle class="mt-1.5 line-clamp-1 text-base">
                 {{ biz.name }}
@@ -1111,6 +1147,12 @@ function formatBudget(value: number | string | null | undefined): string {
                 <UiBadge v-if="post.attraction?.name" variant="brand" class="text-[11px]">
                   {{ post.attraction.name }}
                 </UiBadge>
+                <span
+                  v-if="post.status && post.status.toLowerCase() !== 'active'"
+                  class="inline-flex items-center rounded-full border border-amber-300/80 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold capitalize text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300"
+                >
+                  {{ post.status }}
+                </span>
               </div>
               <p class="mt-2 line-clamp-2 text-sm text-foreground/90">
                 {{ post.caption }}
@@ -1341,6 +1383,7 @@ function formatBudget(value: number | string | null | undefined): string {
       :default-user-id="authUser?.id ?? 1"
       :is-submitting="isSavingBusiness"
       :error-message="businessFormError"
+      :field-errors="businessFieldErrors"
       @submit="handleSaveBusiness"
     />
 

@@ -32,6 +32,10 @@ const props = withDefaults(
 
 const open = ref(false)
 const searchTerm = ref('')
+const shouldAutoFocusSearch = computed(() => {
+  if (!import.meta.client || typeof window === 'undefined') return false
+  return window.matchMedia('(pointer: fine)').matches
+})
 
 watch(open, () => {
   searchTerm.value = ''
@@ -101,7 +105,7 @@ function handleSelect(val: string) {
         v-model="searchTerm"
         :display-value="() => ''"
         :placeholder="searchPlaceholder"
-        auto-focus
+        :auto-focus="shouldAutoFocusSearch"
       />
       <UiComboboxEmpty v-if="filteredOptions.length === 0">
         {{ emptyText }}

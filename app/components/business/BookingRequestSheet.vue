@@ -54,7 +54,18 @@ function resetForm() {
   form.contact_email = authUser.value?.email || ''
   form.notes = ''
   errorMessage.value = ''
+  fieldErrors.value = {}
   isSuccess.value = false
+}
+
+const fieldErrors = ref<Record<string, string>>({})
+
+function clearFieldError(field: string) {
+  if (fieldErrors.value[field]) {
+    const next = { ...fieldErrors.value }
+    delete next[field]
+    fieldErrors.value = next
+  }
 }
 
 watch(
@@ -70,17 +81,25 @@ watch(
 async function handleSubmit() {
   if (!props.business || isSubmitting.value) return
   errorMessage.value = ''
+  const errors: Record<string, string> = {}
 
   if (!form.booking_date) {
-    errorMessage.value = 'Please select a booking date.'
-    return
+    errors.booking_date = 'Please select a booking date.'
   }
   const peopleNum = Number(form.people)
   if (!Number.isFinite(peopleNum) || peopleNum < 1) {
-    errorMessage.value = 'Please enter at least 1 person.'
+    errors.people = 'Please enter at least 1 person.'
+  }
+  if (form.contact_email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contact_email.trim())) {
+    errors.contact_email = 'Please enter a valid email address.'
+  }
+
+  if (Object.keys(errors).length > 0) {
+    fieldErrors.value = errors
     return
   }
 
+  fieldErrors.value = {}
   isSubmitting.value = true
   try {
     await createBooking({
@@ -98,6 +117,13 @@ async function handleSubmit() {
     const fetchErr = err as {
       data?: { message?: string; errors?: Record<string, string[]> }
       message?: string
+    }
+    if (fetchErr?.data?.errors) {
+      const next: Record<string, string> = {}
+      for (const [k, v] of Object.entries(fetchErr.data.errors)) {
+        if (v?.[0]) next[k] = v[0]
+      }
+      fieldErrors.value = next
     }
     const firstFieldError = fetchErr?.data?.errors
       ? Object.values(fetchErr.data.errors)[0]?.[0]
@@ -159,6 +185,7 @@ async function handleSubmit() {
       <form
         v-else
         class="flex flex-1 flex-col overflow-hidden"
+        novalidate
         @submit.prevent="handleSubmit"
       >
         <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
@@ -203,18 +230,27 @@ async function handleSubmit() {
           <!-- Date & People -->
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="space-y-1.5">
-              <UiLabel for="booking-date">{{ $t('bookings.bookingDate') }}</UiLabel>
+              <UiLabel for="booking-date">
+                {{ $t('bookings.bookingDate') }} <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="booking-date"
                 v-model="form.booking_date"
                 type="date"
                 :min="todayStr"
-                required
+                :class="fieldErrors.booking_date ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="clearFieldError('booking_date')"
               />
+              <p v-if="fieldErrors.booking_date" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ fieldErrors.booking_date }}</span>
+              </p>
             </div>
 
             <div class="space-y-1.5">
-              <UiLabel for="booking-people">{{ $t('bookings.people') }}</UiLabel>
+              <UiLabel for="booking-people">
+                {{ $t('bookings.people') }} <span class="text-destructive">*</span>
+              </UiLabel>
               <div class="relative">
                 <Users class="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" />
                 <UiInput
@@ -224,9 +260,14 @@ async function handleSubmit() {
                   min="1"
                   max="200"
                   class="pl-9"
-                  required
+                  :class="fieldErrors.people ? 'border-destructive focus-visible:border-destructive' : ''"
+                  @input="clearFieldError('people')"
                 />
               </div>
+              <p v-if="fieldErrors.people" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ fieldErrors.people }}</span>
+              </p>
             </div>
           </div>
 
@@ -264,7 +305,13 @@ async function handleSubmit() {
                 v-model="form.contact_email"
                 type="email"
                 placeholder="you@example.com"
+                :class="fieldErrors.contact_email ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="clearFieldError('contact_email')"
               />
+              <p v-if="fieldErrors.contact_email" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ fieldErrors.contact_email }}</span>
+              </p>
             </div>
           </div>
 

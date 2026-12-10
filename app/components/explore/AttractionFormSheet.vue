@@ -118,7 +118,51 @@ function removePendingImage(index: number) {
   }
 }
 
+const localErrors = ref<Record<string, string>>({})
+
+function clearLocalError(field: string) {
+  if (localErrors.value[field]) {
+    const next = { ...localErrors.value }
+    delete next[field]
+    localErrors.value = next
+  }
+}
+
+function validateForm(): boolean {
+  const errors: Record<string, string> = {}
+  if (!String(form.province_id ?? '').trim()) errors.province_id = 'Please select a province.'
+  if (!String(form.category_id ?? '').trim()) errors.category_id = 'Please select a category.'
+  if (!form.name.trim()) errors.name = 'Attraction name is required.'
+  if (!form.description.trim()) errors.description = 'Description is required.'
+  if (!form.address.trim()) errors.address = 'Address is required.'
+  if (String(form.latitude ?? '').trim() === '' || Number.isNaN(Number(form.latitude))) {
+    errors.latitude = 'Valid latitude is required.'
+  }
+  if (String(form.longitude ?? '').trim() === '' || Number.isNaN(Number(form.longitude))) {
+    errors.longitude = 'Valid longitude is required.'
+  }
+  if (!form.opening_hour.trim()) errors.opening_hour = 'Opening hour is required.'
+  if (!form.closing_hour.trim()) errors.closing_hour = 'Closing hour is required.'
+  const fee = Number(form.entrance_fee)
+  if (String(form.entrance_fee ?? '').trim() === '' || !Number.isFinite(fee) || fee < 0) {
+    errors.entrance_fee = 'Entrance fee must be 0 or greater.'
+  }
+  const rating = Number(form.average_rating)
+  if (
+    String(form.average_rating ?? '').trim() === '' ||
+    !Number.isFinite(rating) ||
+    rating < 0 ||
+    rating > 5
+  ) {
+    errors.average_rating = 'Rating must be between 0 and 5.'
+  }
+
+  localErrors.value = errors
+  return Object.keys(errors).length === 0
+}
+
 function handleSubmit() {
+  if (!validateForm()) return
   emit('submit', {
     province_id: form.province_id,
     category_id: form.category_id,
@@ -154,130 +198,205 @@ function handleSubmit() {
 
       <form
         class="flex flex-1 flex-col overflow-hidden"
+        novalidate
         @submit.prevent="handleSubmit"
       >
-        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-3">
-          <div
-            v-if="errorMessage"
-            role="alert"
-            class="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs font-medium text-destructive"
-          >
-            <AlertCircle class="mt-0.5 size-4 shrink-0" />
-            <span>{{ errorMessage }}</span>
-          </div>
+        <div
+          v-if="errorMessage"
+          role="alert"
+          class="mx-5 mt-3 flex shrink-0 items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200"
+        >
+          <AlertCircle class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>{{ errorMessage }}</span>
+        </div>
 
+        <div class="flex-1 space-y-4 overflow-y-auto px-5 py-3">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="space-y-1.5">
-              <UiLabel>Province</UiLabel>
+              <UiLabel>
+                Province <span class="text-destructive">*</span>
+              </UiLabel>
               <CommonSearchableSelect
                 v-model="form.province_id"
                 :options="provinceOptions"
                 placeholder="Select province"
                 search-placeholder="Search province..."
                 aria-label="Select province"
+                :trigger-class="localErrors.province_id ? 'border-destructive' : ''"
+                @update:model-value="clearLocalError('province_id')"
               />
+              <p v-if="localErrors.province_id" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ localErrors.province_id }}</span>
+              </p>
             </div>
 
             <div class="space-y-1.5">
-              <UiLabel>Category</UiLabel>
+              <UiLabel>
+                Category <span class="text-destructive">*</span>
+              </UiLabel>
               <CommonSearchableSelect
                 v-model="form.category_id"
                 :options="categoryOptions"
                 placeholder="Select category"
                 search-placeholder="Search category..."
                 aria-label="Select category"
+                :trigger-class="localErrors.category_id ? 'border-destructive' : ''"
+                @update:model-value="clearLocalError('category_id')"
               />
+              <p v-if="localErrors.category_id" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ localErrors.category_id }}</span>
+              </p>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <UiLabel for="attr-name">Attraction Name</UiLabel>
+            <UiLabel for="attr-name">
+              Attraction Name <span class="text-destructive">*</span>
+            </UiLabel>
             <UiInput
               id="attr-name"
               v-model="form.name"
-              required
               placeholder="e.g. Ta Prohm Temple"
+              :class="localErrors.name ? 'border-destructive focus-visible:border-destructive' : ''"
+              @input="clearLocalError('name')"
             />
+            <p v-if="localErrors.name" class="flex items-center gap-1 text-xs font-medium text-destructive">
+              <AlertCircle class="size-3.5 shrink-0" />
+              <span>{{ localErrors.name }}</span>
+            </p>
           </div>
 
           <div class="space-y-1.5">
-            <UiLabel for="attr-desc">Description</UiLabel>
+            <UiLabel for="attr-desc">
+              Description <span class="text-destructive">*</span>
+            </UiLabel>
             <UiTextarea
               id="attr-desc"
               v-model="form.description"
-              required
               placeholder="Famous jungle temple entwined with giant silk-cotton tree roots."
+              :class="localErrors.description ? 'border-destructive focus-visible:border-destructive' : ''"
+              @input="clearLocalError('description')"
             />
+            <p v-if="localErrors.description" class="flex items-center gap-1 text-xs font-medium text-destructive">
+              <AlertCircle class="size-3.5 shrink-0" />
+              <span>{{ localErrors.description }}</span>
+            </p>
           </div>
 
           <div class="space-y-1.5">
-            <UiLabel for="attr-address">Address</UiLabel>
+            <UiLabel for="attr-address">
+              Address <span class="text-destructive">*</span>
+            </UiLabel>
             <UiInput
               id="attr-address"
               v-model="form.address"
-              required
               placeholder="Angkor Archaeological Park, Siem Reap, Cambodia"
+              :class="localErrors.address ? 'border-destructive focus-visible:border-destructive' : ''"
+              @input="clearLocalError('address')"
             />
+            <p v-if="localErrors.address" class="flex items-center gap-1 text-xs font-medium text-destructive">
+              <AlertCircle class="size-3.5 shrink-0" />
+              <span>{{ localErrors.address }}</span>
+            </p>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <UiLabel for="attr-lat">Latitude</UiLabel>
+              <UiLabel for="attr-lat">
+                Latitude <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="attr-lat"
                 v-model="form.latitude"
                 type="number"
                 step="any"
-                required
+                :class="localErrors.latitude ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="clearLocalError('latitude')"
               />
+              <p v-if="localErrors.latitude" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ localErrors.latitude }}</span>
+              </p>
             </div>
             <div class="space-y-1.5">
-              <UiLabel for="attr-lng">Longitude</UiLabel>
+              <UiLabel for="attr-lng">
+                Longitude <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="attr-lng"
                 v-model="form.longitude"
                 type="number"
                 step="any"
-                required
+                :class="localErrors.longitude ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="clearLocalError('longitude')"
               />
+              <p v-if="localErrors.longitude" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ localErrors.longitude }}</span>
+              </p>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <UiLabel for="attr-open">Opening Hour</UiLabel>
+              <UiLabel for="attr-open">
+                Opening Hour <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="attr-open"
                 v-model="form.opening_hour"
                 type="time"
-                required
+                :class="localErrors.opening_hour ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="clearLocalError('opening_hour')"
               />
+              <p v-if="localErrors.opening_hour" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ localErrors.opening_hour }}</span>
+              </p>
             </div>
             <div class="space-y-1.5">
-              <UiLabel for="attr-close">Closing Hour</UiLabel>
+              <UiLabel for="attr-close">
+                Closing Hour <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="attr-close"
                 v-model="form.closing_hour"
                 type="time"
-                required
+                :class="localErrors.closing_hour ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="clearLocalError('closing_hour')"
               />
+              <p v-if="localErrors.closing_hour" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ localErrors.closing_hour }}</span>
+              </p>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <UiLabel for="attr-fee">Entrance Fee ($ USD)</UiLabel>
+              <UiLabel for="attr-fee">
+                Entrance Fee ($ USD) <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="attr-fee"
                 v-model="form.entrance_fee"
                 type="number"
                 min="0"
                 step="0.01"
-                required
+                :class="localErrors.entrance_fee ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="clearLocalError('entrance_fee')"
               />
+              <p v-if="localErrors.entrance_fee" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ localErrors.entrance_fee }}</span>
+              </p>
             </div>
             <div class="space-y-1.5">
-              <UiLabel for="attr-rating">Average Rating (0–5)</UiLabel>
+              <UiLabel for="attr-rating">
+                Average Rating (0–5) <span class="text-destructive">*</span>
+              </UiLabel>
               <UiInput
                 id="attr-rating"
                 v-model="form.average_rating"
@@ -285,8 +404,13 @@ function handleSubmit() {
                 min="0"
                 max="5"
                 step="0.01"
-                required
+                :class="localErrors.average_rating ? 'border-destructive focus-visible:border-destructive' : ''"
+                @input="clearLocalError('average_rating')"
               />
+              <p v-if="localErrors.average_rating" class="flex items-center gap-1 text-xs font-medium text-destructive">
+                <AlertCircle class="size-3.5 shrink-0" />
+                <span>{{ localErrors.average_rating }}</span>
+              </p>
             </div>
           </div>
 

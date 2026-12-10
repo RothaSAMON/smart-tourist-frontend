@@ -72,6 +72,9 @@ export enum Permission {
   EDIT_ROLES = 'edit roles',
   DELETE_ROLES = 'delete roles',
 
+  // Status
+  EDIT_STATUS = 'edit status',
+
   // Tags
   VIEW_TAGS = 'view tags',
   PREVIEW_TAGS = 'preview tags',

@@ -205,7 +205,7 @@ watch(canPreviewBusinesses, (allowed) => {
             show-count
           />
           <UiButton
-            v-if="canRequestBooking"
+            v-if="canRequestBooking && (!business.status || business.status.toLowerCase() === 'active')"
             variant="brand"
             size="sm"
             class="gap-1.5 font-semibold"
@@ -215,6 +215,17 @@ watch(canPreviewBusinesses, (allowed) => {
             {{ $t('bookings.requestBooking') }}
           </UiButton>
         </div>
+      </div>
+
+      <!-- Non-Active Visibility Banner (Creator / Admin only) -->
+      <div
+        v-if="business.status && business.status.toLowerCase() !== 'active'"
+        class="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-300/80 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+      >
+        <AlertCircle class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+        <span>
+          This business is currently <strong class="capitalize">{{ business.status }}</strong> and is not visible to guests or other users. Only you and administrators can view it.
+        </span>
       </div>
 
       <!-- Business Header Card -->
@@ -228,9 +239,19 @@ watch(canPreviewBusinesses, (allowed) => {
             <MapPin class="size-3" />
             {{ business.province.name }}
           </UiBadge>
-          <UiBadge v-if="business.status" variant="outline" class="capitalize">
+          <span
+            v-if="business.status"
+            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize"
+            :class="
+              business.status.toLowerCase() === 'active'
+                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                : business.status.toLowerCase() === 'pending'
+                  ? 'border border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300'
+                  : 'border border-border bg-muted text-muted-foreground'
+            "
+          >
             {{ business.status }}
-          </UiBadge>
+          </span>
         </div>
 
         <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">

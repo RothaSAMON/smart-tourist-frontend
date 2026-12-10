@@ -61,6 +61,19 @@ useHead(() => ({
     : 'Community Moment — RokMerl',
 }))
 
+useSeoMeta({
+  ogTitle: () =>
+    post.value
+      ? `${post.value.author?.name || 'Traveler'}'s Moment — RokMerl`
+      : 'Community Moment — RokMerl',
+  ogDescription: () =>
+    post.value?.caption?.slice(0, 180) ||
+    'Discover real travel moments across Cambodia on RokMerl.',
+  ogImage: () =>
+    post.value?.image_urls?.[0] || post.value?.image_url || '/icons/Rokmerl-Logo.png',
+  ogType: 'article',
+})
+
 const provinceOptions = computed(() =>
   apiProvinces.value.map((p) => ({
     label: p.name,
