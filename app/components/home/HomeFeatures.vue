@@ -114,9 +114,9 @@ const POLAROID_IMAGE = '/images/hero-cambodia-forest.jpg'
           <span class="text-[11px] font-bold tracking-[0.16em] text-foreground uppercase">
             {{ $t('home.chooseAMood') }}
           </span>
-          <span class="text-xs font-medium text-muted-foreground">
+          <!-- <span class="text-xs font-medium text-muted-foreground">
             រីករាយក្នុងការធ្វើដំណើរកម្សាន្ត
-          </span>
+          </span> -->
         </div>
 
         <p class="mt-3 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">

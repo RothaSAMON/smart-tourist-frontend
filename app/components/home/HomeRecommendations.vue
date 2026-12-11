@@ -278,8 +278,8 @@ const activeSearchLabel = computed(() => {
                 <Star class="size-3.5 fill-brand-lime text-brand-lime" />
                 {{ heroCard.rating.toFixed(1) }}
               </span>
-              <span>·</span>
-              <span>{{ heroCard.entryFee }}</span>
+              <!-- <span>·</span> -->
+              <!-- <span>{{ heroCard.entryFee }}</span> -->
             </div>
           </div>
 
