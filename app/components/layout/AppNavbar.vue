@@ -126,7 +126,9 @@ function isActive(to: string) {
           alt="RokMerl"
           class="size-9 rounded-xl bg-white/95 object-contain p-0.5 shadow-sm"
         />
-        <span class="text-lg font-bold tracking-tight">RokMerl</span>
+        <span class="font-display text-xl leading-none font-bold tracking-tight uppercase">
+          <span>ROK</span><span class="brand-outline-text">MERL</span>
+        </span>
       </NuxtLink>
 
       <!-- Desktop Glassmorphic Pill Navigation -->
@@ -586,3 +588,10 @@ function isActive(to: string) {
     </nav>
   </header>
 </template>
+
+<style scoped>
+.brand-outline-text {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.25px currentColor;
+}
+</style>

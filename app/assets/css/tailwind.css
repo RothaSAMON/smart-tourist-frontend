@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -9,7 +9,8 @@
 
 @theme inline {
     --font-sans: 'Inter', 'Noto Sans Khmer', ui-sans-serif, system-ui, sans-serif;
-    --font-heading: var(--font-sans);
+    --font-heading: 'Space Grotesk', 'Inter', 'Noto Sans Khmer', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', 'Noto Sans Khmer', ui-sans-serif, system-ui, sans-serif;
     --color-brand-lime: var(--brand-lime);
     --color-brand-lime-hover: var(--brand-lime-hover);
     --color-brand-lime-foreground: var(--brand-lime-foreground);
