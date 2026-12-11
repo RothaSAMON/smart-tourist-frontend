@@ -4,8 +4,9 @@ export default defineNuxtConfig({
   app: {
     head: {
       link: [
-        { rel: 'icon', type: 'image/png', href: '/icons/Rokmerl-Logo.png' },
-        { rel: 'apple-touch-icon', href: '/icons/Rokmerl-Logo.png' },
+        { rel: 'icon', type: 'image/png', href: '/icons/Rokmerl-Icon.png' },
+        { rel: 'shortcut icon', type: 'image/png', href: '/icons/Rokmerl-Icon.png' },
+        { rel: 'apple-touch-icon', href: '/icons/Rokmerl-Icon.png' },
       ],
     },
   },
