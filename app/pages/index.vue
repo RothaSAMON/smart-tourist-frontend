@@ -63,8 +63,8 @@ function handleHeroSearch(filters: SearchFilters) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-background text-foreground">
-    <LayoutAppNavbar variant="solid" />
+  <div class="relative min-h-screen bg-background text-foreground">
+    <LayoutAppNavbar variant="transparent" />
 
     <!-- 1. Full-Width Nature Forest Hero & Search -->
     <HomeHero

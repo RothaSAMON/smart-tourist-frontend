@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
+  ArrowUpRight,
   Building2,
   CalendarCheck2,
   ChevronDown,
@@ -76,9 +77,12 @@ function hasLinkPermission(permission: Permission | null): boolean {
 
 const sidebarOpen = ref(false)
 const isScrolled = ref(false)
+const isSolidSurface = computed(
+  () => props.variant === 'solid' || isScrolled.value,
+)
 
 function handleScroll() {
-  isScrolled.value = window.scrollY > 120
+  isScrolled.value = window.scrollY > 40
 }
 
 onMounted(() => {
@@ -98,47 +102,55 @@ function isActive(to: string) {
 
 <template>
   <header
-    class="relative z-30 w-full"
+    class="z-30 w-full transition-all duration-300"
     :class="
       props.variant === 'solid'
         ? 'sticky top-0 border-b border-border/80 bg-background/90 backdrop-blur-md'
-        : ''
+        : isScrolled
+          ? 'fixed top-0 right-0 left-0 border-b border-border/70 bg-background/85 shadow-2xs backdrop-blur-md'
+          : 'fixed top-0 right-0 left-0 bg-transparent'
     "
   >
     <nav
-      class="mx-auto flex items-center justify-between px-5 py-4 sm:px-8 lg:px-10"
-      :class="props.variant === 'solid' ? 'max-w-7xl' : ''"
+      class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8"
       aria-label="Main navigation"
     >
       <!-- Brand -->
       <NuxtLink
         to="/"
-        class="flex items-center gap-2.5"
-        :class="props.variant === 'solid' ? 'text-foreground' : 'text-white'"
+        class="flex shrink-0 items-center gap-2.5 transition-colors"
+        :class="isSolidSurface ? 'text-foreground' : 'text-white'"
       >
         <img
           src="/icons/Rokmerl-Logo.png"
           alt="RokMerl"
           class="size-9 rounded-xl bg-white/95 object-contain p-0.5 shadow-sm"
         />
-        <span class="text-lg font-semibold tracking-tight">RokMerl</span>
+        <span class="text-lg font-bold tracking-tight">RokMerl</span>
       </NuxtLink>
 
-      <!-- Desktop Links -->
-      <ul class="hidden items-center gap-7 md:flex">
+      <!-- Desktop Glassmorphic Pill Navigation -->
+      <ul
+        class="hidden items-center gap-1 rounded-full border p-1.5 backdrop-blur-md transition-colors md:flex"
+        :class="
+          isSolidSurface
+            ? 'border-border/80 bg-muted/70 shadow-2xs dark:border-white/15 dark:bg-white/[0.06]'
+            : 'border-white/25 bg-black/30 shadow-sm'
+        "
+      >
         <li v-for="link in navLinks" :key="link.to">
           <NuxtLink
             v-if="hasLinkPermission(link.permission)"
             :to="link.to"
-            class="inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+            class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200"
             :class="[
-              props.variant === 'solid'
+              isSolidSurface
                 ? isActive(link.to)
-                  ? 'font-semibold text-foreground underline decoration-brand-lime decoration-2 underline-offset-8'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-white font-semibold text-[#101d05] shadow-xs dark:bg-white dark:text-[#101d05]'
+                  : 'text-muted-foreground hover:bg-background/50 hover:text-foreground dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white'
                 : isActive(link.to)
-                  ? 'font-semibold text-brand-lime'
-                  : 'text-white/90 hover:text-brand-lime',
+                  ? 'bg-white font-semibold text-[#101d05] shadow-xs'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white',
             ]"
           >
             {{ link.label }}
@@ -148,9 +160,9 @@ function isActive(to: string) {
             type="button"
             disabled
             :title="$t('nav.noPermission')"
-            class="inline-flex cursor-not-allowed items-center gap-1.5 text-sm font-medium opacity-45"
+            class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium opacity-45"
             :class="
-              props.variant === 'solid' ? 'text-muted-foreground' : 'text-white/70'
+              isSolidSurface ? 'text-muted-foreground' : 'text-white/70'
             "
           >
             {{ link.label }}
@@ -161,31 +173,28 @@ function isActive(to: string) {
 
       <!-- Right Actions (Desktop) -->
       <div class="hidden items-center gap-2.5 md:flex">
-        <!-- Highlighted Planner CTA Badge -->
-        <NuxtLink v-if="canAccessPlanner" to="/planner">
-          <UiButton
-            variant="brand"
-            size="sm"
-            class="gap-1.5 rounded-full px-4 font-semibold shadow-xs"
-            :class="isActive('/planner') ? 'ring-2 ring-brand-lime/50 ring-offset-2 ring-offset-background' : ''"
-          >
-            <Sparkles class="size-3.5" />
-            {{ $t('nav.planner') }}
-          </UiButton>
+        <!-- Highlighted AI Planner CTA Pill (with circular icon badge) -->
+        <NuxtLink
+          v-if="canAccessPlanner"
+          to="/planner"
+          class="group inline-flex items-center gap-2.5 rounded-full bg-brand-lime py-1 pr-1 pl-4 text-sm font-bold text-brand-lime-foreground shadow-sm transition-all duration-200 hover:bg-brand-lime-hover"
+          :class="isActive('/planner') ? 'ring-2 ring-brand-lime/60 ring-offset-2 ring-offset-background' : ''"
+        >
+          <span>{{ $t('nav.planner') }}</span>
+          <span class="flex size-7 items-center justify-center rounded-full bg-[#101d05] text-brand-lime transition-transform duration-200 group-hover:scale-105">
+            <ArrowUpRight class="size-3.5" />
+          </span>
         </NuxtLink>
-        <UiButton
+        <button
           v-else
           type="button"
-          variant="brand"
-          size="sm"
           disabled
           :title="$t('nav.noPermission')"
-          class="cursor-not-allowed gap-1.5 rounded-full px-4 font-semibold opacity-45"
+          class="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-brand-lime py-1 pr-2 pl-4 text-sm font-bold text-brand-lime-foreground opacity-45"
         >
-          <Sparkles class="size-3.5" />
-          {{ $t('nav.planner') }}
-          <Lock class="size-3" />
-        </UiButton>
+          <span>{{ $t('nav.planner') }}</span>
+          <Lock class="size-3.5" />
+        </button>
 
         <UiDropdownMenu v-if="currentUser">
           <UiDropdownMenuTrigger as-child>
@@ -193,7 +202,7 @@ function isActive(to: string) {
               type="button"
               class="inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-semibold transition-colors outline-none"
               :class="
-                props.variant === 'solid'
+                isSolidSurface
                   ? 'border-border bg-background text-foreground hover:bg-muted'
                   : 'border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25'
               "
@@ -283,7 +292,7 @@ function isActive(to: string) {
                 type="button"
                 class="flex size-9 items-center justify-center rounded-full border transition-colors outline-none"
                 :class="
-                  props.variant === 'solid'
+                  isSolidSurface
                     ? 'border-border bg-background text-foreground hover:bg-muted'
                     : 'border-white/25 bg-white/15 text-white backdrop-blur-md hover:bg-white/25'
                 "
@@ -312,7 +321,7 @@ function isActive(to: string) {
 
           <NuxtLink to="/auth/login">
             <UiButton
-              :variant="props.variant === 'solid' ? 'outline' : 'secondary'"
+              :variant="isSolidSurface ? 'outline' : 'secondary'"
               size="sm"
               class="rounded-full px-4 font-semibold"
             >
@@ -330,7 +339,7 @@ function isActive(to: string) {
               type="button"
               class="flex size-10 items-center justify-center rounded-full transition-colors"
               :class="
-                props.variant === 'solid'
+                isSolidSurface
                   ? 'border border-border bg-background text-foreground hover:bg-muted'
                   : 'bg-white/15 text-white backdrop-blur-md hover:bg-white/25'
               "
@@ -575,27 +584,5 @@ function isActive(to: string) {
         </UiSheet>
       </div>
     </nav>
-
-    <!-- Floating Mobile Menu Button when scrolling past transparent hero -->
-    <Teleport to="body">
-      <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 scale-90 -translate-y-2"
-        enter-to-class="opacity-100 scale-100 translate-y-0"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="opacity-100 scale-100 translate-y-0"
-        leave-to-class="opacity-0 scale-90 -translate-y-2"
-      >
-        <button
-          v-if="props.variant === 'transparent' && isScrolled && !sidebarOpen"
-          type="button"
-          class="fixed top-4 right-4 z-40 flex size-11 items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-lg backdrop-blur-md transition-transform active:scale-95 md:hidden"
-          aria-label="Open navigation sidebar"
-          @click="sidebarOpen = true"
-        >
-          <Menu class="size-5" />
-        </button>
-      </Transition>
-    </Teleport>
   </header>
 </template>

@@ -130,30 +130,103 @@ const activeSearchLabel = computed(() => {
       </UiButton>
     </div>
 
-    <!-- Loading Skeleton (Matches 6-Card Bento Grid) -->
-    <div
-      v-else-if="isLoading"
-      class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12"
-    >
-      <UiSkeleton class="h-[380px] w-full rounded-3xl lg:col-span-6 lg:h-[520px]" />
-      <div class="flex flex-col gap-4 lg:col-span-6 lg:h-[520px]">
-        <div class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
-          <UiSkeleton class="h-56 w-full rounded-3xl lg:h-full" />
-          <UiSkeleton class="h-56 w-full rounded-3xl lg:h-full" />
-        </div>
-        <div class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-3">
-          <UiSkeleton class="h-48 w-full rounded-3xl lg:h-full" />
-          <UiSkeleton class="h-48 w-full rounded-3xl lg:h-full" />
-          <UiSkeleton class="h-48 w-full rounded-3xl lg:h-full" />
+    <!-- Loading Skeleton (Horizontal Strip on Mobile, 6-Card Bento Grid on Desktop) -->
+    <template v-else-if="isLoading">
+      <div class="-mx-4 mt-6 flex gap-3.5 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:hidden">
+        <UiSkeleton
+          v-for="n in 3"
+          :key="n"
+          class="h-[360px] w-[80vw] max-w-[310px] shrink-0 rounded-3xl"
+        />
+      </div>
+      <div class="mt-6 hidden grid-cols-12 gap-4 lg:grid">
+        <UiSkeleton class="col-span-6 h-[520px] w-full rounded-3xl" />
+        <div class="col-span-6 flex h-[520px] flex-col gap-4">
+          <div class="grid flex-1 grid-cols-2 gap-4">
+            <UiSkeleton class="h-full w-full rounded-3xl" />
+            <UiSkeleton class="h-full w-full rounded-3xl" />
+          </div>
+          <div class="grid flex-1 grid-cols-3 gap-4">
+            <UiSkeleton class="h-full w-full rounded-3xl" />
+            <UiSkeleton class="h-full w-full rounded-3xl" />
+            <UiSkeleton class="h-full w-full rounded-3xl" />
+          </div>
         </div>
       </div>
-    </div>
+    </template>
 
-    <!-- 6-Card Bento Grid -->
-    <div
-      v-else-if="heroCard"
-      class="animate-stagger mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12"
-    >
+    <!-- Responsive Attractions Showcase -->
+    <template v-else-if="heroCard">
+      <!-- MOBILE / TABLET (< lg): Horizontal Snap-Scroll Carousel -->
+      <div
+        class="-mx-4 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <component
+          :is="canPreview ? NuxtLink : 'div'"
+          v-for="item in visibleAttractions"
+          :key="`mob-${item.id}`"
+          :to="canPreview ? `/attractions/${item.id}` : undefined"
+          class="group relative flex h-[360px] w-[80vw] max-w-[310px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-3xl bg-neutral-900 p-4 shadow-xs sm:w-[300px]"
+        >
+          <img
+            :src="item.imageUrl"
+            :alt="item.name"
+            loading="lazy"
+            class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <div
+            class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15"
+          />
+
+          <!-- Top Row: Category + Favorite -->
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="truncate rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold tracking-wider text-neutral-900 uppercase shadow-xs">
+              {{ item.category }}
+            </span>
+            <div @click.stop.prevent>
+              <CommonFavoriteButton
+                type="attraction"
+                :id="item.id"
+                :initial-favorited="item.isFavorited"
+                :initial-count="item.favoritesCount"
+                variant="overlay"
+              />
+            </div>
+          </div>
+
+          <!-- Bottom Content -->
+          <div class="relative z-10 flex items-end justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="line-clamp-2 text-xl leading-snug font-bold tracking-tight text-white">
+                {{ item.name }}
+              </h3>
+              <p
+                v-if="item.description"
+                class="mt-1 line-clamp-2 text-xs leading-relaxed text-white/80"
+              >
+                {{ item.description }}
+              </p>
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-white/75">
+                <span class="truncate">{{ item.province }}</span>
+                <span>·</span>
+                <span class="inline-flex items-center gap-0.5 font-semibold text-white">
+                  <Star class="size-3 fill-brand-lime text-brand-lime" />
+                  {{ item.rating.toFixed(1) }}
+                </span>
+                <span>·</span>
+                <span>{{ item.entryFee }}</span>
+              </div>
+            </div>
+
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-lime text-brand-lime-foreground shadow-md transition-transform duration-200 group-hover:scale-110">
+              <ArrowUpRight class="size-4" />
+            </span>
+          </div>
+        </component>
+      </div>
+
+      <!-- DESKTOP (lg+): 6-Card Bento Grid -->
+      <div class="animate-stagger mt-6 hidden grid-cols-12 gap-4 lg:grid">
       <!-- CARD 01: Featured Large Left Tile -->
       <component
         :is="canPreview ? NuxtLink : 'div'"
@@ -323,7 +396,8 @@ const activeSearchLabel = computed(() => {
           </component>
         </div>
       </div>
-    </div>
+      </div>
+    </template>
 
     <!-- Empty State -->
     <div

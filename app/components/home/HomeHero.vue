@@ -55,7 +55,7 @@ function scrollToTestimonials() {
 <template>
   <section
     id="hero"
-    class="relative flex min-h-[calc(100svh-4.5rem)] w-full items-center justify-center overflow-hidden bg-[#062b22]"
+    class="relative flex min-h-svh w-full items-center justify-center overflow-hidden bg-[#062b22] pt-20"
   >
     <!-- Background Day Image (Light Mode) -->
     <img
