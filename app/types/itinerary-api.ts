@@ -155,6 +155,7 @@ export interface AiPlanDay {
 
 export interface AiGeneratedPlan {
   source: 'gemini' | 'fallback' | string
+  matched?: boolean
   title: string
   summary?: string | null
   total_days?: number | null
@@ -165,6 +166,7 @@ export interface AiGeneratedPlan {
 
 export interface AiGenerateItineraryResponse {
   message?: string
+  matched?: boolean
   saved: boolean
   data?: ApiItinerary | null
   plan: AiGeneratedPlan

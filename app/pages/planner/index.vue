@@ -41,6 +41,8 @@ interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
   text?: string
+  assistantMessage?: string
+  matched?: boolean
   plan?: AiGeneratedPlan
   editableDays?: AiPlanDay[]
   savedItineraryId?: number | null
@@ -307,15 +309,26 @@ async function sendPrompt(customPrompt?: string) {
       destinations: (day.destinations ?? []).map((dest) => ({ ...dest })),
     }))
 
+    const hasDestinations = editableDays.some(
+      (day) => Array.isArray(day.destinations) && day.destinations.length > 0,
+    )
+    const isMatched =
+      res.matched !== false &&
+      res.plan?.matched !== false &&
+      hasDestinations
+
     chatMessages.value.push({
       id: `a-${Date.now()}`,
       role: 'assistant',
+      assistantMessage: res.message || '',
+      matched: isMatched,
       plan: res.plan,
       editableDays,
-      savedItineraryId: res.saved && res.data?.id ? res.data.id : null,
+      savedItineraryId:
+        isMatched && res.saved && res.data?.id ? res.data.id : null,
     })
 
-    if (res.saved && res.data?.id) {
+    if (isMatched && res.saved && res.data?.id) {
       await loadItineraries(1)
     }
   } catch (err) {
@@ -897,8 +910,64 @@ onUnmounted(() => {
                     <span>{{ msg.error }}</span>
                   </div>
 
-                  <!-- Generated Plan Timeline -->
+                  <!-- Generated Plan Timeline or Unmatched Notice -->
                   <template v-if="msg.plan && msg.editableDays">
+                    <!-- Unmatched / No Attractions Found State -->
+                    <template v-if="msg.matched === false">
+                      <div class="space-y-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <h3 class="text-base font-bold tracking-tight text-foreground sm:text-lg">
+                            {{ msg.plan.title }}
+                          </h3>
+                          <UiBadge variant="secondary" class="text-[10px]">
+                            {{ msg.plan.source === 'gemini' ? 'Gemini AI' : $t('aiPlanner.smartPlan') }}
+                          </UiBadge>
+                          <UiBadge
+                            variant="outline"
+                            class="border-amber-500/40 bg-amber-500/15 text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+                          >
+                            Not enough data
+                          </UiBadge>
+                        </div>
+
+                        <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-foreground">
+                          <div class="flex items-start gap-2.5">
+                            <AlertCircle class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                            <div class="space-y-1.5">
+                              <p>{{ msg.assistantMessage || msg.plan.summary }}</p>
+                              <p
+                                v-if="msg.assistantMessage && msg.plan.summary && msg.assistantMessage !== msg.plan.summary"
+                                class="text-xs text-muted-foreground"
+                              >
+                                {{ msg.plan.summary }}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Quick Alternative Suggestions -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="text-[11px] font-medium text-muted-foreground">Try instead:</span>
+                          <button
+                            v-for="chip in [
+                              { label: 'Siem Reap · 3 days', prompt: 'Plan a 3-day trip to Siem Reap with $150 budget, temples and local food' },
+                              { label: 'Phnom Penh · 2 days', prompt: 'Plan a 2-day cultural trip in Phnom Penh with $80 budget, palaces and markets' },
+                              { label: 'Battambang · 2 days', prompt: 'Plan a 2-day trip in Battambang with $100 budget, heritage and countryside' },
+                            ]"
+                            :key="chip.label"
+                            type="button"
+                            class="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-brand-lime hover:bg-brand-lime/10"
+                            @click="sendPrompt(chip.prompt)"
+                          >
+                            <Sparkles class="size-3 text-brand-forest dark:text-brand-lime" />
+                            <span>{{ chip.label }}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </template>
+
+                    <!-- Matched Plan Timeline -->
+                    <template v-else>
                     <!-- Conversational Intro -->
                     <div>
                       <div class="flex flex-wrap items-center gap-1.5">
@@ -1046,6 +1115,7 @@ onUnmounted(() => {
                         {{ msg.isSaving ? $t('common.saving') : $t('aiPlanner.saveThisPlan') }}
                       </UiButton>
                     </div>
+                    </template>
                   </template>
                 </div>
               </div>

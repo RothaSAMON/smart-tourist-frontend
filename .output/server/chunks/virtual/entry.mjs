@@ -1063,7 +1063,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-Ct5suwax.mjs')
+		component: () => import('../build/planner-CajTPmuj.mjs')
 	},
 	{
 		name: "profile",
