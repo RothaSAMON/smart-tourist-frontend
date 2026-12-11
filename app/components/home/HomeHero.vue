@@ -8,7 +8,8 @@ import {
 import type { ApiTestimonial } from '@/types/testimonial-api'
 import type { SearchFilters } from '@/types/tourism'
 
-const HERO_FOREST_IMAGE = '/images/hero-cambodia-forest.jpg'
+const HERO_DAY_IMAGE = '/images/hero-day-time.jpeg'
+const HERO_NIGHT_IMAGE = '/images/hero-night-time.jpeg'
 
 const props = withDefaults(
   defineProps<{
@@ -56,15 +57,21 @@ function scrollToTestimonials() {
     id="hero"
     class="relative flex min-h-[calc(100svh-4.5rem)] w-full items-center justify-center overflow-hidden bg-[#062b22]"
   >
-    <!-- Background Nature Forest Image with Slow Ken Burns Motion -->
+    <!-- Background Day Image (Light Mode) -->
     <img
-      :src="HERO_FOREST_IMAGE"
-      alt="Lush emerald Cambodian tropical forest and misty green mountains"
-      class="home-hero-zoom absolute inset-0 size-full object-cover object-center"
+      :src="HERO_DAY_IMAGE"
+      alt="Cambodia daytime landscape"
+      class="absolute inset-0 size-full object-cover object-center opacity-100 transition-opacity duration-700 ease-in-out dark:opacity-0"
     />
-    <!-- Atmospheric Emerald Scrim -->
+    <!-- Background Night Image (Dark Mode) -->
+    <img
+      :src="HERO_NIGHT_IMAGE"
+      alt="Cambodia nighttime landscape"
+      class="absolute inset-0 size-full object-cover object-center opacity-0 transition-opacity duration-700 ease-in-out dark:opacity-100"
+    />
+    <!-- Atmospheric Scrim -->
     <div
-      class="absolute inset-0 bg-gradient-to-b from-[#062b22]/60 via-[#062b22]/35 to-[#062b22]/75"
+      class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/65 transition-colors duration-700 dark:from-[#061812]/65 dark:via-[#061812]/40 dark:to-[#102018]/80"
     />
 
     <!-- Centered Hero Content -->
@@ -153,18 +160,6 @@ function scrollToTestimonials() {
 </template>
 
 <style scoped>
-@keyframes home-hero-zoom {
-  0% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.07) translate3d(-1%, -1%, 0);
-  }
-  100% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-}
-
 @keyframes home-hero-enter {
   0% {
     opacity: 0;
@@ -176,11 +171,6 @@ function scrollToTestimonials() {
     transform: translateY(0);
     filter: blur(0);
   }
-}
-
-.home-hero-zoom {
-  animation: home-hero-zoom 24s ease-in-out infinite;
-  will-change: transform;
 }
 
 .home-hero-enter {
@@ -200,7 +190,6 @@ function scrollToTestimonials() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero-zoom,
   .home-hero-enter {
     animation: none;
   }
