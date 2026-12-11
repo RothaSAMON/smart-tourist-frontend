@@ -25,6 +25,7 @@ const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{
   editingItinerary: ApiItinerary | null
   attractionOptions: SelectOption[]
+  loadAttractionOptions?: () => Promise<void>
   defaultUserId: number
   isSubmitting: boolean
   errorMessage: string
@@ -36,6 +37,24 @@ const emit = defineEmits<{
 }>()
 
 const isEditing = computed(() => Boolean(props.editingItinerary))
+
+const mergedAttractionOptions = computed<SelectOption[]>(() => {
+  const byVal = new Map<string, SelectOption>()
+  for (const opt of props.attractionOptions) {
+    byVal.set(opt.value, opt)
+  }
+  const existingItems = props.editingItinerary?.items ?? []
+  for (const item of existingItems) {
+    const val = String(item.attraction_id)
+    if (!byVal.has(val) && item.attraction?.name) {
+      const label = item.attraction.province?.name
+        ? `${item.attraction.name} (${item.attraction.province.name})`
+        : item.attraction.name
+      byVal.set(val, { label, value: val })
+    }
+  }
+  return Array.from(byVal.values())
+})
 
 let uidCounter = 1
 
@@ -311,7 +330,8 @@ function handleSubmit() {
                   <UiLabel class="text-xs">Attraction</UiLabel>
                   <CommonSearchableSelect
                     v-model="row.attraction_id"
-                    :options="attractionOptions"
+                    :options="mergedAttractionOptions"
+                    :load-options="loadAttractionOptions"
                     placeholder="Select attraction"
                     search-placeholder="Search attraction..."
                     aria-label="Select attraction"

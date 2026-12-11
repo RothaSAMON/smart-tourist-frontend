@@ -35,6 +35,7 @@ useHead({
 const { t } = useI18n()
 const { currentUser } = useTourismStore()
 const { fetchItineraries, updateItinerary, deleteItinerary } = useItinerariesApi()
+const { fetchAttractions } = useAttractionsApi()
 const {
   canViewItineraries,
   canViewOrPublic,
@@ -55,6 +56,32 @@ const editSheetOpen = ref(false)
 const editingItinerary = ref<ApiItinerary | null>(null)
 const isSavingEdit = ref(false)
 const editFormError = ref('')
+const attractionOptions = ref<{ label: string; value: string }[]>([])
+const hasLoadedAttractions = ref(false)
+
+async function loadAttractionOptions() {
+  if (hasLoadedAttractions.value && attractionOptions.value.length > 0) return
+  try {
+    const first = await fetchAttractions(1)
+    const allRaw = [...(first.raw ?? [])]
+    const lastPage = Math.min(first.meta?.last_page ?? 1, 5)
+    if (lastPage > 1) {
+      const rest = await Promise.all(
+        Array.from({ length: lastPage - 1 }, (_, i) => fetchAttractions(i + 2)),
+      )
+      for (const pageRes of rest) {
+        allRaw.push(...(pageRes.raw ?? []))
+      }
+    }
+    attractionOptions.value = allRaw.map((a) => ({
+      value: String(a.id),
+      label: a.province?.name ? `${a.name} (${a.province.name})` : a.name,
+    }))
+    hasLoadedAttractions.value = true
+  } catch {
+    // Keep existing options on transient error
+  }
+}
 
 // Delete Confirmation state
 const deleteDialogOpen = ref(false)
@@ -572,7 +599,8 @@ onUnmounted(() => {
     <PlannerItineraryFormSheet
       v-model:open="editSheetOpen"
       :editing-itinerary="editingItinerary"
-      :attraction-options="[]"
+      :attraction-options="attractionOptions"
+      :load-attraction-options="loadAttractionOptions"
       :default-user-id="defaultUserId"
       :is-submitting="isSavingEdit"
       :error-message="editFormError"

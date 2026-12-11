@@ -986,39 +986,39 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "auth-social-provider-callback",
 		path: "/auth/social/:provider()/callback",
-		component: () => import('../build/callback-tk1rwfGG.mjs')
+		component: () => import('../build/callback-BcYpCF_B.mjs')
 	},
 	{
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-BY38Nmxz.mjs')
+		component: () => import('../build/login-BreypHA_.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-D19osb06.mjs')
+		component: () => import('../build/register-BxwcPnur.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-C6_HJmu7.mjs')
+		component: () => import('../build/_id_-Ipx9QL3-.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-oYiis5Wr.mjs')
+		component: () => import('../build/_id_-BHgSSE_x.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-BDEfQEKj.mjs')
+		component: () => import('../build/_id_-CjtLrtIU.mjs')
 	},
 	{
 		name: "itineraries-id",
 		path: "/itineraries/:id()",
-		component: () => import('../build/_id_-CssiGh-j.mjs')
+		component: () => import('../build/_id_-CP5bXTZR.mjs')
 	},
 	{
 		name: "planner-id",
@@ -1028,63 +1028,63 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-D9wuSDMp.mjs')
+		component: () => import('../build/_id_-D4Zi2L3G.mjs')
 	},
 	{
 		name: "bookings",
 		path: "/bookings",
-		component: () => import('../build/bookings-DdAa8mfb.mjs')
+		component: () => import('../build/bookings-Btd_LdWb.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-DYMO52y_.mjs')
+		component: () => import('../build/business-BMMWFILq.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-ByblCkWm.mjs')
+		component: () => import('../build/community-B2NbyYwe.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-CxBFTJV9.mjs')
+		component: () => import('../build/explore-BUXpQmAM.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-DfScsEeB.mjs')
+		component: () => import('../build/favorites-RFPiZ6ZG.mjs')
 	},
 	{
 		name: "itineraries",
 		path: "/itineraries",
-		component: () => import('../build/itineraries-Ssg5e8dN.mjs')
+		component: () => import('../build/itineraries-Bp2-zsiS.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-9pu0FH0v.mjs')
+		component: () => import('../build/planner-Ct5suwax.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-D5GK0hbj.mjs')
+		component: () => import('../build/profile-DHaSVAJz.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
 		alias: ["/events"],
-		component: () => import('../build/provinces-DQG25ioa.mjs')
+		component: () => import('../build/provinces-CGWpDGRX.mjs')
 	},
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-DaOyMAXy.mjs')
+		component: () => import('../build/settings-DLhXhWQ5.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-C42SdYDc.mjs')
+		component: () => import('../build/pages-BZAMWVXf.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
