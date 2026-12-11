@@ -580,12 +580,21 @@ onUnmounted(() => {
         <!-- Sidebar Top Actions -->
         <div class="space-y-2.5 border-b border-border/60 p-4">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold tracking-tight text-foreground">
-              {{ $t('profile.myTrips') }}
-            </h2>
-            <span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-              {{ paginationMeta?.total ?? itineraries.length }}
-            </span>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold tracking-tight text-foreground">
+                {{ $t('profile.myTrips') }}
+              </h2>
+              <span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                {{ paginationMeta?.total ?? itineraries.length }}
+              </span>
+            </div>
+            <NuxtLink
+              to="/itineraries"
+              class="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-foreground transition-colors hover:border-brand-lime hover:bg-brand-lime/10"
+            >
+              <span>{{ $t('itineraries.allPlans') }}</span>
+              <ArrowUpRight class="size-3" />
+            </NuxtLink>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -760,6 +769,14 @@ onUnmounted(() => {
               <PanelLeft class="size-3.5" />
               {{ $t('profile.myTrips') }} ({{ paginationMeta?.total ?? itineraries.length }})
             </UiButton>
+
+            <NuxtLink
+              to="/itineraries"
+              class="inline-flex h-8 items-center gap-1 rounded-full border border-brand-lime/50 bg-brand-lime/10 px-3 text-xs font-semibold text-foreground transition-colors hover:bg-brand-lime/20 lg:hidden"
+            >
+              <span>{{ $t('itineraries.allPlans') }}</span>
+              <ArrowUpRight class="size-3.5" />
+            </NuxtLink>
 
             <div class="hidden items-center gap-2 lg:flex">
               <span class="flex size-6 items-center justify-center rounded-lg bg-brand-lime text-brand-lime-foreground">
@@ -1088,10 +1105,20 @@ onUnmounted(() => {
     <UiSheet v-model:open="mobileTripsOpen">
       <UiSheetContent side="left" class="w-full max-w-xs p-0">
         <UiSheetHeader class="border-b border-border/70 px-4 py-4">
-          <UiSheetTitle>{{ $t('profile.myTrips') }}</UiSheetTitle>
-          <UiSheetDescription>
-            {{ paginationMeta?.total ?? itineraries.length }} saved trips
-          </UiSheetDescription>
+          <UiSheetTitle class="pr-8">{{ $t('profile.myTrips') }}</UiSheetTitle>
+          <div class="mt-1 flex items-center justify-between gap-2">
+            <UiSheetDescription>
+              {{ paginationMeta?.total ?? itineraries.length }} saved trips
+            </UiSheetDescription>
+            <NuxtLink
+              to="/itineraries"
+              class="inline-flex items-center gap-1 rounded-full border border-brand-lime/50 bg-brand-lime/10 px-2.5 py-0.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-brand-lime/20"
+              @click="mobileTripsOpen = false"
+            >
+              <span>{{ $t('itineraries.allPlans') }}</span>
+              <ArrowUpRight class="size-3" />
+            </NuxtLink>
+          </div>
         </UiSheetHeader>
 
         <div class="space-y-2.5 border-b border-border/60 p-3">

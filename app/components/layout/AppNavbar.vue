@@ -13,6 +13,7 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
+  Route,
   Settings,
   Sparkles,
   User,
@@ -58,6 +59,12 @@ const navLinks = computed(() => [
     to: '/business',
     icon: Building2,
     permission: Permission.VIEW_BUSINESSES,
+  },
+  {
+    label: t('nav.itineraries'),
+    to: '/itineraries',
+    icon: Route,
+    permission: Permission.VIEW_ITINERARIES,
   },
   {
     label: t('nav.community'),
@@ -140,7 +147,7 @@ function isActive(to: string) {
         class="hidden items-center gap-1 rounded-full border p-1.5 backdrop-blur-md transition-colors md:flex"
         :class="
           isSolidSurface
-            ? 'border-border/80 bg-muted/70 shadow-2xs dark:border-white/15 dark:bg-white/[0.06]'
+            ? 'border-border bg-neutral-100/90 shadow-2xs dark:border-white/15 dark:bg-white/[0.06]'
             : 'border-white/25 bg-black/30 shadow-sm'
         "
       >
@@ -152,8 +159,8 @@ function isActive(to: string) {
             :class="[
               isSolidSurface
                 ? isActive(link.to)
-                  ? 'bg-white font-semibold text-[#101d05] shadow-xs dark:bg-white dark:text-[#101d05]'
-                  : 'text-muted-foreground hover:bg-background/50 hover:text-foreground dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white'
+                  ? 'bg-[#14221a] font-semibold text-white shadow-xs dark:bg-white dark:text-[#101d05]'
+                  : 'text-neutral-600 hover:bg-neutral-200/70 hover:text-neutral-950 dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white'
                 : isActive(link.to)
                   ? 'bg-white font-semibold text-[#101d05] shadow-xs'
                   : 'text-white/85 hover:bg-white/10 hover:text-white',
@@ -259,6 +266,12 @@ function isActive(to: string) {
               <NuxtLink to="/favorites" class="flex cursor-pointer items-center gap-2">
                 <Heart class="size-4" />
                 <span>{{ $t('favorites.title') }}</span>
+              </NuxtLink>
+            </UiDropdownMenuItem>
+            <UiDropdownMenuItem as-child>
+              <NuxtLink to="/itineraries" class="flex cursor-pointer items-center gap-2">
+                <Route class="size-4" />
+                <span>{{ $t('nav.itineraries') }}</span>
               </NuxtLink>
             </UiDropdownMenuItem>
             <UiDropdownMenuItem as-child>

@@ -986,34 +986,39 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "auth-social-provider-callback",
 		path: "/auth/social/:provider()/callback",
-		component: () => import('../build/callback-dlcjS5xR.mjs')
+		component: () => import('../build/callback-tk1rwfGG.mjs')
 	},
 	{
 		name: "auth-login",
 		path: "/auth/login",
 		alias: ["/login"],
-		component: () => import('../build/login-LDYdNq54.mjs')
+		component: () => import('../build/login-BY38Nmxz.mjs')
 	},
 	{
 		name: "auth-register",
 		path: "/auth/register",
 		alias: ["/register"],
-		component: () => import('../build/register-CmNtBGsh.mjs')
+		component: () => import('../build/register-D19osb06.mjs')
 	},
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-oLLq-cY3.mjs')
+		component: () => import('../build/_id_-C6_HJmu7.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-DD5Rkl0Z.mjs')
+		component: () => import('../build/_id_-oYiis5Wr.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-C403tIJU.mjs')
+		component: () => import('../build/_id_-BDEfQEKj.mjs')
+	},
+	{
+		name: "itineraries-id",
+		path: "/itineraries/:id()",
+		component: () => import('../build/_id_-CssiGh-j.mjs')
 	},
 	{
 		name: "planner-id",
@@ -1023,58 +1028,63 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-3sy8D5Qp.mjs')
+		component: () => import('../build/_id_-D9wuSDMp.mjs')
 	},
 	{
 		name: "bookings",
 		path: "/bookings",
-		component: () => import('../build/bookings-B0B329Xw.mjs')
+		component: () => import('../build/bookings-DdAa8mfb.mjs')
 	},
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-BO3o8kwh.mjs')
+		component: () => import('../build/business-DYMO52y_.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-CtGREsrO.mjs')
+		component: () => import('../build/community-ByblCkWm.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-AvnZOkYt.mjs')
+		component: () => import('../build/explore-CxBFTJV9.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-yeq4qJNg.mjs')
+		component: () => import('../build/favorites-DfScsEeB.mjs')
+	},
+	{
+		name: "itineraries",
+		path: "/itineraries",
+		component: () => import('../build/itineraries-Ssg5e8dN.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-Buq68ySx.mjs')
+		component: () => import('../build/planner-9pu0FH0v.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-BPodGDWb.mjs')
+		component: () => import('../build/profile-D5GK0hbj.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
 		alias: ["/events"],
-		component: () => import('../build/provinces-Bvmm9qOB.mjs')
+		component: () => import('../build/provinces-DQG25ioa.mjs')
 	},
 	{
 		name: "settings",
 		path: "/settings",
-		component: () => import('../build/settings-CusbFlgD.mjs')
+		component: () => import('../build/settings-DaOyMAXy.mjs')
 	},
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-CyLqRM2W.mjs')
+		component: () => import('../build/pages-C42SdYDc.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
@@ -6249,8 +6259,8 @@ function createNuxtI18nContext(nuxt, vueI18n, defaultLocale, flatJson = false) {
 		}
 		const headers = getLocaleConfig(locale)?.cacheable ? {} : { "Cache-Control": "no-cache" };
 		const url2 = joinURL(cdnPrefix(), "/_i18n", {
-			"en": "d33c9928",
-			"km": "d33c9928"
+			"en": "20a9bd8a",
+			"km": "20a9bd8a"
 		}[locale], locale, "messages.json");
 		const messages = await $fetch(url2, { headers });
 		for (const k of deliverable(messages)) i18n.mergeLocaleMessage(k, messages[k]);
@@ -6729,8 +6739,8 @@ var i18n_default = defineNuxtPlugin({
 		const localeConfigs = useLocaleConfigs();
 		localeConfigs.value = event.context.nuxtI18n?.localeConfigs || {};
 		prerenderRoutes(localeCodes.filter(isPrerenderable).map((locale) => `/_i18n/${{
-			"en": "d33c9928",
-			"km": "d33c9928"
+			"en": "20a9bd8a",
+			"km": "20a9bd8a"
 		}[locale]}/${locale}/messages.json`));
 		const i18n = createI18n(optionsI18n);
 		const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host);

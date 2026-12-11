@@ -5,6 +5,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  ArrowUpRight,
   Calendar,
   CheckCircle2,
   DollarSign,
@@ -379,6 +380,16 @@ defineExpose({ reload: loadItinerary })
       </div>
 
       <div v-if="itinerary" class="flex flex-wrap items-center gap-1.5">
+        <NuxtLink :to="`/itineraries/${itinerary.id}`">
+          <UiButton
+            variant="outline"
+            size="sm"
+            class="h-8 gap-1 border-brand-lime/50 bg-brand-lime/10 text-xs font-semibold text-foreground hover:bg-brand-lime/20"
+          >
+            <span>{{ $t('itineraries.viewFullPlan') }}</span>
+            <ArrowUpRight class="size-3.5" />
+          </UiButton>
+        </NuxtLink>
         <UiButton
           v-if="canEditThisItinerary"
           variant="brand"

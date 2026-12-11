@@ -4,12 +4,17 @@ export interface ApiItineraryTraveler {
   id: number
   name: string
   email?: string | null
+  avatar?: string | null
+  avatar_url?: string | null
 }
 
 export interface ApiItineraryAttraction {
   id: number
   name: string
+  description?: string | null
   address?: string | null
+  latitude?: string | number | null
+  longitude?: string | number | null
   image?: string | null
   image_url?: string | null
   image_urls?: string[] | null
