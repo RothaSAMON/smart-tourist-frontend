@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -37,7 +38,22 @@ const {
   deleteAttraction,
 } = useAttractionsApi()
 const { categories: apiCategories, fetchCategories } = useCategoriesApi()
-const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
+const {
+  provinces: apiProvinces,
+  isLoadingProvinces,
+  fetchProvinces,
+} = useProvincesApi()
+const provincesError = ref('')
+const hasInitialFilterQuery = Boolean(
+  String(route.query.q ?? '').trim() ||
+    String(route.query.province ?? '').trim() ||
+    String(route.query.category ?? '').trim() ||
+    String(route.query.mode ?? '').trim() === 'all',
+)
+const browseMode = ref<'provinces' | 'attractions'>(
+  hasInitialFilterQuery ? 'attractions' : 'provinces',
+)
+const hasLoadedAttractions = ref(false)
 const {
   isPrivilegedRole,
   canEditRecord,
@@ -196,16 +212,67 @@ async function loadAttractions(page = currentPage.value) {
   }
 }
 
-onMounted(() => {
-  Promise.allSettled([
+async function loadProvincesList(force = false) {
+  provincesError.value = ''
+  try {
+    await fetchProvinces(force)
+  } catch (err) {
+    const fetchErr = err as { data?: { message?: string }; message?: string }
+    provincesError.value =
+      fetchErr?.data?.message ||
+      fetchErr?.message ||
+      'Unable to load provinces from the server.'
+  }
+}
+
+async function ensureAttractionsLoaded() {
+  if (hasLoadedAttractions.value) return
+  hasLoadedAttractions.value = true
+  await Promise.allSettled([
     fetchCategories(),
     loadAttractions(currentPage.value),
   ])
+}
+
+function handleSelectProvince(province: { id: number; name: string }) {
+  selectedProvince.value = province.name
+  browseMode.value = 'attractions'
+  ensureAttractionsLoaded()
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+function handleBrowseAllAttractions() {
+  selectedProvince.value = ''
+  browseMode.value = 'attractions'
+  ensureAttractionsLoaded()
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+function handleBackToProvinces() {
+  browseMode.value = 'provinces'
+  loadProvincesList()
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+onMounted(() => {
+  if (browseMode.value === 'provinces') {
+    loadProvincesList()
+  } else {
+    ensureAttractionsLoaded()
+  }
 })
 
 watch(canViewAttractions, (allowed) => {
   if (allowed) {
-    loadAttractions(currentPage.value)
+    if (browseMode.value === 'attractions') {
+      loadAttractions(currentPage.value)
+    }
   } else {
     rawAttractions.value = []
     attractions.value = []
@@ -452,8 +519,22 @@ const pageNumbers = computed(() => {
         <span>{{ permissionNotice }}</span>
       </div>
 
-      <!-- Main 2-Column Layout: Left Sidebar Filters + Right Results -->
-      <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <!-- STEP 1: PROVINCE PICKER BENTO GRID (Default landing on /explore) -->
+      <ExploreProvincePickerBento
+        v-if="browseMode === 'provinces'"
+        :provinces="apiProvinces"
+        :is-loading="isLoadingProvinces && apiProvinces.length === 0"
+        :error-message="provincesError"
+        @select-province="handleSelectProvince"
+        @browse-all="handleBrowseAllAttractions"
+        @retry="loadProvincesList(true)"
+      />
+
+      <!-- STEP 2: ATTRACTIONS EXPLORER (2-Column Filters + Results / Map) -->
+      <div
+        v-else
+        class="mt-2 grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]"
+      >
         <!-- Left Sticky Filter Sidebar (Desktop) -->
         <aside class="hidden lg:sticky lg:top-24 lg:block">
           <UiCard class="max-h-[calc(100vh-7.5rem)] overflow-hidden py-0">
@@ -484,7 +565,18 @@ const pageNumbers = computed(() => {
         <div class="min-w-0">
           <!-- Results Toolbar -->
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- Back to All Provinces Picker -->
+              <UiButton
+                variant="outline"
+                size="sm"
+                class="h-8 gap-1.5 rounded-full px-3 text-xs font-semibold"
+                @click="handleBackToProvinces"
+              >
+                <ArrowLeft class="size-3.5" />
+                <span>All Provinces</span>
+              </UiButton>
+
               <!-- Mobile Filters Trigger -->
               <UiSheet v-model:open="mobileFiltersOpen">
                 <UiSheetTrigger as-child>

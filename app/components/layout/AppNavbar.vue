@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Building2,
   CalendarCheck2,
+  CalendarDays,
   ChevronDown,
   Heart,
   Home,
@@ -49,7 +50,7 @@ const navLinks = computed(() => [
   {
     label: t('nav.provinces'),
     to: '/provinces',
-    icon: MapPin,
+    icon: CalendarDays,
     permission: Permission.VIEW_PROVINCES,
   },
   {
@@ -96,6 +97,9 @@ onUnmounted(() => {
 
 function isActive(to: string) {
   if (to === '/') return route.path === '/'
+  if (to === '/provinces') {
+    return route.path.startsWith('/provinces') || route.path.startsWith('/events')
+  }
   return route.path.startsWith(to)
 }
 </script>

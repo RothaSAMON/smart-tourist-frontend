@@ -214,7 +214,7 @@ withDefaults(
     transform: scale(1) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+    transform: scale(1.09) translate3d(-2%, -1.2%, 0);
   }
   100% {
     transform: scale(1) translate3d(0, 0, 0);
@@ -226,7 +226,7 @@ withDefaults(
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(22px, 5px, 0);
+    transform: translate3d(38px, 8px, 0);
   }
 }
 
@@ -235,82 +235,82 @@ withDefaults(
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(-24px, 6px, 0);
+    transform: translate3d(-42px, 10px, 0);
   }
 }
 
 @keyframes hero-orb-float {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.45;
+    opacity: 0.55;
   }
   50% {
-    transform: translate3d(32px, -16px, 0) scale(1.15);
-    opacity: 0.75;
+    transform: translate3d(48px, -24px, 0) scale(1.2);
+    opacity: 0.92;
   }
 }
 
 @keyframes hero-accent-glow {
   0%, 100% {
-    text-shadow: 0 0 12px rgba(155, 224, 46, 0.25);
+    text-shadow: 0 0 12px rgba(155, 224, 46, 0.3);
   }
   50% {
-    text-shadow: 0 0 26px rgba(155, 224, 46, 0.55);
+    text-shadow: 0 0 30px rgba(155, 224, 46, 0.7);
   }
 }
 
 .hero-fade-up {
-  animation: hero-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-delay-1 {
-  animation-delay: 60ms;
+  animation-delay: 50ms;
 }
 
 .hero-delay-2 {
-  animation-delay: 180ms;
+  animation-delay: 140ms;
 }
 
 .hero-delay-3 {
-  animation-delay: 280ms;
+  animation-delay: 220ms;
 }
 
 .hero-ken-burns {
-  animation: hero-ken-burns 22s ease-in-out infinite;
+  animation: hero-ken-burns 12s ease-in-out infinite;
   will-change: transform;
 }
 
 .hero-hill-back {
-  animation: hero-hill-drift-a 18s ease-in-out infinite;
+  animation: hero-hill-drift-a 9s ease-in-out infinite;
   will-change: transform;
 }
 
 .hero-hill-mid {
-  animation: hero-hill-drift-b 14s ease-in-out infinite;
+  animation: hero-hill-drift-b 7s ease-in-out infinite;
   will-change: transform;
 }
 
 .hero-hill-front-l {
-  animation: hero-hill-drift-a 12s ease-in-out infinite;
+  animation: hero-hill-drift-a 6s ease-in-out infinite;
   will-change: transform;
 }
 
 .hero-hill-front-r {
-  animation: hero-hill-drift-b 16s ease-in-out infinite;
+  animation: hero-hill-drift-b 8s ease-in-out infinite;
   will-change: transform;
 }
 
 .hero-orb-1 {
-  animation: hero-orb-float 11s ease-in-out infinite;
+  animation: hero-orb-float 5.5s ease-in-out infinite;
 }
 
 .hero-orb-2 {
-  animation: hero-orb-float 14s ease-in-out infinite reverse;
+  animation: hero-orb-float 7s ease-in-out infinite reverse;
 }
 
 .hero-accent-shimmer {
   display: inline-block;
-  animation: hero-accent-glow 4s ease-in-out infinite;
+  animation: hero-accent-glow 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -33,6 +34,7 @@ useHead({
   title: 'Businesses & Local Services — RokMerl',
 })
 
+const route = useRoute()
 const { user: authUser } = useAuth()
 const {
   isPrivilegedRole,
@@ -44,7 +46,22 @@ const {
   canEditBusinesses,
   canDeleteBusinesses,
 } = usePermissions()
-const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
+const {
+  provinces: apiProvinces,
+  isLoadingProvinces,
+  fetchProvinces,
+} = useProvincesApi()
+const provincesError = ref('')
+const hasInitialFilterQuery = Boolean(
+  String(route.query.q ?? '').trim() ||
+    String(route.query.province ?? '').trim() ||
+    String(route.query.category ?? '').trim() ||
+    String(route.query.mode ?? '').trim() === 'all',
+)
+const browseMode = ref<'provinces' | 'businesses'>(
+  hasInitialFilterQuery ? 'businesses' : 'provinces',
+)
+const hasLoadedBusinesses = ref(false)
 const {
   fetchBusinesses,
   createBusiness,
@@ -58,9 +75,9 @@ const paginationMeta = ref<ApiPaginationMeta | null>(null)
 const currentPage = ref(1)
 const isLoading = ref(true)
 const errorMessage = ref('')
-const searchQuery = ref('')
-const selectedProvince = ref('')
-const selectedCategory = ref('')
+const searchQuery = ref(String(route.query.q ?? ''))
+const selectedProvince = ref(String(route.query.province ?? ''))
+const selectedCategory = ref(String(route.query.category ?? ''))
 
 const formSheetOpen = ref(false)
 const editingBusiness = ref<ApiBusiness | null>(null)
@@ -153,13 +170,64 @@ async function loadBusinesses(page = currentPage.value) {
   }
 }
 
+async function loadProvincesList(force = false) {
+  provincesError.value = ''
+  try {
+    await fetchProvinces(force)
+  } catch (err) {
+    const fetchErr = err as { data?: { message?: string }; message?: string }
+    provincesError.value =
+      fetchErr?.data?.message ||
+      fetchErr?.message ||
+      'Unable to load provinces from the server.'
+  }
+}
+
+async function ensureBusinessesLoaded() {
+  if (hasLoadedBusinesses.value) return
+  hasLoadedBusinesses.value = true
+  await loadBusinesses(1)
+}
+
+function handleSelectProvince(province: { id: number; name: string }) {
+  selectedProvince.value = province.name
+  browseMode.value = 'businesses'
+  ensureBusinessesLoaded()
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+function handleBrowseAllBusinesses() {
+  selectedProvince.value = ''
+  browseMode.value = 'businesses'
+  ensureBusinessesLoaded()
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+function handleBackToProvinces() {
+  browseMode.value = 'provinces'
+  loadProvincesList()
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
 onMounted(() => {
-  loadBusinesses(1)
+  if (browseMode.value === 'provinces') {
+    loadProvincesList()
+  } else {
+    ensureBusinessesLoaded()
+  }
 })
 
 watch(canViewBusinesses, (allowed) => {
   if (allowed) {
-    loadBusinesses(currentPage.value)
+    if (browseMode.value === 'businesses') {
+      loadBusinesses(currentPage.value)
+    }
   } else {
     apiBusinesses.value = []
     paginationMeta.value = null
@@ -357,6 +425,22 @@ async function handleConfirmDelete() {
         <span>{{ permissionNotice }}</span>
       </div>
 
+      <!-- STEP 1: PROVINCE PICKER BENTO GRID (Default landing on /business) -->
+      <ExploreProvincePickerBento
+        v-if="browseMode === 'provinces'"
+        :provinces="apiProvinces"
+        :is-loading="isLoadingProvinces && apiProvinces.length === 0"
+        :error-message="provincesError"
+        browse-all-label="Browse all businesses"
+        :show-attraction-count="false"
+        card-hint-label="Explore local businesses"
+        @select-province="handleSelectProvince"
+        @browse-all="handleBrowseAllBusinesses"
+        @retry="loadProvincesList(true)"
+      />
+
+      <!-- STEP 2: BUSINESSES EXPLORER (Filters + Business Cards + Pagination) -->
+      <template v-else>
       <!-- Compact Filter Bar -->
       <div class="space-y-3">
         <!-- Row 1: Search + Province + Reset -->
@@ -441,15 +525,27 @@ async function handleConfirmDelete() {
 
       <!-- Results Toolbar -->
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-        <p class="text-xs text-muted-foreground sm:text-sm">
-          {{ $t('business.showing') }}
-          <span class="font-semibold text-foreground">{{ filteredBusinesses.length }}</span>
-          {{ $t('business.businesses') }}
-          <span v-if="paginationMeta">
-            ({{ paginationMeta.current_page }} / {{ paginationMeta.last_page }} ·
-            {{ paginationMeta.total }})
-          </span>
-        </p>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <UiButton
+            variant="outline"
+            size="sm"
+            class="h-8 gap-1.5 rounded-full px-3 text-xs font-semibold"
+            @click="handleBackToProvinces"
+          >
+            <ArrowLeft class="size-3.5" />
+            <span>All Provinces</span>
+          </UiButton>
+
+          <p class="text-xs text-muted-foreground sm:text-sm">
+            {{ $t('business.showing') }}
+            <span class="font-semibold text-foreground">{{ filteredBusinesses.length }}</span>
+            {{ $t('business.businesses') }}
+            <span v-if="paginationMeta">
+              ({{ paginationMeta.current_page }} / {{ paginationMeta.last_page }} ·
+              {{ paginationMeta.total }})
+            </span>
+          </p>
+        </div>
 
         <UiButton
           v-if="canCreateBusinesses"
@@ -733,6 +829,7 @@ async function handleConfirmDelete() {
           <ChevronRight class="size-4" />
         </UiButton>
       </nav>
+      </template>
 
       <!-- Create / Edit Business Sheet -->
       <BusinessFormSheet
