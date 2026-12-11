@@ -48,16 +48,23 @@ const emit = defineEmits<{
         class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"
       />
 
-      <!-- Top-Left Category & Photo Count Pills -->
-      <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5">
+      <!-- Top-Left Category & Photo Count Pills (stacked cleanly to never collide with top-right actions) -->
+      <div
+        class="pointer-events-none absolute top-3.5 left-3.5 flex flex-col items-start gap-1.5"
+        :class="
+          props.canEdit || props.canDelete
+            ? 'max-w-[calc(100%-9.75rem)]'
+            : 'max-w-[calc(100%-5.5rem)]'
+        "
+      >
         <span
-          class="rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
+          class="max-w-full truncate rounded-full bg-black/45 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
         >
           {{ attraction.category }}
         </span>
         <span
           v-if="attraction.gallery.length > 1"
-          class="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
+          class="rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-semibold text-white/95 backdrop-blur-md"
         >
           {{ attraction.gallery.length }} photos
         </span>

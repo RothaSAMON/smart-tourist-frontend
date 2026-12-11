@@ -400,34 +400,34 @@ onUnmounted(() => {
           </UiButton>
         </div>
 
-        <!-- Events Loading Skeleton -->
+        <!-- Events Loading Skeleton (2-Col Mobile, 3-Col Desktop) -->
         <div
           v-else-if="isLoadingEvents"
-          class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
         >
-          <UiCard v-for="n in 6" :key="n" class="overflow-hidden pt-0">
-            <UiSkeleton class="h-48 w-full rounded-none" />
-            <UiCardHeader class="space-y-2 pb-2">
-              <UiSkeleton class="h-5 w-3/4 rounded-lg" />
-              <UiSkeleton class="h-3.5 w-full rounded-md" />
-              <UiSkeleton class="h-3.5 w-2/3 rounded-md" />
-            </UiCardHeader>
-            <UiCardFooter class="justify-between border-t border-border/60 pt-3">
-              <UiSkeleton class="h-4 w-28 rounded-md" />
-              <UiSkeleton class="h-4 w-20 rounded-md" />
-            </UiCardFooter>
+          <UiCard v-for="n in 6" :key="n" class="gap-0 overflow-hidden rounded-2xl py-0 sm:rounded-3xl">
+            <UiSkeleton class="h-32 w-full rounded-none sm:h-48" />
+            <div class="space-y-2 p-3 sm:p-5">
+              <UiSkeleton class="h-4 w-3/4 rounded-lg sm:h-5" />
+              <UiSkeleton class="h-3 w-full rounded-md" />
+              <UiSkeleton class="h-3 w-2/3 rounded-md" />
+            </div>
+            <div class="flex items-center justify-between border-t border-border/60 px-3 py-2.5 sm:px-5 sm:py-3.5">
+              <UiSkeleton class="h-3.5 w-20 rounded-md sm:w-28" />
+              <UiSkeleton class="h-3.5 w-6 rounded-md sm:w-20" />
+            </div>
           </UiCard>
         </div>
 
-        <!-- Events Grid -->
+        <!-- Events Grid (2-Col Mobile, 3-Col Desktop) -->
         <div
           v-else-if="events.length > 0"
-          class="animate-stagger grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          class="animate-stagger grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
         >
           <UiCard
             v-for="item in events"
             :key="item.id"
-            class="group flex h-full flex-col justify-between overflow-hidden rounded-3xl pt-0 transition-all duration-200"
+            class="group flex h-full flex-col justify-between gap-0 overflow-hidden rounded-2xl py-0 transition-all duration-200 sm:rounded-3xl"
             :class="
               canPreviewEvents
                 ? 'cursor-pointer hover:-translate-y-0.5 hover:border-brand-lime hover:shadow-md'
@@ -437,7 +437,7 @@ onUnmounted(() => {
           >
             <div>
               <!-- Event Image & Badges -->
-              <div class="relative h-48 w-full overflow-hidden bg-muted">
+              <div class="relative h-32 w-full overflow-hidden bg-muted sm:h-48">
                 <img
                   v-if="item.image_url"
                   :src="item.image_url"
@@ -449,21 +449,21 @@ onUnmounted(() => {
                   v-else
                   class="flex size-full items-center justify-center bg-gradient-to-br from-[#0a3a26] via-[#155e25] to-[#2c921c] text-white/90"
                 >
-                  <Calendar class="size-9" />
+                  <Calendar class="size-7 sm:size-9" />
                 </div>
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
 
                 <!-- Top Left: Status + Province Badge -->
-                <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                <div class="absolute top-2.5 left-2.5 flex max-w-[calc(100%-4rem)] flex-wrap items-center gap-1 sm:top-3 sm:left-3 sm:gap-1.5">
                   <span
-                    class="rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase shadow-xs"
+                    class="rounded-full px-2 py-0.5 text-[9px] font-bold tracking-wide uppercase shadow-xs sm:px-2.5 sm:text-[10px]"
                     :class="getEventStatus(item).badgeClass"
                   >
                     {{ getEventStatus(item).label }}
                   </span>
                   <span
                     v-if="item.province?.name"
-                    class="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-neutral-900 shadow-xs"
+                    class="hidden items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-neutral-900 shadow-xs sm:inline-flex"
                   >
                     <MapPin class="size-2.5 text-brand-forest" />
                     {{ item.province.name }}
@@ -471,42 +471,50 @@ onUnmounted(() => {
                 </div>
 
                 <!-- Top Right: Favorite -->
-                <div class="absolute top-3 right-3" @click.stop>
+                <div class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3" @click.stop>
                   <CommonFavoriteButton
-                    favoritable-type="event"
-                    :favoritable-id="item.id"
+                    type="event"
+                    :id="item.id"
                     :initial-favorited="Boolean(item.is_favorited)"
                     :initial-count="item.favorites_count ?? 0"
-                    size="sm"
-                    @changed="(state) => syncEventFavoriteState(item.id, state)"
+                    variant="overlay"
+                    show-count
                   />
                 </div>
 
                 <!-- Bottom Left: Date Pill -->
-                <div class="absolute bottom-3 left-3">
-                  <span class="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-                    <Calendar class="size-3 text-brand-lime" />
-                    {{ formatDateRange(item.start_date, item.end_date) }}
+                <div class="absolute right-2.5 bottom-2.5 left-2.5 sm:right-3 sm:bottom-3 sm:left-3">
+                  <span class="inline-flex max-w-full items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px]">
+                    <Calendar class="size-2.5 shrink-0 text-brand-lime sm:size-3" />
+                    <span class="truncate">{{ formatDateRange(item.start_date, item.end_date) }}</span>
                   </span>
                 </div>
               </div>
 
-              <UiCardHeader class="pb-2">
-                <UiCardTitle class="line-clamp-2 text-lg leading-snug">
+              <!-- Modern Spaced Body -->
+              <div class="space-y-1.5 p-3 sm:space-y-2 sm:p-5">
+                <p
+                  v-if="item.province?.name"
+                  class="text-[10px] font-bold tracking-wider text-brand-forest uppercase sm:hidden dark:text-brand-lime"
+                >
+                  {{ item.province.name }}
+                </p>
+                <h3 class="line-clamp-2 text-sm leading-snug font-bold tracking-tight text-foreground sm:text-lg">
                   {{ item.title }}
-                </UiCardTitle>
-                <UiCardDescription
+                </h3>
+                <p
                   v-if="item.description"
-                  class="line-clamp-2 text-xs leading-relaxed"
+                  class="line-clamp-2 text-[11px] leading-relaxed text-muted-foreground sm:text-xs"
                 >
                   {{ item.description }}
-                </UiCardDescription>
-              </UiCardHeader>
+                </p>
+              </div>
             </div>
 
-            <UiCardFooter class="justify-between gap-2 border-t border-border/60 pt-3 text-xs">
+            <!-- Clean Footer Bar -->
+            <div class="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2.5 text-[11px] sm:px-5 sm:py-3.5 sm:text-xs">
               <span class="inline-flex min-w-0 items-center gap-1 truncate text-muted-foreground">
-                <MapPin class="size-3.5 shrink-0" />
+                <MapPin class="size-3 shrink-0 sm:size-3.5" />
                 <span class="truncate">{{ item.location || item.province?.name || 'Cambodia' }}</span>
               </span>
 
@@ -514,10 +522,10 @@ onUnmounted(() => {
                 v-if="canPreviewEvents"
                 class="inline-flex shrink-0 items-center gap-1 font-semibold text-foreground transition-transform group-hover:translate-x-0.5"
               >
-                {{ $t('provinces.viewEventDetails') }}
+                <span class="hidden sm:inline">{{ $t('provinces.viewEventDetails') }}</span>
                 <ArrowUpRight class="size-3.5" />
               </span>
-            </UiCardFooter>
+            </div>
           </UiCard>
         </div>
 
@@ -584,11 +592,11 @@ onUnmounted(() => {
       </div>
     </main>
 
-    <!-- Event Detail Dialog -->
-    <UiDialog v-model:open="detailDialogOpen">
-      <UiDialogContent class="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+    <!-- Event Detail Sheet -->
+    <UiSheet v-model:open="detailDialogOpen">
+      <UiSheetContent side="right" class="w-full overflow-y-auto p-0 sm:max-w-xl">
         <template v-if="selectedEventDetail">
-          <div class="relative -mx-6 -mt-6 mb-4 h-56 overflow-hidden bg-muted">
+          <div class="relative h-56 w-full overflow-hidden bg-muted">
             <img
               v-if="selectedEventDetail.image_url"
               :src="selectedEventDetail.image_url"
@@ -619,71 +627,76 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <UiDialogHeader>
-            <UiDialogTitle class="text-xl leading-snug">
-              {{ selectedEventDetail.title }}
-            </UiDialogTitle>
-            <UiDialogDescription v-if="isLoadingEventDetail" class="flex items-center gap-1.5 text-xs">
-              <Loader2 class="size-3.5 animate-spin" />
-              Loading details...
-            </UiDialogDescription>
-          </UiDialogHeader>
+          <div class="space-y-4 p-6">
+            <UiSheetHeader class="p-0 text-left">
+              <UiSheetTitle class="text-xl leading-snug">
+                {{ selectedEventDetail.title }}
+              </UiSheetTitle>
+              <UiSheetDescription v-if="isLoadingEventDetail" class="flex items-center gap-1.5 text-xs">
+                <Loader2 class="size-3.5 animate-spin" />
+                Loading details...
+              </UiSheetDescription>
+            </UiSheetHeader>
 
-          <p v-if="eventDetailError" class="text-xs text-destructive">
-            {{ eventDetailError }}
-          </p>
-
-          <div class="mt-2 grid grid-cols-1 gap-3 rounded-2xl border border-border bg-muted/40 p-3.5 text-xs sm:grid-cols-2">
-            <div class="flex items-start gap-2">
-              <Calendar class="mt-0.5 size-4 shrink-0 text-primary" />
-              <div>
-                <p class="font-semibold text-foreground">{{ $t('provinces.dates') }}</p>
-                <p class="text-muted-foreground">
-                  {{ formatDateRange(selectedEventDetail.start_date, selectedEventDetail.end_date) }}
-                </p>
-              </div>
-            </div>
-            <div class="flex items-start gap-2">
-              <MapPin class="mt-0.5 size-4 shrink-0 text-primary" />
-              <div>
-                <p class="font-semibold text-foreground">{{ $t('provinces.location') }}</p>
-                <p class="text-muted-foreground">
-                  {{ selectedEventDetail.location || selectedEventDetail.province?.name || 'Cambodia' }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="selectedEventDetail.description" class="mt-3 space-y-1.5">
-            <h4 class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              {{ $t('provinces.aboutEvent') }}
-            </h4>
-            <p class="text-sm leading-relaxed whitespace-pre-line text-foreground/90">
-              {{ selectedEventDetail.description }}
+            <p v-if="eventDetailError" class="text-xs text-destructive">
+              {{ eventDetailError }}
             </p>
+
+            <div class="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-muted/40 p-3.5 text-xs sm:grid-cols-2">
+              <div class="flex items-start gap-2">
+                <Calendar class="mt-0.5 size-4 shrink-0 text-primary" />
+                <div>
+                  <p class="font-semibold text-foreground">{{ $t('provinces.dates') }}</p>
+                  <p class="text-muted-foreground">
+                    {{ formatDateRange(selectedEventDetail.start_date, selectedEventDetail.end_date) }}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-start gap-2">
+                <MapPin class="mt-0.5 size-4 shrink-0 text-primary" />
+                <div>
+                  <p class="font-semibold text-foreground">{{ $t('provinces.location') }}</p>
+                  <p class="text-muted-foreground">
+                    {{ selectedEventDetail.location || selectedEventDetail.province?.name || 'Cambodia' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="selectedEventDetail.description" class="space-y-1.5">
+              <h4 class="text-xs font-bold tracking-wider text-muted-foreground uppercase">
+                {{ $t('provinces.aboutEvent') }}
+              </h4>
+              <p class="text-sm leading-relaxed whitespace-pre-line text-foreground/90">
+                {{ selectedEventDetail.description }}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4">
+              <CommonFavoriteButton
+                type="event"
+                :id="selectedEventDetail.id"
+                :initial-favorited="Boolean(selectedEventDetail.is_favorited)"
+                :initial-count="selectedEventDetail.favorites_count ?? 0"
+                variant="outline"
+                show-count
+                show-label
+              />
+
+              <NuxtLink
+                v-if="selectedEventDetail.province?.id && canPreviewProvinces"
+                :to="`/provinces/${selectedEventDetail.province.id}`"
+                class="inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-4 py-2 text-xs font-bold text-brand-lime-foreground transition-opacity hover:opacity-90"
+                @click="detailDialogOpen = false"
+              >
+                <span>{{ $t('provinces.eventsIn') }} {{ selectedEventDetail.province.name }}</span>
+                <ArrowUpRight class="size-3.5" />
+              </NuxtLink>
+            </div>
           </div>
-
-          <UiDialogFooter class="mt-4 flex-row items-center justify-between gap-2">
-            <CommonFavoriteButton
-              favoritable-type="event"
-              :favoritable-id="selectedEventDetail.id"
-              :initial-favorited="Boolean(selectedEventDetail.is_favorited)"
-              :initial-count="selectedEventDetail.favorites_count ?? 0"
-              @changed="(state) => syncEventFavoriteState(selectedEventDetail!.id, state)"
-            />
-
-            <NuxtLink
-              v-if="selectedEventDetail.province?.id && canPreviewProvinces"
-              :to="`/provinces/${selectedEventDetail.province.id}`"
-              class="inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-4 py-2 text-xs font-bold text-brand-lime-foreground transition-opacity hover:opacity-90"
-            >
-              <span>{{ $t('provinces.eventsIn') }} {{ selectedEventDetail.province.name }}</span>
-              <ArrowUpRight class="size-3.5" />
-            </NuxtLink>
-          </UiDialogFooter>
         </template>
-      </UiDialogContent>
-    </UiDialog>
+      </UiSheetContent>
+    </UiSheet>
 
     <LayoutAppFooter />
   </div>

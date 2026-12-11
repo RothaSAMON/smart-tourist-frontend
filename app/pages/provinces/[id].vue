@@ -452,151 +452,134 @@ onUnmounted(() => {
             </UiButton>
           </div>
 
-          <!-- Loading Skeleton -->
+          <!-- Loading Skeleton (2-Col Mobile, 3-Col Desktop) -->
           <div
             v-else-if="isLoadingEvents"
-            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
           >
             <UiCard
               v-for="n in 6"
               :key="n"
-              class="overflow-hidden pt-0"
+              class="gap-0 overflow-hidden rounded-2xl py-0 sm:rounded-3xl"
             >
               <div class="relative">
-                <UiSkeleton class="h-44 w-full rounded-none" />
-                <UiSkeleton class="absolute bottom-3 left-3 h-11 w-12 rounded-xl" />
-                <UiSkeleton class="absolute top-3 right-3 h-5 w-16 rounded-full" />
+                <UiSkeleton class="h-32 w-full rounded-none sm:h-48" />
+                <UiSkeleton class="absolute bottom-2.5 left-2.5 h-9 w-10 rounded-xl sm:bottom-3 sm:left-3 sm:h-11 sm:w-12" />
+                <UiSkeleton class="absolute top-2.5 right-2.5 h-5 w-14 rounded-full sm:top-3 sm:right-3 sm:w-16" />
               </div>
-              <UiCardHeader class="space-y-2 pb-2">
-                <UiSkeleton class="h-5 w-20 rounded-full" />
-                <UiSkeleton class="h-5 w-4/5 rounded-lg" />
-              </UiCardHeader>
-              <UiCardContent class="space-y-2">
-                <UiSkeleton class="h-3.5 w-full rounded-md" />
-                <UiSkeleton class="h-3.5 w-2/3 rounded-md" />
-                <UiSkeleton class="h-3.5 w-1/2 rounded-md" />
-              </UiCardContent>
-              <UiCardFooter class="border-t border-border/60 pt-3">
-                <UiSkeleton class="h-8 w-full rounded-full" />
-              </UiCardFooter>
+              <div class="space-y-2 p-3 sm:p-5">
+                <UiSkeleton class="h-4 w-4/5 rounded-lg sm:h-5" />
+                <UiSkeleton class="h-3 w-full rounded-md" />
+                <UiSkeleton class="h-3 w-2/3 rounded-md" />
+              </div>
+              <div class="border-t border-border/60 px-3 py-2.5 sm:px-5 sm:py-3.5">
+                <UiSkeleton class="h-7 w-full rounded-full sm:h-8" />
+              </div>
             </UiCard>
           </div>
 
-          <!-- Events Grid -->
+          <!-- Events Grid (2-Col Mobile, 3-Col Desktop) -->
           <div
             v-else-if="events.length > 0"
-            class="animate-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            class="animate-stagger grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
           >
             <UiCard
               v-for="eventItem in events"
               :key="eventItem.id"
-              class="group justify-between overflow-hidden pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-brand-lime hover:shadow-md"
+              class="group flex h-full flex-col justify-between gap-0 overflow-hidden rounded-2xl py-0 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-lime hover:shadow-md sm:rounded-3xl"
+              :class="canPreviewEvents ? 'cursor-pointer' : ''"
+              @click="canPreviewEvents && openEventDetail(eventItem)"
             >
-              <!-- Event Cover Image (image_url) -->
-              <div class="relative h-44 w-full overflow-hidden bg-muted">
-                <img
-                  v-if="eventItem.image_url"
-                  :src="eventItem.image_url"
-                  :alt="eventItem.title"
-                  loading="lazy"
-                  class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div
-                  v-else
-                  class="flex size-full items-center justify-center bg-gradient-to-br from-[#0a3a26] via-[#155e25] to-[#2c921c] text-white/85"
-                >
-                  <Calendar class="size-8" />
-                </div>
-
-                <div
-                  class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15"
-                />
-
-                <!-- Date Badge Overlay -->
-                <div
-                  class="absolute bottom-3 left-3 flex w-12 flex-col items-center justify-center rounded-xl bg-white/95 py-1 text-center text-neutral-900 shadow-sm backdrop-blur-xs"
-                >
-                  <span class="text-[9px] font-bold tracking-wider text-neutral-500 uppercase">
-                    {{ getMonthShort(eventItem.start_date) }}
-                  </span>
-                  <span class="text-base leading-tight font-bold">
-                    {{ getDayNumber(eventItem.start_date) }}
-                  </span>
-                </div>
-
-                <!-- Favorite Toggle Overlay (Top-Left) -->
-                <div class="absolute top-3 left-3 z-10">
-                  <CommonFavoriteButton
-                    type="event"
-                    :id="eventItem.id"
-                    :initial-favorited="eventItem.is_favorited"
-                    :initial-count="eventItem.favorites_count"
-                    variant="overlay"
-                    show-count
+              <div>
+                <!-- Event Cover Image (image_url) -->
+                <div class="relative h-32 w-full overflow-hidden bg-muted sm:h-48">
+                  <img
+                    v-if="eventItem.image_url"
+                    :src="eventItem.image_url"
+                    :alt="eventItem.title"
+                    loading="lazy"
+                    class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
+                  <div
+                    v-else
+                    class="flex size-full items-center justify-center bg-gradient-to-br from-[#0a3a26] via-[#155e25] to-[#2c921c] text-white/85"
+                  >
+                    <Calendar class="size-7 sm:size-8" />
+                  </div>
+
+                  <div
+                    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15"
+                  />
+
+                  <!-- Date Badge Overlay -->
+                  <div
+                    class="absolute bottom-2.5 left-2.5 flex w-10 flex-col items-center justify-center rounded-xl bg-white/95 py-0.5 text-center text-neutral-900 shadow-sm backdrop-blur-xs sm:bottom-3 sm:left-3 sm:w-12 sm:py-1"
+                  >
+                    <span class="text-[8px] font-bold tracking-wider text-neutral-500 uppercase sm:text-[9px]">
+                      {{ getMonthShort(eventItem.start_date) }}
+                    </span>
+                    <span class="text-sm leading-tight font-bold sm:text-base">
+                      {{ getDayNumber(eventItem.start_date) }}
+                    </span>
+                  </div>
+
+                  <!-- Favorite Toggle Overlay (Top-Left) -->
+                  <div class="absolute top-2.5 left-2.5 z-10 sm:top-3 sm:left-3" @click.stop>
+                    <CommonFavoriteButton
+                      type="event"
+                      :id="eventItem.id"
+                      :initial-favorited="eventItem.is_favorited"
+                      :initial-count="eventItem.favorites_count"
+                      variant="overlay"
+                      show-count
+                    />
+                  </div>
+
+                  <!-- Status Pill Overlay -->
+                  <span
+                    class="absolute top-2.5 right-2.5 inline-flex items-center rounded-full border px-2 py-0.5 text-[9px] font-semibold backdrop-blur-xs sm:top-3 sm:right-3 sm:px-2.5 sm:text-[11px]"
+                    :class="getEventStatus(eventItem).badgeClass"
+                  >
+                    {{ getEventStatus(eventItem).label }}
+                  </span>
                 </div>
 
-                <!-- Status Pill Overlay -->
-                <span
-                  class="absolute top-3 right-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs"
-                  :class="getEventStatus(eventItem).badgeClass"
-                >
-                  {{ getEventStatus(eventItem).label }}
-                </span>
+                <!-- Modern Spaced Body -->
+                <div class="space-y-2 p-3 sm:space-y-2.5 sm:p-5">
+                  <h3 class="line-clamp-2 text-sm leading-snug font-bold tracking-tight text-foreground sm:text-base">
+                    {{ eventItem.title }}
+                  </h3>
+
+                  <p
+                    v-if="eventItem.description"
+                    class="line-clamp-2 text-[11px] leading-relaxed text-muted-foreground sm:text-xs"
+                  >
+                    {{ eventItem.description }}
+                  </p>
+
+                  <div class="space-y-1 pt-0.5 text-[11px] text-muted-foreground sm:space-y-1.5 sm:text-xs">
+                    <p class="flex items-center gap-1.5 text-foreground/85">
+                      <Calendar class="size-3 shrink-0 text-muted-foreground sm:size-3.5" />
+                      <span class="truncate">{{ formatDateRange(eventItem.start_date, eventItem.end_date) }}</span>
+                    </p>
+                    <p
+                      v-if="eventItem.location"
+                      class="flex items-center gap-1.5"
+                    >
+                      <MapPin class="size-3 shrink-0 sm:size-3.5" />
+                      <span class="truncate">{{ eventItem.location }}</span>
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <UiCardHeader class="pb-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <UiBadge
-                    v-if="eventItem.province?.name"
-                    variant="secondary"
-                    class="text-[11px]"
-                  >
-                    {{ eventItem.province.name }}
-                  </UiBadge>
-                </div>
-
-                <UiCardTitle class="mt-1.5 line-clamp-2 text-base leading-snug">
-                  {{ eventItem.title }}
-                </UiCardTitle>
-              </UiCardHeader>
-
-              <UiCardContent class="space-y-2.5 text-xs text-muted-foreground">
-                <p
-                  v-if="eventItem.description"
-                  class="line-clamp-2 leading-relaxed"
-                >
-                  {{ eventItem.description }}
-                </p>
-
-                <div class="space-y-1.5 pt-1">
-                  <p class="flex items-center gap-1.5 text-foreground/85">
-                    <Calendar class="size-3.5 shrink-0 text-muted-foreground" />
-                    <span>{{ formatDateRange(eventItem.start_date, eventItem.end_date) }}</span>
-                  </p>
-                  <p
-                    v-if="eventItem.location"
-                    class="flex items-start gap-1.5"
-                  >
-                    <MapPin class="mt-0.5 size-3.5 shrink-0" />
-                    <span class="line-clamp-1">{{ eventItem.location }}</span>
-                  </p>
-                </div>
-              </UiCardContent>
-
-              <UiCardFooter
+              <div
                 v-if="canPreviewEvents"
-                class="justify-end border-t border-border/60 pt-3"
+                class="flex items-center justify-between border-t border-border/60 px-3 py-2.5 text-[11px] font-semibold text-foreground sm:px-5 sm:py-3.5 sm:text-xs"
               >
-                <UiButton
-                  variant="outline"
-                  size="sm"
-                  class="w-full text-xs font-semibold"
-                  @click="openEventDetail(eventItem)"
-                >
-                  {{ $t('provinces.viewEventDetails') }}
-                </UiButton>
-              </UiCardFooter>
+                <span class="truncate">{{ $t('provinces.viewEventDetails') }}</span>
+                <ArrowUpRight class="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </div>
             </UiCard>
           </div>
 

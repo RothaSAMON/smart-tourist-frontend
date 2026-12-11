@@ -1003,7 +1003,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_-Ipx9QL3-.mjs')
+		component: () => import('../build/_id_-BJ3zaQHc.mjs')
 	},
 	{
 		name: "businesses-id",
@@ -1028,7 +1028,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-D4Zi2L3G.mjs')
+		component: () => import('../build/_id_-Cwk0CFkZ.mjs')
 	},
 	{
 		name: "bookings",
@@ -1048,7 +1048,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-BUXpQmAM.mjs')
+		component: () => import('../build/explore-D7qV_JWN.mjs')
 	},
 	{
 		name: "favorites",
@@ -1074,7 +1074,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 		name: "provinces",
 		path: "/provinces",
 		alias: ["/events"],
-		component: () => import('../build/provinces-CGWpDGRX.mjs')
+		component: () => import('../build/provinces-BgtJ7w3J.mjs')
 	},
 	{
 		name: "settings",
