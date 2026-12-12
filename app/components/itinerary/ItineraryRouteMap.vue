@@ -25,11 +25,15 @@ const props = withDefaults(
     selectedStopId?: number | null
     heightClass?: string
     showHeader?: boolean
+    showRouteLine?: boolean
+    showFooter?: boolean
   }>(),
   {
     selectedStopId: null,
     heightClass: 'h-[420px] lg:h-[460px]',
     showHeader: true,
+    showRouteLine: true,
+    showFooter: true,
   },
 )
 
@@ -152,7 +156,7 @@ function renderStopsOnMap(fitToBounds = false) {
     marker.addTo(markersLayer)
   }
 
-  if (coords.length >= 2) {
+  if (props.showRouteLine && coords.length >= 2) {
     polylineInstance = L.polyline(coords, {
       color: '#9be02e',
       weight: 4,
@@ -368,7 +372,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Footer Disclaimer -->
-    <p class="mt-3 text-xs leading-relaxed text-muted-foreground">
+    <p v-if="showFooter" class="mt-3 text-xs leading-relaxed text-muted-foreground">
       {{ $t('itineraries.mapDisclaimer') }}
     </p>
   </div>

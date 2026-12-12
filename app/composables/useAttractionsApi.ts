@@ -150,13 +150,37 @@ export function useAttractionsApi() {
     return fd
   }
 
-  async function fetchAttractions(page = 1) {
+  async function fetchAttractions(
+    page = 1,
+    filters?: {
+      province_id?: number | string
+      category_id?: number | string
+      search?: string
+    },
+  ) {
+    const query: Record<string, string | number> = { page }
+    if (
+      filters?.province_id !== undefined &&
+      String(filters.province_id).trim() !== ''
+    ) {
+      query.province_id = filters.province_id
+    }
+    if (
+      filters?.category_id !== undefined &&
+      String(filters.category_id).trim() !== ''
+    ) {
+      query.category_id = filters.category_id
+    }
+    if (filters?.search && filters.search.trim() !== '') {
+      query.search = filters.search.trim()
+    }
+
     const response = await $fetch<ApiAttractionsListResponse>(
       `${getApiBase()}/attractions`,
       {
         method: 'GET',
         headers: getAuthHeaders(),
-        query: { page },
+        query,
       },
     )
 

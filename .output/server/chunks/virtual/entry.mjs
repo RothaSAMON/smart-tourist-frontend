@@ -1003,22 +1003,22 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "attractions-id",
 		path: "/attractions/:id()",
-		component: () => import('../build/_id_--Rck8W3J.mjs')
+		component: () => import('../build/_id_-AguGVS6T.mjs')
 	},
 	{
 		name: "businesses-id",
 		path: "/businesses/:id()",
-		component: () => import('../build/_id_-B2LBA4DT.mjs')
+		component: () => import('../build/_id_-CSD15VLF.mjs')
 	},
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-Ce6asoMn.mjs')
+		component: () => import('../build/_id_-Ch8J6Kuk.mjs')
 	},
 	{
 		name: "itineraries-id",
 		path: "/itineraries/:id()",
-		component: () => import('../build/_id_-7iorFRza.mjs')
+		component: () => import('../build/_id_-BvlMa-X3.mjs')
 	},
 	{
 		name: "planner-id",
@@ -1038,43 +1038,43 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-DHXBmCcG.mjs')
+		component: () => import('../build/business-DXwltP92.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-Ch-obTy7.mjs')
+		component: () => import('../build/community-D1x5rq5e.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-CB9FUn-G.mjs')
+		component: () => import('../build/explore-DohmYx54.mjs')
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-Z-prpP3z.mjs')
+		component: () => import('../build/favorites-CYQjYSZI.mjs')
 	},
 	{
 		name: "itineraries",
 		path: "/itineraries",
-		component: () => import('../build/itineraries-BNT0lS06.mjs')
+		component: () => import('../build/itineraries-ChsQwTn7.mjs')
 	},
 	{
 		name: "planner",
 		path: "/planner",
-		component: () => import('../build/planner-CxPQh0L9.mjs')
+		component: () => import('../build/planner-BAj0S0T_.mjs')
 	},
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-DbeFj00M.mjs')
+		component: () => import('../build/profile-DZVID5zH.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
 		alias: ["/events"],
-		component: () => import('../build/provinces-B10fAwiF.mjs')
+		component: () => import('../build/provinces-x82Khgzp.mjs')
 	},
 	{
 		name: "settings",
@@ -1084,7 +1084,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-B81vibIF.mjs')
+		component: () => import('../build/pages-CXv9bqj5.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js

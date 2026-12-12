@@ -149,7 +149,20 @@ const formProvinceOptions = computed(() => {
   return Array.from(map.entries()).map(([value, label]) => ({ value, label }))
 })
 
-async function loadBusinesses(page = currentPage.value) {
+const selectedProvinceId = computed<number | undefined>(() => {
+  if (!selectedProvince.value) return undefined
+  const match = apiProvinces.value.find(
+    (p) => p.name.toLowerCase() === selectedProvince.value.toLowerCase(),
+  )
+  return match?.id
+})
+
+let businessSearchTimer: ReturnType<typeof setTimeout> | null = null
+
+async function loadBusinesses(
+  page = currentPage.value,
+  overrideProvinceId?: number,
+) {
   if (!canViewBusinesses.value) {
     apiBusinesses.value = []
     paginationMeta.value = null
@@ -160,7 +173,12 @@ async function loadBusinesses(page = currentPage.value) {
   isLoading.value = true
   errorMessage.value = ''
   try {
-    const res = await fetchBusinesses(page)
+    const provinceId = overrideProvinceId ?? selectedProvinceId.value
+    const res = await fetchBusinesses(page, {
+      province_id: provinceId,
+      category: selectedCategory.value || undefined,
+      search: searchQuery.value.trim() || undefined,
+    })
     apiBusinesses.value = Array.isArray(res?.items) ? res.items : []
     paginationMeta.value = res?.meta ?? null
     currentPage.value = res?.meta?.current_page ?? page
@@ -188,16 +206,20 @@ async function loadProvincesList(force = false) {
   }
 }
 
-async function ensureBusinessesLoaded() {
-  if (hasLoadedBusinesses.value) return
+let suppressFilterWatch = false
+
+async function ensureBusinessesLoaded(overrideProvinceId?: number) {
+  suppressFilterWatch = true
   hasLoadedBusinesses.value = true
-  await loadBusinesses(1)
+  currentPage.value = 1
+  await loadBusinesses(1, overrideProvinceId)
+  suppressFilterWatch = false
 }
 
 function handleSelectProvince(province: { id: number; name: string }) {
   selectedProvince.value = province.name
   browseMode.value = 'businesses'
-  ensureBusinessesLoaded()
+  ensureBusinessesLoaded(province.id)
   if (import.meta.client) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -211,6 +233,27 @@ function handleBrowseAllBusinesses() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 }
+
+watch([selectedProvince, selectedCategory], () => {
+  if (
+    suppressFilterWatch ||
+    browseMode.value !== 'businesses' ||
+    !hasLoadedBusinesses.value
+  ) {
+    return
+  }
+  currentPage.value = 1
+  loadBusinesses(1)
+})
+
+watch(searchQuery, () => {
+  if (browseMode.value !== 'businesses' || !hasLoadedBusinesses.value) return
+  if (businessSearchTimer) clearTimeout(businessSearchTimer)
+  businessSearchTimer = setTimeout(() => {
+    currentPage.value = 1
+    loadBusinesses(1)
+  }, 350)
+})
 
 function handleBackToProvinces() {
   browseMode.value = 'provinces'

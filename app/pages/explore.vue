@@ -185,7 +185,28 @@ const activeFilterCount = computed(() => {
   return count
 })
 
-async function loadAttractions(page = currentPage.value) {
+const selectedProvinceId = computed<number | undefined>(() => {
+  if (!selectedProvince.value) return undefined
+  const match = apiProvinces.value.find(
+    (p) => p.name.toLowerCase() === selectedProvince.value.toLowerCase(),
+  )
+  return match?.id
+})
+
+const selectedCategoryId = computed<number | undefined>(() => {
+  if (!selectedCategory.value) return undefined
+  const match = apiCategories.value.find(
+    (c) => c.name.toLowerCase() === selectedCategory.value.toLowerCase(),
+  )
+  return match?.id
+})
+
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
+
+async function loadAttractions(
+  page = currentPage.value,
+  overrideProvinceId?: number,
+) {
   if (!canViewAttractions.value) {
     rawAttractions.value = []
     attractions.value = []
@@ -198,7 +219,12 @@ async function loadAttractions(page = currentPage.value) {
   errorMessage.value = ''
 
   try {
-    const result = await fetchAttractions(page)
+    const provinceId = overrideProvinceId ?? selectedProvinceId.value
+    const result = await fetchAttractions(page, {
+      province_id: provinceId,
+      category_id: selectedCategoryId.value,
+      search: searchQuery.value.trim() || undefined,
+    })
     rawAttractions.value = Array.isArray(result?.raw) ? result.raw : []
     attractions.value = Array.isArray(result?.items) ? result.items : []
     paginationMeta.value = result?.meta ?? null
@@ -230,19 +256,23 @@ async function loadProvincesList(force = false) {
   }
 }
 
-async function ensureAttractionsLoaded() {
-  if (hasLoadedAttractions.value) return
+let suppressFilterWatch = false
+
+async function ensureAttractionsLoaded(overrideProvinceId?: number) {
+  suppressFilterWatch = true
   hasLoadedAttractions.value = true
+  currentPage.value = 1
   await Promise.allSettled([
-    fetchCategories(),
-    loadAttractions(currentPage.value),
+    apiCategories.value.length === 0 ? fetchCategories() : Promise.resolve(),
+    loadAttractions(1, overrideProvinceId),
   ])
+  suppressFilterWatch = false
 }
 
 function handleSelectProvince(province: { id: number; name: string }) {
   selectedProvince.value = province.name
   browseMode.value = 'attractions'
-  ensureAttractionsLoaded()
+  ensureAttractionsLoaded(province.id)
   if (import.meta.client) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -256,6 +286,27 @@ function handleBrowseAllAttractions() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 }
+
+watch([selectedProvince, selectedCategory], () => {
+  if (
+    suppressFilterWatch ||
+    browseMode.value !== 'attractions' ||
+    !hasLoadedAttractions.value
+  ) {
+    return
+  }
+  currentPage.value = 1
+  loadAttractions(1)
+})
+
+watch(searchQuery, () => {
+  if (browseMode.value !== 'attractions' || !hasLoadedAttractions.value) return
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer)
+  searchDebounceTimer = setTimeout(() => {
+    currentPage.value = 1
+    loadAttractions(1)
+  }, 350)
+})
 
 function handleBackToProvinces() {
   browseMode.value = 'provinces'

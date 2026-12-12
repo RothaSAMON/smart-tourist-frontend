@@ -116,7 +116,13 @@ export function useBusinessesApi() {
 
   async function fetchBusinesses(
     page = 1,
-    filters?: { user_id?: number | string; status?: string },
+    filters?: {
+      user_id?: number | string
+      status?: string
+      province_id?: number | string
+      category?: string
+      search?: string
+    },
   ) {
     const query: Record<string, string | number> = { page }
     if (filters?.user_id !== undefined && String(filters.user_id).trim() !== '') {
@@ -124,6 +130,18 @@ export function useBusinessesApi() {
     }
     if (filters?.status && filters.status.trim() !== '') {
       query.status = filters.status.trim()
+    }
+    if (
+      filters?.province_id !== undefined &&
+      String(filters.province_id).trim() !== ''
+    ) {
+      query.province_id = filters.province_id
+    }
+    if (filters?.category && filters.category.trim() !== '') {
+      query.category = filters.category.trim()
+    }
+    if (filters?.search && filters.search.trim() !== '') {
+      query.search = filters.search.trim()
     }
 
     const response = await $fetch<ApiBusinessesListResponse>(
