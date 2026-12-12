@@ -1,3 +1,5 @@
+import type { ApiPaginationMeta } from '@/types/attraction-api'
+
 export interface ApiCategoryItem {
   id: number
   name: string
@@ -9,6 +11,9 @@ export interface ApiCategoryItem {
 
 interface ApiCategoriesListResponse {
   data?: ApiCategoryItem[]
+  meta?: ApiPaginationMeta
+  current_page?: number
+  last_page?: number
 }
 
 interface ApiCategoryDetailResponse {
@@ -34,6 +39,28 @@ export function useCategoriesApi() {
     }
   }
 
+  async function requestCategoriesPage(page = 1) {
+    const response = await $fetch<
+      ApiCategoriesListResponse | ApiCategoryItem[]
+    >(`${getApiBase()}/categories`, {
+      method: 'GET',
+      headers: getJsonHeaders(),
+      query: page > 1 ? { page } : undefined,
+    })
+
+    const list = Array.isArray(response)
+      ? response
+      : Array.isArray(response?.data)
+        ? response.data
+        : []
+
+    const lastPage = Array.isArray(response)
+      ? 1
+      : (response?.meta?.last_page ?? response?.last_page ?? 1)
+
+    return { list, lastPage }
+  }
+
   async function fetchCategories(force = false): Promise<ApiCategoryItem[]> {
     if (!force && categories.value.length > 0) {
       return categories.value
@@ -41,21 +68,24 @@ export function useCategoriesApi() {
 
     isLoadingCategories.value = true
     try {
-      const response = await $fetch<
-        ApiCategoriesListResponse | ApiCategoryItem[]
-      >(`${getApiBase()}/categories`, {
-        method: 'GET',
-        headers: getJsonHeaders(),
-      })
+      const first = await requestCategoriesPage(1)
+      const byId = new Map<number, ApiCategoryItem>()
+      for (const item of first.list) byId.set(item.id, item)
 
-      const list = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.data)
-          ? response.data
-          : []
+      if (first.lastPage > 1) {
+        const rest = await Promise.all(
+          Array.from({ length: first.lastPage - 1 }, (_, i) =>
+            requestCategoriesPage(i + 2),
+          ),
+        )
+        for (const pageRes of rest) {
+          for (const item of pageRes.list) byId.set(item.id, item)
+        }
+      }
 
-      categories.value = list
-      return list
+      const merged = Array.from(byId.values())
+      categories.value = merged
+      return merged
     } finally {
       isLoadingCategories.value = false
     }

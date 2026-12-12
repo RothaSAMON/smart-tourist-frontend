@@ -27,7 +27,7 @@ const emit = defineEmits<{
 
 const { user: authUser } = useAuth()
 const { canEditStatus } = usePermissions()
-const { fetchProvinces } = useProvincesApi()
+const { fetchAllProvinces } = useProvincesApi()
 const isEditMode = computed(() => Boolean(props.editingBusiness))
 
 const resolvedProvinceOptions = computed(() => {
@@ -324,7 +324,7 @@ function handleSubmit() {
               <CommonSearchableSelect
                 v-model="form.province_id"
                 :options="resolvedProvinceOptions"
-                :load-options="() => fetchProvinces()"
+                :load-options="() => fetchAllProvinces()"
                 placeholder="Select province"
                 search-placeholder="Search province..."
                 aria-label="Select business province"

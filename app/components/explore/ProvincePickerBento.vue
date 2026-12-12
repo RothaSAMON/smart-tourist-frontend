@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   AlertCircle,
   ArrowUpRight,
+  Building2,
   Calendar,
   CalendarDays,
+  Loader2,
   MapPin,
   RefreshCw,
   Search,
@@ -18,6 +20,9 @@ const props = withDefaults(
   defineProps<{
     provinces: ApiProvinceItem[]
     isLoading: boolean
+    isLoadingMore?: boolean
+    hasMore?: boolean
+    totalCount?: number | null
     errorMessage?: string
     browseAllLabel?: string
     showAttractionCount?: boolean
@@ -25,6 +30,9 @@ const props = withDefaults(
     variant?: 'attractions' | 'businesses' | 'events'
   }>(),
   {
+    isLoadingMore: false,
+    hasMore: false,
+    totalCount: null,
     errorMessage: '',
     browseAllLabel: 'Browse all attractions',
     showAttractionCount: true,
@@ -37,14 +45,19 @@ const emit = defineEmits<{
   selectProvince: [province: ApiProvinceItem]
   browseAll: []
   retry: []
+  loadMore: []
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const provinceSearch = ref('')
 const onlyWithEvents = ref(false)
+const sentinelRef = ref<HTMLElement | null>(null)
+
+let observer: IntersectionObserver | null = null
 
 const isEventsVariant = computed(() => props.variant === 'events')
+const isBusinessesVariant = computed(() => props.variant === 'businesses')
 const isAttractionsVariant = computed(
   () => props.variant === 'attractions' && props.showAttractionCount,
 )
@@ -59,12 +72,21 @@ function getAttractionCount(item: ApiProvinceItem): number {
   return Number.isFinite(num) && num > 0 ? num : 0
 }
 
+function getBusinessCount(item: ApiProvinceItem): number {
+  const num = Number(item.businesses_count ?? 0)
+  return Number.isFinite(num) && num > 0 ? num : 0
+}
+
 const totalEventsCount = computed(() =>
   props.provinces.reduce((sum, p) => sum + getEventCount(p), 0),
 )
 
 const totalAttractionsCount = computed(() =>
   props.provinces.reduce((sum, p) => sum + getAttractionCount(p), 0),
+)
+
+const totalBusinessesCount = computed(() =>
+  props.provinces.reduce((sum, p) => sum + getBusinessCount(p), 0),
 )
 
 const provincesWithEventsCount = computed(
@@ -85,10 +107,19 @@ const filteredProvinces = computed(() => {
     if (!q) return true
     return (
       p.name.toLowerCase().includes(q) ||
+      (p.khmer_name && p.khmer_name.toLowerCase().includes(q)) ||
+      (p.capital && p.capital.toLowerCase().includes(q)) ||
       (p.code && p.code.toLowerCase().includes(q)) ||
       (p.description && p.description.toLowerCase().includes(q))
     )
   })
+})
+
+const displayedTotalCount = computed(() => {
+  if (provinceSearch.value.trim() || onlyWithEvents.value) {
+    return filteredProvinces.value.length
+  }
+  return props.totalCount ?? filteredProvinces.value.length
 })
 
 const useBentoLayout = computed(
@@ -114,6 +145,21 @@ function getProvinceImage(item: ApiProvinceItem): string {
   return item.image_url?.trim() || DEFAULT_ATTRACTION_IMAGE
 }
 
+function getProvinceBadgeLabel(item: ApiProvinceItem): string {
+  if (item.code) return item.code
+  if (item.capital && item.capital.toLowerCase() !== item.name.toLowerCase()) {
+    return item.capital
+  }
+  return 'PROVINCE'
+}
+
+function getDisplayTitle(item: ApiProvinceItem): string {
+  if (locale.value === 'km' && item.khmer_name) {
+    return item.khmer_name
+  }
+  return item.name
+}
+
 function formatEventCountLabel(item: ApiProvinceItem): string {
   const num = getEventCount(item)
   return `${num} ${num === 1 ? t('provinces.eventSingular') : t('provinces.eventPlural')}`
@@ -124,13 +170,15 @@ function formatAttractionCountLabel(item: ApiProvinceItem): string {
   return `${num} ${num === 1 ? 'attraction' : 'attractions'}`
 }
 
+function formatBusinessCountLabel(item: ApiProvinceItem): string {
+  const num = getBusinessCount(item)
+  return `${num} ${num === 1 ? 'business' : 'businesses'}`
+}
+
 function formatCardMeta(item: ApiProvinceItem): string {
-  if (isEventsVariant.value) {
-    return formatEventCountLabel(item)
-  }
-  if (props.showAttractionCount) {
-    return formatAttractionCountLabel(item)
-  }
+  if (isEventsVariant.value) return formatEventCountLabel(item)
+  if (isBusinessesVariant.value) return formatBusinessCountLabel(item)
+  if (props.showAttractionCount) return formatAttractionCountLabel(item)
   return props.cardHintLabel || 'Explore local businesses'
 }
 
@@ -144,16 +192,63 @@ function getEventStatusBadge(item: ApiProvinceItem): string | null {
 function padNumber(num: number): string {
   return num < 10 ? `0${num}` : String(num)
 }
+
+function setupIntersectionObserver() {
+  if (!import.meta.client) return
+  if (observer) {
+    observer.disconnect()
+    observer = null
+  }
+  if (!sentinelRef.value) return
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0]
+      if (entry?.isIntersecting && props.hasMore && !props.isLoadingMore && !props.isLoading) {
+        emit('loadMore')
+      }
+    },
+    { rootMargin: '240px 0px' },
+  )
+  observer.observe(sentinelRef.value)
+}
+
+// If user searches while more pages exist on the server, load the remaining pages automatically
+watch(provinceSearch, (val) => {
+  if (val.trim() && props.hasMore && !props.isLoadingMore) {
+    emit('loadMore')
+  }
+})
+
+watch(sentinelRef, () => {
+  setupIntersectionObserver()
+})
+
+watch(
+  () => [props.hasMore, props.provinces.length],
+  () => {
+    setupIntersectionObserver()
+  },
+)
+
+onMounted(() => {
+  setupIntersectionObserver()
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  observer = null
+})
 </script>
 
 <template>
   <div class="space-y-6">
-    <!-- Top Toolbar: Count + Event Badges/Toggle + Search + Browse All Pill -->
+    <!-- Top Toolbar: Count + Summary Badge + Search + Browse All Pill -->
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="flex items-baseline gap-1.5">
           <span class="text-xl font-black tracking-tight text-foreground sm:text-2xl">
-            {{ filteredProvinces.length }}
+            {{ displayedTotalCount }}
           </span>
           <span class="text-sm font-medium text-muted-foreground">
             {{ isEventsVariant ? $t('provinces.provinces') : 'destinations' }}
@@ -169,6 +264,18 @@ function padNumber(num: number): string {
           <span>
             {{ totalAttractionsCount }}
             {{ totalAttractionsCount === 1 ? 'attraction' : 'attractions' }}
+          </span>
+        </span>
+
+        <!-- Businesses-mode Summary Badge -->
+        <span
+          v-if="isBusinessesVariant && !isLoading"
+          class="inline-flex items-center gap-1.5 rounded-full bg-brand-lime/20 px-3 py-1 text-xs font-semibold text-foreground ring-1 ring-brand-lime/50"
+        >
+          <Building2 class="size-3.5 text-brand-forest dark:text-brand-lime" />
+          <span>
+            {{ totalBusinessesCount }}
+            {{ totalBusinessesCount === 1 ? 'business' : 'businesses' }}
           </span>
         </span>
 
@@ -272,7 +379,7 @@ function padNumber(num: number): string {
       </UiButton>
     </div>
 
-    <!-- Loading Skeleton (Matches 5-Card Bento + 4-Col Grid) -->
+    <!-- Loading Skeleton (Matches 5-Card Bento + 2-Col Mobile / 4-Col Desktop Grid) -->
     <div v-else-if="isLoading" class="space-y-3 sm:space-y-4">
       <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
         <UiSkeleton class="h-[280px] w-full rounded-2xl sm:h-[360px] sm:rounded-3xl lg:col-span-6 lg:h-[520px]" />
@@ -310,7 +417,7 @@ function padNumber(num: number): string {
           <div class="relative z-10 flex w-full flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold tracking-wider text-neutral-900 uppercase shadow-xs">
-                {{ heroProvince.code || 'CAMBODIA' }}
+                {{ getProvinceBadgeLabel(heroProvince) }}
               </span>
 
               <template v-if="isEventsVariant">
@@ -341,6 +448,18 @@ function padNumber(num: number): string {
               {{ formatEventCountLabel(heroProvince) }}
             </span>
             <span
+              v-else-if="isBusinessesVariant"
+              class="inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold shadow-xs"
+              :class="
+                getBusinessCount(heroProvince) > 0
+                  ? 'bg-brand-lime text-brand-lime-foreground'
+                  : 'bg-black/55 text-white/80 backdrop-blur-md'
+              "
+            >
+              <Building2 class="size-3.5" />
+              {{ formatBusinessCountLabel(heroProvince) }}
+            </span>
+            <span
               v-else-if="isAttractionsVariant"
               class="inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold shadow-xs"
               :class="
@@ -363,7 +482,7 @@ function padNumber(num: number): string {
           <div class="relative z-10 flex w-full items-end justify-between gap-4">
             <div class="min-w-0 max-w-md">
               <h2 class="text-3xl leading-tight font-bold tracking-tight text-white sm:text-4xl">
-                {{ heroProvince.name }}
+                {{ getDisplayTitle(heroProvince) }}
               </h2>
               <p
                 v-if="heroProvince.description"
@@ -372,7 +491,7 @@ function padNumber(num: number): string {
                 {{ heroProvince.description }}
               </p>
 
-              <!-- Event-mode rich bottom badges -->
+              <!-- Rich bottom badges -->
               <div v-if="isEventsVariant" class="mt-3 flex flex-wrap items-center gap-1.5">
                 <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
                   <CalendarDays class="size-3 text-brand-lime" />
@@ -386,7 +505,19 @@ function padNumber(num: number): string {
                   {{ getAttractionCount(heroProvince) }} places
                 </span>
               </div>
-              <!-- Attractions-mode bottom badge -->
+              <div v-else-if="isBusinessesVariant" class="mt-3 flex flex-wrap items-center gap-1.5">
+                <span
+                  class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md"
+                  :class="
+                    getBusinessCount(heroProvince) > 0
+                      ? 'bg-white/20 text-white'
+                      : 'bg-black/45 text-white/75'
+                  "
+                >
+                  <Building2 class="size-3 text-brand-lime" />
+                  {{ formatBusinessCountLabel(heroProvince) }}
+                </span>
+              </div>
               <div v-else-if="isAttractionsVariant" class="mt-3 flex flex-wrap items-center gap-1.5">
                 <span
                   class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md"
@@ -436,7 +567,7 @@ function padNumber(num: number): string {
                   class="truncate rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold tracking-wider text-neutral-900 uppercase shadow-xs sm:px-2.5 sm:text-[10px]"
                   :class="isEventsVariant && getEventStatusBadge(item) ? 'hidden sm:inline-flex' : ''"
                 >
-                  {{ item.code || 'PROVINCE' }}
+                  {{ getProvinceBadgeLabel(item) }}
                 </span>
                 <span
                   v-if="isEventsVariant && getEventStatusBadge(item)"
@@ -458,6 +589,18 @@ function padNumber(num: number): string {
               >
                 <Calendar class="size-2.5 sm:size-3" />
                 {{ getEventCount(item) }}
+              </span>
+              <span
+                v-else-if="isBusinessesVariant"
+                class="inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-1.5 text-[10px] font-bold shadow-xs sm:h-6 sm:px-2"
+                :class="
+                  getBusinessCount(item) > 0
+                    ? 'bg-brand-lime text-brand-lime-foreground'
+                    : 'bg-black/55 text-white/75 backdrop-blur-md'
+                "
+              >
+                <Building2 class="size-2.5 sm:size-3" />
+                {{ getBusinessCount(item) }}
               </span>
               <span
                 v-else-if="isAttractionsVariant"
@@ -482,7 +625,7 @@ function padNumber(num: number): string {
             <div class="relative z-10 flex w-full items-end justify-between gap-1.5 sm:gap-2">
               <div class="min-w-0">
                 <h3 class="line-clamp-2 text-sm leading-snug font-bold tracking-tight text-white sm:text-lg lg:text-xl">
-                  {{ item.name }}
+                  {{ getDisplayTitle(item) }}
                 </h3>
                 <div v-if="isEventsVariant" class="mt-1 flex flex-wrap items-center gap-1 sm:mt-1.5">
                   <span
@@ -499,6 +642,19 @@ function padNumber(num: number): string {
                         ? formatEventCountLabel(item)
                         : $t('provinces.noEventsYet')
                     }}
+                  </span>
+                </div>
+                <div v-else-if="isBusinessesVariant" class="mt-1 flex flex-wrap items-center gap-1 sm:mt-1.5">
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold backdrop-blur-md sm:px-2 sm:text-[10px]"
+                    :class="
+                      getBusinessCount(item) > 0
+                        ? 'bg-white/20 text-white'
+                        : 'bg-black/45 text-white/70'
+                    "
+                  >
+                    <Building2 class="size-2.5 text-brand-lime" />
+                    {{ formatBusinessCountLabel(item) }}
                   </span>
                 </div>
                 <div v-else-if="isAttractionsVariant" class="mt-1 flex flex-wrap items-center gap-1 sm:mt-1.5">
@@ -555,7 +711,7 @@ function padNumber(num: number): string {
                 class="truncate rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold tracking-wider text-neutral-900 uppercase shadow-xs sm:px-2.5 sm:text-[10px]"
                 :class="isEventsVariant && getEventStatusBadge(item) ? 'hidden sm:inline-flex' : ''"
               >
-                {{ item.code || 'PROVINCE' }}
+                {{ getProvinceBadgeLabel(item) }}
               </span>
               <span
                 v-if="isEventsVariant && getEventStatusBadge(item)"
@@ -577,6 +733,18 @@ function padNumber(num: number): string {
             >
               <Calendar class="size-2.5 sm:size-3" />
               {{ getEventCount(item) }}
+            </span>
+            <span
+              v-else-if="isBusinessesVariant"
+              class="inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-1.5 text-[10px] font-bold shadow-xs sm:h-6 sm:px-2"
+              :class="
+                getBusinessCount(item) > 0
+                  ? 'bg-brand-lime text-brand-lime-foreground'
+                  : 'bg-black/55 text-white/75 backdrop-blur-md'
+              "
+            >
+              <Building2 class="size-2.5 sm:size-3" />
+              {{ getBusinessCount(item) }}
             </span>
             <span
               v-else-if="isAttractionsVariant"
@@ -601,7 +769,7 @@ function padNumber(num: number): string {
           <div class="relative z-10 flex w-full items-end justify-between gap-1.5 sm:gap-2">
             <div class="min-w-0">
               <h3 class="line-clamp-2 text-sm leading-snug font-bold tracking-tight text-white sm:text-base">
-                {{ item.name }}
+                {{ getDisplayTitle(item) }}
               </h3>
               <div v-if="isEventsVariant" class="mt-1 flex flex-wrap items-center gap-1 sm:mt-1.5">
                 <span
@@ -618,6 +786,19 @@ function padNumber(num: number): string {
                       ? formatEventCountLabel(item)
                       : $t('provinces.noEventsYet')
                   }}
+                </span>
+              </div>
+              <div v-else-if="isBusinessesVariant" class="mt-1 flex flex-wrap items-center gap-1 sm:mt-1.5">
+                <span
+                  class="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold backdrop-blur-md sm:px-2 sm:text-[10px]"
+                  :class="
+                    getBusinessCount(item) > 0
+                      ? 'bg-white/20 text-white'
+                      : 'bg-black/45 text-white/70'
+                  "
+                >
+                  <Building2 class="size-2.5 text-brand-lime" />
+                  {{ formatBusinessCountLabel(item) }}
                 </span>
               </div>
               <div v-else-if="isAttractionsVariant" class="mt-1 flex flex-wrap items-center gap-1 sm:mt-1.5">
@@ -643,6 +824,30 @@ function padNumber(num: number): string {
             </span>
           </div>
         </button>
+      </div>
+
+      <!-- Infinite Scroll Sentinel + Loading More Indicator / Fallback Button -->
+      <div
+        v-if="hasMore || isLoadingMore"
+        ref="sentinelRef"
+        class="flex flex-col items-center justify-center gap-2 pt-3"
+      >
+        <div
+          v-if="isLoadingMore"
+          class="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground shadow-2xs"
+        >
+          <Loader2 class="size-3.5 animate-spin text-brand-forest dark:text-brand-lime" />
+          <span>Loading more provinces...</span>
+        </div>
+        <UiButton
+          v-else-if="hasMore"
+          variant="outline"
+          size="sm"
+          class="rounded-full text-xs font-semibold"
+          @click="emit('loadMore')"
+        >
+          Load more provinces ({{ provinces.length }} / {{ totalCount ?? provinces.length }})
+        </UiButton>
       </div>
     </template>
 

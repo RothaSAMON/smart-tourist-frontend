@@ -31,8 +31,12 @@ useHead({
 const { t } = useI18n()
 const {
   provinces: apiProvinces,
+  provincesTotal,
+  hasMoreProvinces,
   isLoadingProvinces,
+  isLoadingMoreProvinces,
   fetchProvinces,
+  loadMoreProvinces,
 } = useProvincesApi()
 const { fetchEvents, fetchEventById } = useEventsApi()
 const {
@@ -293,11 +297,15 @@ onUnmounted(() => {
         v-else-if="viewMode === 'provinces'"
         variant="events"
         :provinces="apiProvinces"
+        :total-count="provincesTotal"
+        :has-more="hasMoreProvinces"
         :is-loading="isLoadingProvinces && apiProvinces.length === 0"
+        :is-loading-more="isLoadingMoreProvinces"
         :error-message="provincesError"
         :browse-all-label="$t('provinces.browseAllEvents')"
         @select-province="handleSelectProvince"
         @browse-all="handleBrowseAllEvents"
+        @load-more="loadMoreProvinces()"
         @retry="loadProvinces(true)"
       />
 

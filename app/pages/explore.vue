@@ -40,8 +40,13 @@ const {
 const { categories: apiCategories, fetchCategories } = useCategoriesApi()
 const {
   provinces: apiProvinces,
+  provincesTotal,
+  hasMoreProvinces,
   isLoadingProvinces,
+  isLoadingMoreProvinces,
   fetchProvinces,
+  loadMoreProvinces,
+  fetchAllProvinces,
 } = useProvincesApi()
 const provincesError = ref('')
 const hasInitialFilterQuery = Boolean(
@@ -523,10 +528,14 @@ const pageNumbers = computed(() => {
       <ExploreProvincePickerBento
         v-if="browseMode === 'provinces'"
         :provinces="apiProvinces"
+        :total-count="provincesTotal"
+        :has-more="hasMoreProvinces"
         :is-loading="isLoadingProvinces && apiProvinces.length === 0"
+        :is-loading-more="isLoadingMoreProvinces"
         :error-message="provincesError"
         @select-province="handleSelectProvince"
         @browse-all="handleBrowseAllAttractions"
+        @load-more="loadMoreProvinces()"
         @retry="loadProvincesList(true)"
       />
 
@@ -547,7 +556,7 @@ const pageNumbers = computed(() => {
                 v-model:min-rating="minRating"
                 v-model:sort-by="sortBy"
                 :province-options="provinceOptions"
-                :load-provinces="() => fetchProvinces()"
+                :load-provinces="() => fetchAllProvinces()"
                 :category-list="categoryList"
                 :budget-options="budgetOptions"
                 :rating-options="ratingOptions"
@@ -618,7 +627,7 @@ const pageNumbers = computed(() => {
                       v-model:min-rating="minRating"
                       v-model:sort-by="sortBy"
                       :province-options="provinceOptions"
-                      :load-provinces="() => fetchProvinces()"
+                      :load-provinces="() => fetchAllProvinces()"
                       :category-list="categoryList"
                       :budget-options="budgetOptions"
                       :rating-options="ratingOptions"

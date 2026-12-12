@@ -1013,7 +1013,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "community-id",
 		path: "/community/:id()",
-		component: () => import('../build/_id_-CXoUD6zx.mjs')
+		component: () => import('../build/_id_-Ce6asoMn.mjs')
 	},
 	{
 		name: "itineraries-id",
@@ -1028,7 +1028,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "provinces-id",
 		path: "/provinces/:id()",
-		component: () => import('../build/_id_-nDIIODqg.mjs')
+		component: () => import('../build/_id_-B5RqIYtc.mjs')
 	},
 	{
 		name: "bookings",
@@ -1038,17 +1038,17 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "business",
 		path: "/business",
-		component: () => import('../build/business-8fzsz6Sy.mjs')
+		component: () => import('../build/business-DHXBmCcG.mjs')
 	},
 	{
 		name: "community",
 		path: "/community",
-		component: () => import('../build/community-Cqy1H0yS.mjs')
+		component: () => import('../build/community-Ch-obTy7.mjs')
 	},
 	{
 		name: "explore",
 		path: "/explore",
-		component: () => import('../build/explore-DgZOKy64.mjs')
+		component: () => import('../build/explore-CB9FUn-G.mjs')
 	},
 	{
 		name: "favorites",
@@ -1068,13 +1068,13 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "profile",
 		path: "/profile",
-		component: () => import('../build/profile-D5hjACIc.mjs')
+		component: () => import('../build/profile-DbeFj00M.mjs')
 	},
 	{
 		name: "provinces",
 		path: "/provinces",
 		alias: ["/events"],
-		component: () => import('../build/provinces-FsZ5LLiP.mjs')
+		component: () => import('../build/provinces-B10fAwiF.mjs')
 	},
 	{
 		name: "settings",
@@ -1084,7 +1084,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "index",
 		path: "/",
-		component: () => import('../build/pages-BsVAoJcq.mjs')
+		component: () => import('../build/pages-B81vibIF.mjs')
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js

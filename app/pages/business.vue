@@ -48,8 +48,13 @@ const {
 } = usePermissions()
 const {
   provinces: apiProvinces,
+  provincesTotal,
+  hasMoreProvinces,
   isLoadingProvinces,
+  isLoadingMoreProvinces,
   fetchProvinces,
+  loadMoreProvinces,
+  fetchAllProvinces,
 } = useProvincesApi()
 const provincesError = ref('')
 const hasInitialFilterQuery = Boolean(
@@ -428,14 +433,19 @@ async function handleConfirmDelete() {
       <!-- STEP 1: PROVINCE PICKER BENTO GRID (Default landing on /business) -->
       <ExploreProvincePickerBento
         v-if="browseMode === 'provinces'"
+        variant="businesses"
         :provinces="apiProvinces"
+        :total-count="provincesTotal"
+        :has-more="hasMoreProvinces"
         :is-loading="isLoadingProvinces && apiProvinces.length === 0"
+        :is-loading-more="isLoadingMoreProvinces"
         :error-message="provincesError"
         browse-all-label="Browse all businesses"
         :show-attraction-count="false"
         card-hint-label="Explore local businesses"
         @select-province="handleSelectProvince"
         @browse-all="handleBrowseAllBusinesses"
+        @load-more="loadMoreProvinces()"
         @retry="loadProvincesList(true)"
       />
 
@@ -468,7 +478,7 @@ async function handleConfirmDelete() {
               <CommonSearchableSelect
                 v-model="selectedProvince"
                 :options="provinceFilterOptions"
-                :load-options="() => fetchProvinces()"
+                :load-options="() => fetchAllProvinces()"
                 :placeholder="$t('business.provincePlaceholder')"
                 :search-placeholder="$t('business.provincePlaceholder')"
                 aria-label="Filter businesses by province"

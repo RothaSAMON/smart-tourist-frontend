@@ -27,7 +27,7 @@ watch(
 )
 
 const { t } = useI18n()
-const { fetchProvinces } = useProvincesApi()
+const { fetchAllProvinces } = useProvincesApi()
 
 const selectedProvinceModel = computed({
   get: () => form.province || 'all',
@@ -60,7 +60,7 @@ function handleSubmit() {
           <CommonSearchableSelect
             v-model="selectedProvinceModel"
             :options="provinceOptions"
-            :load-options="() => fetchProvinces()"
+            :load-options="() => fetchAllProvinces()"
             :placeholder="$t('home.allProvinces')"
             :search-placeholder="$t('home.searchProvincePlaceholder')"
             :empty-text="$t('home.noProvinceFound')"

@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const { canEditStatus } = usePermissions()
-const { fetchProvinces } = useProvincesApi()
+const { fetchAllProvinces } = useProvincesApi()
 const { fetchAttractions } = useAttractionsApi()
 const isEditMode = computed(() => Boolean(props.editingPost))
 
@@ -220,7 +220,7 @@ function handleSubmit() {
               <CommonSearchableSelect
                 v-model="form.provinceId"
                 :options="resolvedProvinceOptions"
-                :load-options="() => fetchProvinces()"
+                :load-options="() => fetchAllProvinces()"
                 :placeholder="$t('explore.provincePlaceholder')"
                 :search-placeholder="$t('explore.provincePlaceholder')"
                 clearable

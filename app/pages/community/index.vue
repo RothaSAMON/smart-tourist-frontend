@@ -34,7 +34,7 @@ const {
   canEditPosts,
   canDeletePosts,
 } = usePermissions()
-const { provinces: apiProvinces, fetchProvinces } = useProvincesApi()
+const { provinces: apiProvinces, fetchAllProvinces } = useProvincesApi()
 const { fetchAttractions } = useAttractionsApi()
 const {
   fetchPosts,
@@ -170,7 +170,7 @@ async function loadPosts(page = currentPage.value) {
 async function loadOptions() {
   try {
     const [_, attrRes] = await Promise.allSettled([
-      fetchProvinces(),
+      fetchAllProvinces(),
       fetchAttractions(1),
     ])
     if (attrRes.status === 'fulfilled' && Array.isArray(attrRes.value?.raw)) {
@@ -466,7 +466,7 @@ onUnmounted(() => {
           <CommonSearchableSelect
             v-model="selectedProvinceId"
             :options="provinceOptions"
-            :load-options="() => fetchProvinces()"
+            :load-options="() => fetchAllProvinces()"
             :placeholder="$t('explore.provincePlaceholder')"
             :search-placeholder="$t('explore.provincePlaceholder')"
             aria-label="Filter posts by province"

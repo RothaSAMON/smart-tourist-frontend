@@ -21,7 +21,7 @@ const emit = defineEmits<{
   submit: [payload: AttractionMutationPayload]
 }>()
 
-const { fetchProvinces } = useProvincesApi()
+const { fetchAllProvinces } = useProvincesApi()
 const { fetchCategories } = useCategoriesApi()
 const isEditMode = computed(() => Boolean(props.editingAttraction))
 
@@ -250,7 +250,7 @@ function handleSubmit() {
               <CommonSearchableSelect
                 v-model="form.province_id"
                 :options="resolvedProvinceOptions"
-                :load-options="() => fetchProvinces()"
+                :load-options="() => fetchAllProvinces()"
                 placeholder="Select province"
                 search-placeholder="Search province..."
                 aria-label="Select province"
