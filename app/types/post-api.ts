@@ -3,6 +3,8 @@ import type { ApiPaginationLinks, ApiPaginationMeta } from '@/types/attraction-a
 export interface ApiPostAuthor {
   id: number
   name: string
+  profile_path?: string | null
+  profile_url?: string | null
   avatar_url?: string | null
 }
 

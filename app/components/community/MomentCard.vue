@@ -58,7 +58,10 @@ const extraImagesCount = computed(() =>
 
 const authorName = computed(() => props.post.author?.name || 'Traveler')
 const authorAvatar = computed(
-  () => props.post.author?.avatar_url || '/icons/profile.png',
+  () =>
+    props.post.author?.profile_url ||
+    props.post.author?.avatar_url ||
+    '/icons/profile.png',
 )
 
 const formattedDate = computed(() => {
@@ -169,7 +172,9 @@ function getCommentAuthorName(comment: ApiPostComment): string {
 
 function getCommentAuthorAvatar(comment: ApiPostComment): string {
   return (
+    comment.author?.profile_url ||
     comment.author?.avatar_url ||
+    comment.user?.profile_url ||
     comment.user?.avatar_url ||
     '/icons/profile.png'
   )
