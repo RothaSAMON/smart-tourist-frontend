@@ -114,6 +114,58 @@ function showNotice(msg: string) {
   }, 4500)
 }
 
+const scopeCounts = reactive<{ received: number | null; mine: number | null }>({
+  received: null,
+  mine: null,
+})
+
+const statusCounts = reactive<Record<'' | BookingStatus, number | null>>({
+  '': null,
+  pending: null,
+  confirmed: null,
+  cancelled: null,
+})
+
+async function fetchCountFor(
+  scope: 'received' | 'mine',
+  status?: BookingStatus,
+): Promise<number> {
+  const res =
+    scope === 'received'
+      ? await fetchOwnerBookings({ status, page: 1, per_page: 1 })
+      : await fetchBookings({ scope: 'mine', status, page: 1, per_page: 1 })
+  return res.meta?.total ?? res.items.length
+}
+
+async function loadTabCounts() {
+  if (!isAuthenticated.value) return
+  try {
+    if (showScopeSwitcher.value) {
+      const [receivedCount, mineCount] = await Promise.all([
+        fetchCountFor('received'),
+        fetchCountFor('mine'),
+      ])
+      scopeCounts.received = receivedCount
+      scopeCounts.mine = mineCount
+    } else {
+      const scope = activeScope.value
+      const [allCount, pendingCount, confirmedCount, cancelledCount] =
+        await Promise.all([
+          fetchCountFor(scope),
+          fetchCountFor(scope, 'pending'),
+          fetchCountFor(scope, 'confirmed'),
+          fetchCountFor(scope, 'cancelled'),
+        ])
+      statusCounts[''] = allCount
+      statusCounts.pending = pendingCount
+      statusCounts.confirmed = confirmedCount
+      statusCounts.cancelled = cancelledCount
+    }
+  } catch {
+    // Ignore transient count refresh errors
+  }
+}
+
 function openDetails(booking: ApiBooking) {
   selectedBooking.value = booking
   detailSheetOpen.value = true
@@ -146,6 +198,12 @@ async function loadBookings(page = currentPage.value) {
     bookings.value = res.items
     paginationMeta.value = res.meta
     currentPage.value = res.meta?.current_page ?? page
+
+    const total = res.meta?.total ?? res.items.length
+    if (activeStatus.value === '') {
+      scopeCounts[activeScope.value] = total
+    }
+    statusCounts[activeStatus.value] = total
 
     // Keep detail sheet in sync if open
     if (selectedBooking.value) {
@@ -202,7 +260,7 @@ async function handleConfirmBooking() {
     confirmDialogOpen.value = false
     confirmingTarget.value = null
     showBanner(t('bookings.confirmedBanner'))
-    await loadBookings(currentPage.value)
+    await Promise.all([loadBookings(currentPage.value), loadTabCounts()])
   } catch (err) {
     confirmDialogOpen.value = false
     if (isForbiddenError(err)) {
@@ -237,7 +295,7 @@ async function handleCancelBooking() {
     cancelDialogOpen.value = false
     cancellingTarget.value = null
     showBanner(t('bookings.cancelledBanner'))
-    await loadBookings(currentPage.value)
+    await Promise.all([loadBookings(currentPage.value), loadTabCounts()])
   } catch (err) {
     cancelDialogOpen.value = false
     const fetchErr = err as { data?: { message?: string }; message?: string }
@@ -315,6 +373,7 @@ watch([canSeeIncoming, canSeeMine], () => {
 onMounted(() => {
   activeScope.value = canSeeIncoming.value ? 'received' : 'mine'
   loadBookings(1)
+  void loadTabCounts()
 })
 </script>
 
@@ -394,10 +453,11 @@ onMounted(() => {
                 <Building2 class="size-4" />
                 <span>{{ $t('bookings.incomingTab') }}</span>
                 <span
-                  v-if="activeScope === 'received' && !isLoading"
-                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground"
+                  v-if="scopeCounts.received !== null"
+                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold"
+                  :class="activeScope === 'received' ? 'text-foreground' : 'text-muted-foreground'"
                 >
-                  {{ paginationMeta?.total ?? bookings.length }}
+                  {{ scopeCounts.received }}
                 </span>
                 <span
                   v-if="activeScope === 'received'"
@@ -418,10 +478,11 @@ onMounted(() => {
                 <CalendarCheck2 class="size-4" />
                 <span>{{ $t('bookings.myBookingsTab') }}</span>
                 <span
-                  v-if="activeScope === 'mine' && !isLoading"
-                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground"
+                  v-if="scopeCounts.mine !== null"
+                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold"
+                  :class="activeScope === 'mine' ? 'text-foreground' : 'text-muted-foreground'"
                 >
-                  {{ paginationMeta?.total ?? bookings.length }}
+                  {{ scopeCounts.mine }}
                 </span>
                 <span
                   v-if="activeScope === 'mine'"
@@ -446,10 +507,11 @@ onMounted(() => {
               >
                 <span>{{ pill.label }}</span>
                 <span
-                  v-if="activeStatus === pill.value && !isLoading"
-                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground"
+                  v-if="statusCounts[pill.value] !== null"
+                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold"
+                  :class="activeStatus === pill.value ? 'text-foreground' : 'text-muted-foreground'"
                 >
-                  {{ paginationMeta?.total ?? bookings.length }}
+                  {{ statusCounts[pill.value] }}
                 </span>
                 <span
                   v-if="activeStatus === pill.value"

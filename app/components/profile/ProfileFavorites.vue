@@ -46,6 +46,32 @@ const currentPage = ref(1)
 const isLoading = ref(true)
 const errorMessage = ref('')
 const removingId = ref<number | null>(null)
+const tabCounts = ref<Record<'' | FavoriteType, number | null>>({
+  '': null,
+  attraction: null,
+  business: null,
+  event: null,
+})
+
+async function loadTabCounts() {
+  if (!isAuthenticated.value) return
+  try {
+    const [allRes, attrRes, bizRes, evRes] = await Promise.all([
+      fetchFavorites({ page: 1, per_page: 1 }),
+      fetchFavorites({ type: 'attraction', page: 1, per_page: 1 }),
+      fetchFavorites({ type: 'business', page: 1, per_page: 1 }),
+      fetchFavorites({ type: 'event', page: 1, per_page: 1 }),
+    ])
+    tabCounts.value = {
+      '': allRes.meta?.total ?? allRes.items.length,
+      attraction: attrRes.meta?.total ?? attrRes.items.length,
+      business: bizRes.meta?.total ?? bizRes.items.length,
+      event: evRes.meta?.total ?? evRes.items.length,
+    }
+  } catch {
+    // Ignore transient count errors
+  }
+}
 
 const isEditorial = computed(() => props.layout === 'editorial')
 
@@ -82,6 +108,7 @@ async function loadFavorites(page = currentPage.value) {
     favorites.value = res.items
     paginationMeta.value = res.meta
     currentPage.value = res.meta?.current_page ?? page
+    tabCounts.value[activeType.value] = res.meta?.total ?? res.items.length
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
     errorMessage.value =
@@ -183,7 +210,7 @@ async function handleRemove(fav: ApiFavoriteItem) {
       favorites.value.length <= 1 && currentPage.value > 1
         ? currentPage.value - 1
         : currentPage.value
-    await loadFavorites(nextPage)
+    await Promise.all([loadFavorites(nextPage), loadTabCounts()])
   } catch (err) {
     const fetchErr = err as { data?: { message?: string }; message?: string }
     errorMessage.value =
@@ -202,6 +229,7 @@ watch(activeType, () => {
 
 onMounted(() => {
   loadFavorites(1)
+  void loadTabCounts()
 })
 </script>
 
@@ -235,10 +263,11 @@ onMounted(() => {
         <component :is="tab.icon" class="size-4" />
         <span>{{ tab.label }}</span>
         <span
-          v-if="activeType === tab.value && !isLoading"
-          class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground"
+          v-if="tabCounts[tab.value] !== null"
+          class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold"
+          :class="activeType === tab.value ? 'text-foreground' : 'text-muted-foreground'"
         >
-          {{ paginationMeta?.total ?? favorites.length }}
+          {{ tabCounts[tab.value] }}
         </span>
         <span
           v-if="activeType === tab.value"
