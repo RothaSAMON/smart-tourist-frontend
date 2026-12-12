@@ -256,36 +256,63 @@ function isActive(to: string) {
               </button>
             </div>
             <UiDropdownMenuSeparator />
-            <UiDropdownMenuItem as-child>
-              <NuxtLink to="/profile" class="flex cursor-pointer items-center gap-2">
-                <User class="size-4" />
-                <span>{{ $t('nav.profile') }}</span>
-              </NuxtLink>
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem as-child>
-              <NuxtLink to="/favorites" class="flex cursor-pointer items-center gap-2">
-                <Heart class="size-4" />
-                <span>{{ $t('favorites.title') }}</span>
-              </NuxtLink>
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem as-child>
-              <NuxtLink to="/itineraries" class="flex cursor-pointer items-center gap-2">
-                <Route class="size-4" />
-                <span>{{ $t('nav.itineraries') }}</span>
-              </NuxtLink>
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem as-child>
-              <NuxtLink to="/bookings" class="flex cursor-pointer items-center gap-2">
-                <CalendarCheck2 class="size-4" />
-                <span>{{ $t('bookings.navLabel') }}</span>
-              </NuxtLink>
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem as-child>
-              <NuxtLink to="/settings" class="flex cursor-pointer items-center gap-2">
-                <Settings class="size-4" />
-                <span>{{ $t('nav.settings') }}</span>
-              </NuxtLink>
-            </UiDropdownMenuItem>
+
+            <!-- Group 1: My Activity -->
+            <div class="px-1 py-1">
+              <p class="px-2 pb-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+                My Activity
+              </p>
+              <UiDropdownMenuItem as-child>
+                <NuxtLink to="/itineraries" class="flex cursor-pointer items-center gap-2.5 rounded-xl py-2">
+                  <span class="flex size-7 items-center justify-center rounded-lg bg-brand-lime/20 text-brand-forest dark:text-brand-lime">
+                    <Route class="size-3.5" />
+                  </span>
+                  <span class="font-medium">{{ $t('nav.itineraries') }}</span>
+                </NuxtLink>
+              </UiDropdownMenuItem>
+              <UiDropdownMenuItem as-child>
+                <NuxtLink to="/favorites" class="flex cursor-pointer items-center gap-2.5 rounded-xl py-2">
+                  <span class="flex size-7 items-center justify-center rounded-lg bg-rose-500/10 text-rose-500">
+                    <Heart class="size-3.5" />
+                  </span>
+                  <span class="font-medium">{{ $t('favorites.title') }}</span>
+                </NuxtLink>
+              </UiDropdownMenuItem>
+              <UiDropdownMenuItem as-child>
+                <NuxtLink to="/bookings" class="flex cursor-pointer items-center gap-2.5 rounded-xl py-2">
+                  <span class="flex size-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <CalendarCheck2 class="size-3.5" />
+                  </span>
+                  <span class="font-medium">{{ $t('bookings.navLabel') }}</span>
+                </NuxtLink>
+              </UiDropdownMenuItem>
+            </div>
+
+            <UiDropdownMenuSeparator />
+
+            <!-- Group 2: Account -->
+            <div class="px-1 py-1">
+              <p class="px-2 pb-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+                {{ $t('nav.account') }}
+              </p>
+              <UiDropdownMenuItem as-child>
+                <NuxtLink to="/profile" class="flex cursor-pointer items-center gap-2.5 rounded-xl py-2">
+                  <span class="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground">
+                    <User class="size-3.5" />
+                  </span>
+                  <span class="font-medium">{{ $t('nav.profile') }}</span>
+                </NuxtLink>
+              </UiDropdownMenuItem>
+              <UiDropdownMenuItem as-child>
+                <NuxtLink to="/settings" class="flex cursor-pointer items-center gap-2.5 rounded-xl py-2">
+                  <span class="flex size-7 items-center justify-center rounded-lg bg-muted text-foreground">
+                    <Settings class="size-3.5" />
+                  </span>
+                  <span class="font-medium">{{ $t('nav.settings') }}</span>
+                </NuxtLink>
+              </UiDropdownMenuItem>
+            </div>
+
             <UiDropdownMenuSeparator />
             <div class="space-y-3 px-2 py-2" @click.stop>
               <div>
@@ -479,29 +506,40 @@ function isActive(to: string) {
 
               <template v-if="currentUser">
                 <UiSeparator class="my-4" />
-                <p class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  {{ $t('nav.account') }}
+
+                <!-- Group 1: My Activity -->
+                <p class="mb-2 px-3 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                  My Activity
                 </p>
                 <ul class="flex flex-col gap-1">
                   <li>
                     <NuxtLink
-                      to="/profile"
-                      class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
+                      to="/itineraries"
+                      class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors"
                       :class="
-                        isActive('/profile')
+                        isActive('/itineraries')
                           ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
                           : 'text-foreground/85 hover:bg-muted'
                       "
                       @click="sidebarOpen = false"
                     >
-                      <User class="size-4 shrink-0" />
-                      <span>{{ $t('nav.profile') }}</span>
+                      <span
+                        class="flex size-7 shrink-0 items-center justify-center rounded-lg"
+                        :class="
+                          isActive('/itineraries')
+                            ? 'bg-black/15 text-brand-lime-foreground'
+                            : 'bg-brand-lime/20 text-brand-forest dark:text-brand-lime'
+                        "
+                      >
+                        <Route class="size-3.5" />
+                      </span>
+                      <span>{{ $t('nav.itineraries') }}</span>
                     </NuxtLink>
                   </li>
                   <li>
                     <NuxtLink
                       to="/favorites"
-                      class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
+                      class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors"
                       :class="
                         isActive('/favorites')
                           ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
@@ -509,14 +547,23 @@ function isActive(to: string) {
                       "
                       @click="sidebarOpen = false"
                     >
-                      <Heart class="size-4 shrink-0" />
+                      <span
+                        class="flex size-7 shrink-0 items-center justify-center rounded-lg"
+                        :class="
+                          isActive('/favorites')
+                            ? 'bg-black/15 text-brand-lime-foreground'
+                            : 'bg-rose-500/10 text-rose-500'
+                        "
+                      >
+                        <Heart class="size-3.5" />
+                      </span>
                       <span>{{ $t('favorites.title') }}</span>
                     </NuxtLink>
                   </li>
                   <li>
                     <NuxtLink
                       to="/bookings"
-                      class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
+                      class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors"
                       :class="
                         isActive('/bookings')
                           ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
@@ -524,14 +571,56 @@ function isActive(to: string) {
                       "
                       @click="sidebarOpen = false"
                     >
-                      <CalendarCheck2 class="size-4 shrink-0" />
+                      <span
+                        class="flex size-7 shrink-0 items-center justify-center rounded-lg"
+                        :class="
+                          isActive('/bookings')
+                            ? 'bg-black/15 text-brand-lime-foreground'
+                            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        "
+                      >
+                        <CalendarCheck2 class="size-3.5" />
+                      </span>
                       <span>{{ $t('bookings.navLabel') }}</span>
+                    </NuxtLink>
+                  </li>
+                </ul>
+
+                <UiSeparator class="my-4" />
+
+                <!-- Group 2: Account -->
+                <p class="mb-2 px-3 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                  {{ $t('nav.account') }}
+                </p>
+                <ul class="flex flex-col gap-1">
+                  <li>
+                    <NuxtLink
+                      to="/profile"
+                      class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors"
+                      :class="
+                        isActive('/profile')
+                          ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
+                          : 'text-foreground/85 hover:bg-muted'
+                      "
+                      @click="sidebarOpen = false"
+                    >
+                      <span
+                        class="flex size-7 shrink-0 items-center justify-center rounded-lg"
+                        :class="
+                          isActive('/profile')
+                            ? 'bg-black/15 text-brand-lime-foreground'
+                            : 'bg-muted text-foreground'
+                        "
+                      >
+                        <User class="size-3.5" />
+                      </span>
+                      <span>{{ $t('nav.profile') }}</span>
                     </NuxtLink>
                   </li>
                   <li>
                     <NuxtLink
                       to="/settings"
-                      class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors"
+                      class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors"
                       :class="
                         isActive('/settings')
                           ? 'bg-brand-lime font-semibold text-brand-lime-foreground shadow-2xs'
@@ -539,7 +628,16 @@ function isActive(to: string) {
                       "
                       @click="sidebarOpen = false"
                     >
-                      <Settings class="size-4 shrink-0" />
+                      <span
+                        class="flex size-7 shrink-0 items-center justify-center rounded-lg"
+                        :class="
+                          isActive('/settings')
+                            ? 'bg-black/15 text-brand-lime-foreground'
+                            : 'bg-muted text-foreground'
+                        "
+                      >
+                        <Settings class="size-3.5" />
+                      </span>
                       <span>{{ $t('nav.settings') }}</span>
                     </NuxtLink>
                   </li>

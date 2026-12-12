@@ -322,19 +322,28 @@ onMounted(() => {
   <div class="min-h-screen bg-background text-foreground">
     <LayoutAppNavbar variant="solid" />
 
-    <CommonPageHeroBanner
-      :title="$t('bookings.heroTitle')"
-      :accent-word="$t('bookings.heroAccent')"
-      :subtitle="$t('bookings.heroSubtitle')"
-      back-to="/profile"
-      :back-label="$t('settings.backToProfile')"
-    />
+    <main class="mx-auto max-w-5xl px-4 pt-10 pb-16 sm:px-6 sm:pt-12 lg:px-8">
+      <!-- Clean Editorial Header (No Cover Banner) -->
+      <header class="mb-8">
+        <p class="text-xs font-semibold tracking-wide text-brand-forest dark:text-brand-lime">
+          {{
+            activeScope === 'received' && !showScopeSwitcher
+              ? $t('bookings.incomingTab')
+              : 'Reservations & requests'
+          }}
+        </p>
+        <h1 class="mt-1.5 text-4xl font-black tracking-tight text-foreground sm:text-5xl">
+          {{ $t('bookings.navLabel') }}
+        </h1>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          {{ $t('bookings.heroSubtitle') }}
+        </p>
+      </header>
 
-    <main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       <!-- Guest Prompt -->
       <div
         v-if="!isAuthenticated"
-        class="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/30 px-6 py-16 text-center"
+        class="flex flex-col items-center justify-center rounded-3xl border border-border bg-card px-6 py-16 text-center"
       >
         <LogIn class="size-9 text-muted-foreground" />
         <h2 class="mt-3 text-lg font-bold">{{ $t('bookings.guestTitle') }}</h2>
@@ -348,7 +357,7 @@ onMounted(() => {
         </NuxtLink>
       </div>
 
-      <div v-else class="space-y-5">
+      <div v-else class="space-y-6">
         <!-- Banners -->
         <div
           v-if="actionBanner"
@@ -367,49 +376,91 @@ onMounted(() => {
           <span>{{ noticeMessage }}</span>
         </div>
 
-        <!-- Scope Switcher + Status Filters -->
-        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div
-            v-if="showScopeSwitcher"
-            class="inline-flex rounded-xl bg-muted/70 p-1"
-          >
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm"
-              :class="
-                activeScope === 'received'
-                  ? 'bg-brand-lime text-brand-lime-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
-              @click="activeScope = 'received'"
-            >
-              <Building2 class="size-3.5" />
-              {{ $t('bookings.incomingTab') }}
-            </button>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm"
-              :class="
-                activeScope === 'mine'
-                  ? 'bg-brand-lime text-brand-lime-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
-              @click="activeScope = 'mine'"
-            >
-              <CalendarCheck2 class="size-3.5" />
-              {{ $t('bookings.myBookingsTab') }}
-            </button>
-          </div>
-          <h2 v-else class="text-lg font-bold tracking-tight">
-            {{
-              activeScope === 'received'
-                ? $t('bookings.incomingTab')
-                : $t('bookings.myBookingsTab')
-            }}
-          </h2>
+        <!-- Minimal Underline Tab Bar + Status Filters -->
+        <div class="space-y-4">
+          <div class="no-scrollbar flex items-center justify-between gap-4 overflow-x-auto border-b border-border">
+            <!-- Scope Underline Tabs (when user has both Incoming & My Bookings) -->
+            <div v-if="showScopeSwitcher" class="flex items-center gap-6">
+              <button
+                type="button"
+                class="relative inline-flex shrink-0 items-center gap-2 pb-3 text-sm transition-colors"
+                :class="
+                  activeScope === 'received'
+                    ? 'font-semibold text-foreground'
+                    : 'font-medium text-muted-foreground hover:text-foreground'
+                "
+                @click="activeScope = 'received'"
+              >
+                <Building2 class="size-4" />
+                <span>{{ $t('bookings.incomingTab') }}</span>
+                <span
+                  v-if="activeScope === 'received' && !isLoading"
+                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground"
+                >
+                  {{ paginationMeta?.total ?? bookings.length }}
+                </span>
+                <span
+                  v-if="activeScope === 'received'"
+                  class="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-brand-forest dark:bg-brand-lime"
+                />
+              </button>
 
-          <!-- Status Filter Pills -->
-          <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                class="relative inline-flex shrink-0 items-center gap-2 pb-3 text-sm transition-colors"
+                :class="
+                  activeScope === 'mine'
+                    ? 'font-semibold text-foreground'
+                    : 'font-medium text-muted-foreground hover:text-foreground'
+                "
+                @click="activeScope = 'mine'"
+              >
+                <CalendarCheck2 class="size-4" />
+                <span>{{ $t('bookings.myBookingsTab') }}</span>
+                <span
+                  v-if="activeScope === 'mine' && !isLoading"
+                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground"
+                >
+                  {{ paginationMeta?.total ?? bookings.length }}
+                </span>
+                <span
+                  v-if="activeScope === 'mine'"
+                  class="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-brand-forest dark:bg-brand-lime"
+                />
+              </button>
+            </div>
+
+            <!-- Single-Scope: Status Underline Tabs directly on the bar -->
+            <div v-else class="flex items-center gap-6">
+              <button
+                v-for="pill in statusFilters"
+                :key="pill.value || 'all'"
+                type="button"
+                class="relative inline-flex shrink-0 items-center gap-2 pb-3 text-sm transition-colors"
+                :class="
+                  activeStatus === pill.value
+                    ? 'font-semibold text-foreground'
+                    : 'font-medium text-muted-foreground hover:text-foreground'
+                "
+                @click="activeStatus = pill.value"
+              >
+                <span>{{ pill.label }}</span>
+                <span
+                  v-if="activeStatus === pill.value && !isLoading"
+                  class="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground"
+                >
+                  {{ paginationMeta?.total ?? bookings.length }}
+                </span>
+                <span
+                  v-if="activeStatus === pill.value"
+                  class="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-brand-forest dark:bg-brand-lime"
+                />
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Filter Pills (when both scopes are shown) -->
+          <div v-if="showScopeSwitcher" class="flex flex-wrap items-center gap-1.5">
             <UiButton
               v-for="pill in statusFilters"
               :key="pill.value || 'all'"

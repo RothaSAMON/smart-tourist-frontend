@@ -1033,7 +1033,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "bookings",
 		path: "/bookings",
-		component: () => import('../build/bookings-Btd_LdWb.mjs')
+		component: () => import('../build/bookings-DnBDqw27.mjs')
 	},
 	{
 		name: "business",
@@ -1053,7 +1053,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: () => import('../build/favorites-RFPiZ6ZG.mjs')
+		component: () => import('../build/favorites-BKMCyQO1.mjs')
 	},
 	{
 		name: "itineraries",
